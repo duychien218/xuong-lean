@@ -4240,7 +4240,7 @@ const makeM=H=>{
  /* 1. Điểm sao: CCD quanh vùng lực 40 đến 80 %, góc 30 đến 60° */
  const CC={seed:512,fm:60,fh:20,am:45,ah:15,T:520,
   fac:[[-1,-1],[1,-1],[-1,1],[1,1]],ctr:3,
-  types:{ccc:{n:'Ngoại tiếp (CCC), α = 1,414',a:Math.SQRT2,sc:1},ccf:{n:'Trên mặt (CCF), α = 1',a:1,sc:1},cci:{n:'Nội tiếp (CCI), thu nhỏ vùng góc',a:Math.SQRT2,sc:1/Math.SQRT2}}};
+  types:{ccc:{n:'Ngoại tiếp (CCC), α = 1,414',a:Math.SQRT2,sc:1},ccf:{n:'Trên mặt (CCF), α = 1',a:1,sc:1},cci:{n:'Nội tiếp (CCI), thu nhỏ khối 4 góc',a:Math.SQRT2,sc:1/Math.SQRT2}}};
  CC.FA=(x1,x2)=>({F:CC.fm+CC.fh*x1,A:CC.am+CC.ah*x2});
  CC.shot=(k,x1,x2)=>{const p=CC.FA(x1,x2);return {...p,x1,x2,d:M.shot(CC.seed,k,p.F,p.A)}};
  CC.base=()=>{const o=[];let k=0;CC.fac.forEach(([a,b])=>o.push({...CC.shot(k++,a,b),kind:'g'}));for(let i=0;i<CC.ctr;i++)o.push({...CC.shot(k++,0,0),kind:'c'});return o};
@@ -4390,7 +4390,7 @@ const makeM=H=>{
   const tlab=k=>[...k].map(c=>SC.fn[c]).join(' × ');
   P12.scr={render(){const s=xs('scr');s.pk=s.pk||[];
     let h='<div class="box"><div class="lab">Sàng lọc 5 yếu tố</div><p>Máy bắn đá mới có 5 nút chỉnh: '+SC.f.map(k=>'<b>'+k+'</b> '+SC.fn[k].toLowerCase()).join(', ')+'. Mỗi lượt bắn mất 1 phút. Chọn thiết kế, xem độ lớn ảnh hưởng, rồi chạm vào những số hạng bạn cho là quan trọng.</p>'+
-     crit(['Chạy một thiết kế và chốt danh sách','Chọn đúng các số hạng thật sự quan trọng','Đúng với thiết kế một nửa (20 lượt)'])+
+     crit(['Chạy một thiết kế và chốt danh sách','Chọn đúng các số hạng thật sự quan trọng','Đúng, với không quá 20 lượt bắn'])+
      '<div class="chips">'+Object.keys(SC.des).map(k=>ch('data-gd',k,s.t,SC.des[k].n)).join('')+'</div></div>';
     if(s.t){const r=SC.run(s.t),mx=Math.max(...r.terms.map(T=>Math.abs(T.e)));
      h+='<div class="box"><div class="kpis">'+kp('Số lượt',r.runs)+kp('Thời gian',r.runs,'phút')+kp('Độ phân giải',SC.des[s.t].res)+kp('Ngưỡng ý nghĩa','±'+nf(r.thr,1),'cm')+'</div>'+
@@ -4416,7 +4416,7 @@ const makeM=H=>{
      h+='<div class="box"><div class="lab">Thứ tự bắn</div><div class="gseq">'+r.L.map(x=>'<span class="'+(x.a>0?'a5':'a4')+(x.i===9?' nb':'')+'">'+x.i+'<small>'+x.F+'% '+x.A+'°</small></span>').join('')+'</div><p class="note">Đường kẻ trước lượt 9 là lúc thay dây chun.</p>'+
       '<div class="kpis">'+kp('Ảnh hưởng của lực',cm(r.fe,1),pe(r.fp))+kp('Ảnh hưởng của góc',cm(r.ae,1),pe(r.ap))+kp('Sai số S',cm(r.s,1))+'</div>'+
       (s.p==='blk'?'<p class="note">Mô hình có thêm số hạng khối (dây chun), nên phần chênh giữa hai dây không còn nằm trong sai số.</p>':'')+qz('rq',RBQ)+
-      '<div class="btns"><button class="btn pri" id="rbG"'+(s.rq==null?' disabled':'')+'>Chốt</button></div></div>'}
+      '<div class="btns" style="margin-top:10px"><button class="btn pri" id="rbG"'+(s.rq==null?' disabled':'')+'>Chốt</button></div></div>'}
     Z().innerHTML=h},
    click(t){const s=xs('rand');const b=t.closest('[data-gp]');if(b){s.p=b.dataset.gp;ctx.hideDebrief();ctx.save();this.render();return true}
     if(quizClick(t,s,this))return true;if(!t.closest('#rbG'))return false;
@@ -4434,7 +4434,7 @@ const makeM=H=>{
     if(s.p){const r=SP.run(s.p);
      h+='<div class="box"><div class="kpis">'+kp('Số lần lắp tay',r.nA)+kp('Thời gian',r.time,'phút')+kp('Tay dài xa hơn',cm(r.est,1))+kp('Khoảng tin cậy 95 %',nf(r.lo,0)+' đến '+nf(r.hi,0),'cm')+'</div>'+
       '<p class="note">'+(s.p==='sp'?'Phân tích chia ô: so tay với chênh lệch giữa '+r.nA+' lần lắp (bậc tự do '+r.df+'), nên khoảng tin cậy rộng mà trung thực.':'Phân tích như ngẫu nhiên hoàn toàn: so tay với chênh lệch giữa từng lượt bắn (bậc tự do '+r.df+').')+'</p>'+qz('sq',SPQ)+
-      '<div class="btns"><button class="btn pri" id="spG"'+(s.sq==null?' disabled':'')+'>Chốt</button></div></div>'}
+      '<div class="btns" style="margin-top:10px"><button class="btn pri" id="spG"'+(s.sq==null?' disabled':'')+'>Chốt</button></div></div>'}
     Z().innerHTML=h},
    click(t){const s=xs('split');const b=t.closest('[data-gs]');if(b){s.p=b.dataset.gs;ctx.hideDebrief();ctx.save();this.render();return true}
     if(quizClick(t,s,this))return true;if(!t.closest('#spG'))return false;
@@ -4454,7 +4454,7 @@ const makeM=H=>{
     if(s.m){const r=RS.fit(s.m),pat=[Math.abs(r.curve)>0.4?'hình cong':'',r.funnel>0.4?'hình phễu (loe dần)':''].filter(Boolean);
      h+='<div class="box">'+resSvg(r)+'<div class="kpis">'+kp('R²',nf(r.m.R2*100,2),'%')+kp('Dự đoán ở lực '+RS.F0+' %',cm(r.lowF))+kp('Phần dư',pat.length?pat.join(', '):'rải đều')+'</div>'+
       (r.neg?'<p class="note bad">Phương trình thẳng dự đoán khoảng cách âm ở lực '+RS.F0+' %: không thể có trong thực tế. R² cao không có nghĩa là phương trình đúng.</p>':'')+qz('eq',RSQ)+
-      '<div class="btns"><button class="btn pri" id="rsG"'+(s.eq==null?' disabled':'')+'>Chốt</button></div></div>'}
+      '<div class="btns" style="margin-top:10px"><button class="btn pri" id="rsG"'+(s.eq==null?' disabled':'')+'>Chốt</button></div></div>'}
     Z().innerHTML=h},
    click(t){const s=xs('res');const b=t.closest('[data-gm]');if(b){s.m=b.dataset.gm;ctx.hideDebrief();ctx.save();this.render();return true}
     if(quizClick(t,s,this))return true;if(!t.closest('#rsG'))return false;
@@ -4467,7 +4467,7 @@ const makeM=H=>{
   P12.conf={render(){const s=xs('conf');s.sh=s.sh||{};s.mk=s.mk||[];const C=CF.model(),all=CF.tg.every(x=>s.sh[x.k]);
     let h='<div class="box"><div class="lab">Bắn xác nhận</div><p>Đội dựng phương trình bậc nhất trên máy lò xo từ 12 lượt ở lực 40 đến 70 %: <b>Khoảng cách = '+nf(C.m.b[0],1)+' + '+nf(C.m.b[1],2)+' × Lực</b>. Trước khi giao cho xưởng, bắn 5 lượt ở mỗi thùng và xem trung bình có nằm trong khoảng dự đoán 95 % không.</p>'+
      crit(['Bắn xác nhận đủ 3 thùng','Chỉ ra đúng thùng không đạt','Chọn đúng việc cần làm tiếp'])+'</div><div class="box"><div class="gconf">';
-    CF.tg.forEach(x=>{const r=s.sh[x.k];h+='<div class="gcf"><b>'+x.n+' '+x.T+' cm</b>'+(r?'<span>Lực '+nf(r.F,1)+' %'+(r.inR?'':' (ngoài vùng 40 đến 70 %)')+'</span><span>Dự đoán '+nf(r.lo,0)+' đến '+nf(r.hi,0)+' cm</span><span>Trung bình 5 lượt <b>'+cm(r.mean)+'</b></span><span class="'+(r.ok?'ok':'no')+'">'+(r.ok?'Nằm trong khoảng':'Ngoài khoảng dự đoán')+'</span>':'<button class="btn" data-gf="'+x.k+'">Chỉnh máy theo phương trình, bắn 5 lượt</button>')+'</div>'});
+    CF.tg.forEach(x=>{const r=s.sh[x.k];h+='<div class="gcf"><b>'+x.n+' '+x.T+' cm</b>'+(r?'<span>Lực '+nf(r.F,1)+' %'+(r.inR?'':' (ngoài vùng 40 đến 70 %)')+'</span><span>Dự đoán '+nf(r.lo,0)+' đến '+nf(r.hi,0)+' cm</span><span>Trung bình 5 lượt <b>'+cm(r.mean)+'</b></span><span class="'+(r.ok?'ok':'no')+'">'+(r.ok?'Nằm trong khoảng':'Ngoài khoảng dự đoán')+'</span>':'<button class="btn" data-gf="'+x.k+'">Bắn 5 lượt theo phương trình</button>')+'</div>'});
     h+='</div>';
     if(all)h+='<p><b>Thùng nào không đạt?</b></p><div class="chips">'+CF.tg.map(x=>'<button class="chip" data-gx="'+x.k+'" aria-pressed="'+s.mk.includes(x.k)+'">'+x.n+'</button>').join('')+'</div>'+
      '<p><b>Việc cần làm tiếp</b></p><div class="chips">'+CF.acts.map((a,i)=>ch('data-ga',i,s.a,a)).join('')+'</div>'+
