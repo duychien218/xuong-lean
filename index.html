@@ -386,6 +386,27 @@ button.slot{border:0;width:100%;cursor:pointer}.slot.sel{outline:3px solid var(-
 .pn .pt{fill:#fff;font-weight:800;font-size:13px;text-anchor:middle}.pn .ps{fill:var(--mut);font-size:11px;text-anchor:middle}
 button.tid{border:0;cursor:pointer;padding:0}.task.sel{background:var(--soft);border-radius:8px}
 .ycol.par .ystack{position:relative;border-bottom-style:double}.y2{position:absolute;left:0;right:0;border-top:2px dashed var(--red);opacity:.6}
+/* màn 5 · kéo thả, chạy thử, tự chia, bấm giờ */
+.ystack span[data-yt]{cursor:grab;touch-action:manipulation}.ystack span.yp,.ytray span.yp{outline:3px solid var(--yel);outline-offset:-3px}
+.ycol.dz .ystack,.ytray.dz{background:var(--soft)}.ycol.ynew .ystack{border:2px dashed var(--line);border-bottom:2px solid var(--ink);border-radius:6px 6px 0 0}.ycol.ynew .ylab{color:var(--mut)}
+.ytray{display:flex;flex-wrap:wrap;align-items:center;gap:6px;min-height:48px;padding:6px 8px;border:1px dashed var(--line);border-radius:10px;margin-bottom:4px}
+.ytray .ytl{font-size:13px;font-weight:700;color:var(--mut);margin-right:4px}.ytray small{color:var(--mut);font-size:13px}
+.ytray span.yc{color:#fff;font-weight:700;font-size:13px;min-width:44px;min-height:40px;border-radius:8px;display:grid;place-items:center;cursor:grab}
+.yh{margin:0 0 8px}.ywait{padding:40px 12px;text-align:center}
+.rnrow{display:flex;flex-wrap:wrap;align-items:center;gap:6px 10px;margin:8px 0}.rnrow>span{font-size:14px;min-width:190px}.rnrow .chips{margin:0}
+.lrows{margin:10px 0}.lrow{display:grid;grid-template-columns:36px 1fr minmax(120px,auto);gap:8px;align-items:center;margin:5px 0;font-size:13px}.lrow small{color:var(--mut)}
+.lbar{display:flex;height:16px;border-radius:4px;overflow:hidden;background:var(--bg)}.lbar i,.lleg i{display:block;height:100%}
+.sb1{background:var(--blue)}.sb2{background:var(--red)}.sb3{background:var(--yel)}
+.lleg{display:flex;flex-wrap:wrap;gap:4px 14px;font-size:13px;color:var(--mut);margin:4px 0}.lleg i{display:inline-block;width:12px;height:12px;border-radius:3px;margin-right:5px;vertical-align:-1px}
+.atbl td{vertical-align:middle}.atbl tr.me td{background:var(--soft)}.atbl .btn{min-height:40px;padding:0 12px;font-size:14px}
+.atbl svg .mb{fill:var(--blue)}.atbl svg .mo{fill:var(--red)}.atbl svg .mt{stroke:var(--red);stroke-dasharray:3 2;stroke-width:1.2}
+.cons{list-style:none;padding:0;margin:0}.cons li{margin:6px 0;font-size:15px}.cons li b{display:inline-block;width:20px}.cons li.ok b{color:var(--blue)}.cons li.bad{color:var(--red)}
+#lbSea tr.me td{background:var(--soft)}
+.tst2 td{vertical-align:middle;white-space:normal}.obs{display:flex;flex-wrap:wrap;gap:4px}
+.ob{min-width:48px;min-height:40px;padding:0 8px;border-radius:8px;border:1px solid var(--line);background:var(--bg);font-variant-numeric:tabular-nums;font-size:14px}
+.ob.x{text-decoration:line-through;color:var(--mut);background:transparent;border-style:dashed}.ob.add{background:var(--card);color:var(--blue);font-weight:700}
+#lbRun,#lbAuto{margin-top:12px}
+/* hết màn 5 · kéo thả */
 .guide{background:var(--soft);border-radius:10px;padding:10px 12px;font-size:15px;margin:10px 0 0}
 .opsrow{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:4px;margin-bottom:8px}.opc{display:grid;grid-template-columns:1fr;justify-items:center;gap:2px;background:var(--bg);border-radius:8px;padding:4px 2px;font-size:12px}.opc.off{opacity:.45}.opc b{font-size:16px}.opc button{width:100%;min-height:34px;border-radius:6px;border:1px solid var(--line);background:var(--card);font-weight:800;font-size:16px}.opc button:disabled{opacity:.35}
 .kpi b.bad{color:var(--red)}
@@ -1889,9 +1910,9 @@ LV[5]=(()=>{
   if(kz.includes('K3')){const i=t.findIndex(x=>x[0]==='C');t.splice(i,1,['C1','Đi dây thân',20,['B']],['C2','Đi dây công tắc',20,['C1']]);g('I')[3]=['C2']}
   return t}
  /* đánh giá một cách giao: mỗi trạm 1 người, hoặc 2 người song song nếu được phép (sức chứa 2 × takt) */
- function evalA(a,par,takt,tasks=TK){const st=Array.from({length:MAXS},()=>[]);tasks.forEach((t,i)=>{const s=a[t[0]];if(s>=1&&s<=MAXS)st[s-1].push(i)});
+ function evalA(a,par,takt,tasks=TK,cons){const st=Array.from({length:MAXS},()=>[]);tasks.forEach((t,i)=>{const s=a[t[0]];if(s>=1&&s<=MAXS)st[s-1].push(i)});
   const sum=tasks.reduce((x,t)=>x+t[2],0),work=st.map(l=>l.reduce((x,i)=>x+tasks[i][2],0)),used=work.map((v,i)=>v?i+1:0).filter(Boolean),ops=work.map((v,i)=>v?(par&&par[i+1]?2:1):0),cyc=work.map((v,i)=>v?v/ops[i]:0);
-  const errs=[];tasks.forEach(([id,n,t,p])=>{const s=a[id];if(!s)return;p.forEach(q=>{if(!a[q]||a[q]>s)errs.push(n+' phải đặt cùng trạm hoặc sau '+(tasks.find(x=>x[0]===q)||[0,q])[1].toLowerCase())})});
+  const errs=[];tasks.forEach(([id,n,t,p])=>{const s=a[id];if(!s)return;p.forEach(q=>{if(!a[q]||a[q]>s)errs.push(n+' phải đặt cùng trạm hoặc sau '+(tasks.find(x=>x[0]===q)||[0,q])[1].toLowerCase())})});consErr(a,cons,tasks).forEach(x=>errs.push(x));
   const over=work.map((v,i)=>v>ops[i]*takt+1e-9?'Trạm '+(i+1)+(ops[i]>1?' (2 người song song)':'')+' có '+H.fmt(v)+' giây công việc, vượt '+(ops[i]>1?'2 × takt':'takt')+' '+H.fmt(v-ops[i]*takt)+' giây':'').filter(Boolean);
   const miss=tasks.filter(t=>!a[t[0]]).length,mx=Math.max(...cyc),n=used.length,head=ops.reduce((x,y)=>x+y,0),gaps=n&&used[n-1]!==n;
   const lo=n?Math.min(...cyc.filter(Boolean)):0,ok=!miss&&!errs.length&&!over.length&&!gaps&&takt>0;
@@ -1911,6 +1932,46 @@ LV[5]=(()=>{
   const assign={},par={};r.plan.forEach(([S,m],k)=>{if(m===2)par[k+1]=true;for(let i=0;i<n;i++)if(S&(1<<i))assign[tasks[i][0]]=k+1});
   return {people:r.p,stations:r.plan.length,assign,par};
  }
+ /* ràng buộc ghép trạm (thử thách nhiều ràng buộc): same = phải cùng trạm, diff = không được cùng trạm, alone = đứng riêng một trạm */
+ function consErr(a,cons,tasks){const nm=id=>(tasks.find(x=>x[0]===id)||[0,id])[1],out=[];
+  (cons||[]).forEach(c=>{
+   if(c.t==='same'&&a[c.a]&&a[c.b]&&a[c.a]!==a[c.b])out.push(nm(c.a)+' và '+nm(c.b).toLowerCase()+' phải cùng một trạm, vì '+c.why);
+   if(c.t==='diff'&&a[c.a]&&a[c.b]&&a[c.a]===a[c.b])out.push(nm(c.a)+' và '+nm(c.b).toLowerCase()+' không được cùng một trạm, vì '+c.why);
+   if(c.t==='alone'&&a[c.a]&&tasks.some(x=>x[0]!==c.a&&a[x[0]]===a[c.a]))out.push(nm(c.a)+' phải ở một trạm riêng, vì '+c.why)});
+  return out}
+ /* tìm số trạm ít nhất có xét ràng buộc ghép trạm (nhánh cận), mỗi trạm 1 người */
+ function solveC(tasks,takt,cons){if(tasks.some(t=>t[2]>takt+1e-9))return null;let best=null;const a={},load=[];
+  (function rec(i,ns){if(best&&ns>=best.people)return;if(i===tasks.length){if(new Set(Object.values(a)).size!==ns)return;best={people:ns,stations:ns,assign:{...a},par:{}};return}
+   const t=tasks[i],lo=Math.max(1,...t[3].map(p=>a[p]));
+   for(let s=lo;s<=MAXS;s++){if((load[s]||0)+t[2]>takt+1e-9)continue;a[t[0]]=s;if(!consErr(a,cons,tasks).length){load[s]=(load[s]||0)+t[2];rec(i+1,Math.max(ns,s));load[s]-=t[2]}delete a[t[0]]}})(0,0);
+  return best}
+ /* trọng số vị trí: thời gian của thao tác cộng mọi thao tác phải làm sau nó */
+ function posW(tasks){const w={};tasks.forEach(t=>{const s=new Set();(function go(id){tasks.forEach(x=>{if(x[3].includes(id)&&!s.has(x[0])){s.add(x[0]);go(x[0])}})})(t[0]);
+  w[t[0]]=t[2]+[...s].reduce((x,j)=>x+tasks.find(q=>q[0]===j)[2],0)});return w}
+ /* chia theo quy tắc: lcr = ứng viên lớn nhất, rpw = trọng số vị trí; mỗi trạm 1 người */
+ function heur(tasks,takt,rule){if(tasks.some(t=>t[2]>takt+1e-9))return null;const w=posW(tasks),a={};let k=1,load=0,left=tasks.length,g=0;
+  while(left&&g++<500){const av=tasks.filter(t=>!a[t[0]]&&t[3].every(p=>a[p])&&load+t[2]<=takt+1e-9);
+   if(!av.length){k++;load=0;continue}
+   av.sort((x,y)=>(rule==='rpw'?w[y[0]]-w[x[0]]:y[2]-x[2])||(x[0]<y[0]?-1:1));a[av[0][0]]=k;load+=av[0][2];left--}
+  return {people:k,stations:k,assign:a,par:{},w}}
+ /* chạy thử chuyền: các trạm nối tiếp, giữa hai trạm có buf chỗ chờ, đầu chuyền luôn có vật tư, cuối chuyền không bị chặn.
+    Trạm song song tính như một trạm làm một nửa công việc mỗi sp. tm là thời gian thật trung bình của từng thao tác. */
+ function simLine(st,ops,tm,takt,o){const m=st.length,R=H.rng(o.seed||7),nz=()=>{let u=0;for(let i=0;i<6;i++)u+=R();return (u-3)*1.4142},B=o.buf||0;
+  const hr=o.hr||3600,W=2*tm.reduce((x,y)=>x+y,0)+300,HZ=W+hr,clip=(a,b)=>Math.max(0,Math.min(b,HZ)-Math.max(a,W));
+  const D=Array.from({length:m},()=>[]),busy=Array(m).fill(0),blk=Array(m).fill(0),stv=Array(m).fill(0),late=Array(m).fill(0),cnt=Array(m).fill(0),ev=Array(m).fill(0);let out=0;
+  for(let j=0;j<40000;j++){
+   for(let i=0;i<m;i++){let s=0,ab=false;st[i].forEach(k=>{let v=tm[k]*(1+(o.cv||0)*nz());if(o.ab&&R()<o.ab){v+=tm[k]*(0.5+R()*0.5);ab=true}s+=Math.max(.3*tm[k],v)});s/=ops[i];
+    const arr=i?D[i-1][j]:0,free=j?D[i][j-1]:0,S=Math.max(arr,free),F=S+s,dn=i<m-1&&j-1-B>=0?D[i+1][j-1-B]:0,Dd=Math.max(F,dn);D[i][j]=Dd;
+    busy[i]+=clip(S,F);blk[i]+=clip(F,Dd);if(arr>free)stv[i]+=clip(free,arr);if(F>W&&F<=HZ){cnt[i]++;if(s>takt+1e-9)late[i]++;if(ab)ev[i]++}}
+   const e=D[m-1][j];if(e>W&&e<=HZ)out++;if(D[0][j]>HZ)break}
+  const p=x=>x.map(v=>v/hr);return {out,plan:Math.floor(hr/takt+1e-9),busy:p(busy),blk:p(blk),stv:p(stv),late,cnt,ev}}
+ const SEAS=[360,480,600,720],SEAN={360:'Thấp điểm',480:'Bình thường',600:'Cao điểm',720:'Trước Tết'};
+ const CONS=[{t:'same',a:'F',b:'G',why:'hai việc dùng chung một đồ gá'},{t:'diff',a:'C',b:'D',why:'đi dây cần thợ có chứng chỉ điện, còn lắp mô tơ cần bàn nâng ở phía bên kia chuyền'},{t:'alone',a:'J',why:'cần bàn kiểm và người QC riêng'}];
+ /* bấm giờ: thời gian thật trung bình của người thao tác ở xưởng mới */
+ const MU={A:22,B:33,C:41,D:44,E:27,F:16,G:19,H:21,I:28,J:38},TSDEM=450,TSAL=10,TSN=5;
+ /* số đo thứ k của thao tác id: dao động khoảng 8% quanh thời gian thật; 12% số lần có sự cố làm chậm thêm 50 đến 100% */
+ function obsFor(seed,id,k){const i='ABCDEFGHIJ'.indexOf(id),R=H.rng(seed*131+i*977+k*7919+1);let u=0;for(let q=0;q<6;q++)u+=R();let v=MU[id]*(1+.08*(u-3)*1.4142);
+  const ab=R()<.12;v=ab?MU[id]*(1.5+R()*.5):Math.min(1.25*MU[id],Math.max(.75*MU[id],v));return {v:Math.round(v*10)/10,ab}}
  const CH=[
   {id:'main',t:'Cân bằng 480 sp/ca',dem:480,dt:0,
    story:'Nhu cầu 480 sp mỗi ca 8 giờ, nên takt là 60 giây. Mỗi trạm có 1 người. Hãy chia 10 thao tác vào các trạm theo đúng thứ tự lắp, sao cho không trạm nào vượt takt và dùng ít người nhất.',
@@ -1920,34 +1981,132 @@ LV[5]=(()=>{
    story:'Khách tăng lên 600 sp mỗi ca, takt còn 48 giây. Lý thuyết nói cần 7 người. Hãy thử xem có làm được với 7 người không. Bạn có '+BUDGET+' điểm cải tiến để thay đổi cách làm.',
    crit:['Cân bằng hợp lệ ở takt 48 giây','Dùng 8 người, ít nhất có thể khi chưa cải tiến','Dùng 7 người, bằng số tối thiểu theo lý thuyết, trong '+BUDGET+' điểm cải tiến'],
    star:r=>!r.ok?0:r.head<=7?3:r.head<=8?2:1},
+  {id:'mua',t:'Nhu cầu theo mùa',season:true,
+   story:'Nhu cầu đổi theo mùa: thấp điểm 360, bình thường 480, cao điểm 600 và trước Tết 720 sp mỗi ca. Mỗi mức nhu cầu có takt khác, nên số người và cách chia cũng khác. Hãy chia lại cho từng mùa. Ở mùa này bạn được dùng tới 2 trạm song song, vì trước Tết có thao tác dài hơn takt.',
+   crit:['Cân bằng hợp lệ cho 2 mùa','Cân bằng hợp lệ cho cả 4 mùa','Cả 4 mùa đều dùng số người ít nhất có thể: 4, 5, 7 và 8 người'],star:null},
+  {id:'rb',t:'Nhiều ràng buộc',dem:480,dt:0,cons:CONS,
+   story:'Chuyền thật còn có ràng buộc ngoài thứ tự lắp. Lắp lồng sau và lắp cánh dùng chung một đồ gá. Đi dây điện và lắp mô tơ ở hai phía chuyền, cần hai kỹ năng khác nhau. Kiểm tra, đóng gói cần bàn kiểm và người QC riêng. Takt vẫn là 60 giây, mỗi trạm 1 người.',
+   crit:['Cân bằng hợp lệ, đúng mọi ràng buộc','Dùng không quá 7 người','Dùng 6 người, ít nhất có thể khi có các ràng buộc này'],
+   star:r=>!r.ok?0:r.head<=6?3:r.head<=7?2:1},
+  {id:'ts',t:'Bấm giờ rồi cân bằng',dem:TSDEM,dt:0,study:true,
+   story:'Chuyền chuyển sang xưởng mới với người thao tác mới, nên thời gian cũ không còn đúng. Hãy bấm giờ mỗi thao tác ít nhất '+TSN+' lần. Có lần người thao tác gặp sự cố như rơi vít hay chờ vật tư, nên số đo dài bất thường. Thời gian chuẩn = giá trị điển hình × (1 + hệ số dự phòng). Nhà máy dùng hệ số dự phòng '+TSAL+'% cho mệt mỏi và nhu cầu cá nhân. Nhu cầu '+TSDEM+' sp mỗi ca, takt 64 giây.',
+   crit:['Bấm giờ đủ và cân bằng hợp lệ theo thời gian chuẩn của bạn','Thời gian chuẩn đúng: đã loại các số đo bất thường và dùng hệ số dự phòng '+TSAL+'%','Dùng số người ít nhất có thể với thời gian chuẩn đó'],star:null},
   {id:'free',t:'Chế độ tự do',free:true,
    story:'Tự chọn nhu cầu và thời gian không sản xuất đã hoạch định (họp đầu ca, nghỉ giữa ca). Máy có thể tìm số người ít nhất để bạn so sánh. Chế độ này không tính sao.',crit:[],star:()=>0}];
  const LBK=['Tận dụng theo takt','Hiệu suất cân bằng'];
- return {evalA,solveLB,tasksFor,CH,
- goal:'<p>Chuyền lắp quạt bàn có 10 thao tác, tổng 290 giây. Hãy chia thao tác vào các trạm theo đúng thứ tự lắp, sao cho không trạm nào vượt <b>takt time</b> và dùng ít người nhất. Có thêm thử thách nhu cầu 600 sp/ca và chế độ tự do.</p>',
+ return {evalA,solveLB,tasksFor,CH,consErr,solveC,heur,posW,simLine,obsFor,SEAS,CONS,MU,
+ goal:'<p>Chuyền lắp quạt bàn có 10 thao tác, tổng 290 giây. Hãy chia thao tác vào các trạm theo đúng thứ tự lắp, sao cho không trạm nào vượt <b>takt time</b> và dùng ít người nhất. Có thêm các thử thách nhu cầu 600 sp/ca, nhu cầu theo mùa, nhiều ràng buộc, tự bấm giờ, và chế độ tự do.</p>',
  stars:['Nhu cầu 480 sp/ca: mọi thao tác được giao, đúng thứ tự, không trạm nào vượt takt 60 giây','Dùng không quá 6 người','Dùng 5 người, bằng số tối thiểu theo lý thuyết'],
- know:'<p><b>Takt time</b> = Thời gian làm việc hữu dụng ÷ Nhu cầu. Thời gian hữu dụng là thời gian ca trừ đi thời gian không sản xuất đã hoạch định như họp đầu ca, nghỉ giữa ca. Máy hỏng hay chạy chậm thì không trừ vào takt, vì đó là tổn thất cần cải tiến chứ không phải kế hoạch.</p><p><b>Số người tối thiểu theo lý thuyết</b> = Tổng thời gian thao tác ÷ Takt, làm tròn lên: 290 ÷ 60 ≈ 4,8, nên cần ít nhất 5 người. Đây chỉ là giới hạn dưới. Vì thao tác không chia nhỏ được và phải theo thứ tự, số người <b>khả thi</b> có thể cao hơn. Ở takt 48 giây, lý thuyết cần 7 nhưng nếu giữ nguyên các thao tác thì phải 8 người.</p><p><b>Trạm song song</b>: 2 người ở cùng một trạm, mỗi người làm trọn các thao tác của trạm trên các sp xen kẽ nhau. Mỗi người có 2 × takt cho một sp, nên công suất của trạm gấp đôi, nhưng cần gấp đôi dụng cụ và chỗ đứng. Khác với 2 người cùng lắp một sp, vì khi đó phải xét ai làm bước nào và có vướng nhau không.</p><p><b>Hiệu suất cân bằng</b> = Tổng thời gian thao tác ÷ (Số người × Chu kỳ chuyền). <b>Tận dụng theo takt</b> = Tổng thời gian thao tác ÷ (Số người × Takt). Biểu đồ cột chồng gọi là <b>Yamazumi</b>.</p><p><b>Mẹo cân bằng</b> (quy tắc ứng viên lớn nhất): bắt đầu ở trạm 1 với các thao tác không còn phụ thuộc gì, mỗi lần chọn thao tác dài nhất mà vẫn vừa takt. Khi không thêm được nữa thì mở trạm mới. Mẹo này nhanh nhưng không phải lúc nào cũng cho số trạm ít nhất.</p>',
+ know:'<p><b>Takt time</b> = Thời gian làm việc hữu dụng ÷ Nhu cầu. Thời gian hữu dụng là thời gian ca trừ đi thời gian không sản xuất đã hoạch định như họp đầu ca, nghỉ giữa ca. Máy hỏng hay chạy chậm thì không trừ vào takt, vì đó là tổn thất cần cải tiến chứ không phải kế hoạch.</p><p><b>Số người tối thiểu theo lý thuyết</b> = Tổng thời gian thao tác ÷ Takt, làm tròn lên: 290 ÷ 60 ≈ 4,8, nên cần ít nhất 5 người. Đây chỉ là giới hạn dưới. Vì thao tác không chia nhỏ được và phải theo thứ tự, số người <b>khả thi</b> có thể cao hơn. Ở takt 48 giây, lý thuyết cần 7 nhưng nếu giữ nguyên các thao tác thì phải 8 người.</p><p><b>Trạm song song</b>: 2 người ở cùng một trạm, mỗi người làm trọn các thao tác của trạm trên các sp xen kẽ nhau. Mỗi người có 2 × takt cho một sp, nên công suất của trạm gấp đôi, nhưng cần gấp đôi dụng cụ và chỗ đứng. Khác với 2 người cùng lắp một sp, vì khi đó phải xét ai làm bước nào và có vướng nhau không.</p><p><b>Hiệu suất cân bằng</b> = Tổng thời gian thao tác ÷ (Số người × Chu kỳ chuyền). <b>Tận dụng theo takt</b> = Tổng thời gian thao tác ÷ (Số người × Takt). Biểu đồ cột chồng gọi là <b>Yamazumi</b>.</p><p><b>Mẹo cân bằng</b> (quy tắc ứng viên lớn nhất): bắt đầu ở trạm 1 với các thao tác không còn phụ thuộc gì, mỗi lần chọn thao tác dài nhất mà vẫn vừa takt. Khi không thêm được nữa thì mở trạm mới. Mẹo này nhanh nhưng không phải lúc nào cũng cho số trạm ít nhất. Một quy tắc khác là <b>trọng số vị trí</b>: ưu tiên thao tác có thời gian của nó cộng mọi thao tác phải làm sau nó lớn nhất.</p><p><b>Dao động</b>: cân bằng sát takt trông hiệu quả trên giấy. Nhưng khi thời gian thao tác dao động, mỗi lần chậm làm trạm sau phải chờ hàng và trạm trước làm xong mà không đưa sang được, nên chuyền hụt sản lượng. Cách đỡ là chừa khoảng trống dưới takt, thêm một chỗ chờ nhỏ giữa các trạm, hoặc giảm dao động bằng thao tác chuẩn.</p><p><b>Ràng buộc ghép trạm</b>: ngoài thứ tự lắp, chuyền thật còn có việc phải cùng trạm (dùng chung đồ gá), việc không được cùng trạm (khác phía chuyền, khác kỹ năng) và việc phải đứng riêng. Một ràng buộc có thể làm tăng số người, nên đáng xem lại ràng buộc nào gỡ được.</p><p><b>Bấm giờ</b>: đo mỗi thao tác nhiều lần, loại các lần có sự cố bất thường, lấy giá trị điển hình (trung bình hoặc trung vị), rồi nhân với (1 + hệ số dự phòng) cho mệt mỏi và nhu cầu cá nhân để ra <b>thời gian chuẩn</b>. Sự cố không đưa vào thời gian chuẩn, mà cần được loại bỏ ở nguồn.</p>',
  talk:['Takt time của chuyền mình hiện là bao nhiêu? Đã trừ những khoảng không sản xuất nào?','Khi nhu cầu tăng 20%, mình sẽ cân bằng lại, cải tiến thao tác hay thêm ca?','Thao tác nào có thể tách nhỏ hoặc rút ngắn để chia lại giữa các trạm?'],
  mount(ctx){
   const d=ctx.data;if(d.v!==2){const a=d.a;for(const k of Object.keys(d))delete d[k];d.v=2;d.c={main:{a:a||{},par:{}}}}
   d.ch=d.ch||'main';d.c=d.c||{};d.st=d.st||{};d.fr=d.fr||{dem:480,dt:0};
-  const $=id=>ctx.body.querySelector('#'+id),ch=()=>CH.find(c=>c.id===d.ch),cur=()=>(d.c[d.ch]=d.c[d.ch]||{a:{},par:{},kz:[]});
-  const kz=()=>ch().id==='d600'?(cur().kz=cur().kz||[]):[],tasks=()=>tasksFor(kz());
-  const dem=()=>ch().free?d.fr.dem:ch().dem,dt=()=>ch().free?d.fr.dt:0,takt=()=>(SHIFT-dt()*60)/dem();
-  const canPar=()=>ch().free||kz().includes('P'),maxPar=()=>ch().free?2:kz().includes('P')?1:0;
+  const $=id=>ctx.body.querySelector('#'+id),ch=()=>CH.find(c=>c.id===d.ch);
+  const mu=()=>{const c=d.c.mua=d.c.mua||{s:{}};c.se=c.se||480;c.s=c.s||{};return c};
+  const tsS=()=>{const c=d.c.ts=d.c.ts||{a:{},par:{},kz:[]};c.seed=c.seed||1+Math.floor(Math.random()*99999);c.n=c.n||{};c.x=c.x||{};c.m=c.m||'mean';if(c.al==null)c.al=0;return c};
+  const cur=()=>{const C=ch();if(C.season){const m=mu();return m.s[m.se]=m.s[m.se]||{a:{},par:{}}}if(C.study)return tsS();return d.c[d.ch]=d.c[d.ch]||{a:{},par:{},kz:[]}};
+  /* bấm giờ: số đo, giá trị điển hình và thời gian chuẩn của từng thao tác */
+  const obs=id=>{const c=tsS();return Array.from({length:c.n[id]||0},(_,k)=>obsFor(c.seed,id,k))};
+  const agg=(v,m)=>{if(!v.length)return null;if(m==='med'){const s=v.slice().sort((a,b)=>a-b),h=s.length>>1;return s.length%2?s[h]:(s[h-1]+s[h])/2}return v.reduce((a,b)=>a+b,0)/v.length};
+  const r1=x=>Math.round(x*10)/10;
+  const keepOf=id=>{const x=tsS().x[id]||[];return obs(id).filter((q,k)=>!x.includes(k)).map(q=>q.v)};
+  const typOf=id=>{const k=keepOf(id);return k.length>=3?agg(k,tsS().m):null};
+  const stdOf=id=>{const t=typOf(id);return t==null?null:r1(t*(1+tsS().al/100))};
+  const tsReady=()=>BASE.every(t=>(tsS().n[t[0]]||0)>=TSN&&stdOf(t[0])!=null);
+  const tsOk=()=>{const c=tsS();return c.al===TSAL&&BASE.every(t=>{const id=t[0],x=c.x[id]||[];return stdOf(id)!=null&&obs(id).every((q,k)=>!q.ab||x.includes(k))})};
+  const kz=()=>ch().id==='d600'?(cur().kz=cur().kz||[]):[];
+  const tasks=()=>ch().study?BASE.map(x=>[x[0],x[1],stdOf(x[0])||0,x[3].slice()]):tasksFor(kz());
+  const dem=()=>{const C=ch();return C.free?d.fr.dem:C.season?mu().se:C.dem},dt=()=>ch().free?d.fr.dt:0,takt=()=>(SHIFT-dt()*60)/dem();
+  const canPar=()=>{const C=ch();return C.free||C.season||kz().includes('P')},maxPar=()=>{const C=ch();return C.free||C.season?2:kz().includes('P')?1:0};
   const pts=()=>kz().reduce((a,k)=>a+KZ.find(x=>x.id===k).p,0);
   const unlocked=i=>CH[i].free||d.all||i===0||(d.st[CH[i-1].id]||0)>=1;
-  let sel=null,last='',solved=null;
+  let sel=null,last='',solved=null,ypick=null,runRes=null;
+  const memo={},lb=(t,tk,mp)=>{const k=JSON.stringify([t.map(x=>x[0]+x[2]),tk,mp]);return k in memo?memo[k]:(memo[k]=solveLB(t,tk,mp))};
+  const seaMin=se=>{const r=lb(BASE,SHIFT/se,2);return r?r.people:null};
+  const muaRes=()=>{const m=mu();return SEAS.map(se=>{const c=m.s[se]||{a:{},par:{}};return {se,r:evalA(c.a,c.par,SHIFT/se,BASE),min:seaMin(se)}})};
+  const muaStar=()=>{const L=muaRes(),v=L.filter(x=>x.r.ok).length;return v===4&&L.every(x=>x.r.head<=x.min)?3:v===4?2:v>=2?1:0};
+  const tsStar=r=>{if(!tsReady()||!r.ok)return 0;if(!tsOk())return 1;const o=lb(tasks(),takt(),0);return o&&r.head<=o.people?3:2};
+  const move=(id,s)=>{const a=cur().a;a[id]=s>=1&&s<=MAXS?s:0};
+  const consTxt=c=>{const nm=id=>BASE.find(x=>x[0]===id)[1];return c.t==='same'?nm(c.a)+' và '+nm(c.b).toLowerCase()+' phải cùng một trạm: '+c.why:c.t==='diff'?nm(c.a)+' và '+nm(c.b).toLowerCase()+' không được cùng một trạm: '+c.why:nm(c.a)+' phải ở một trạm riêng: '+c.why};
+  function consBox(){const el=$('lbRb');if(!el)return;const a=cur().a,t=tasks();
+   el.innerHTML='<div class="lab">Ràng buộc ghép trạm</div><ul class="cons">'+CONS.map(c=>{const bad=consErr(a,[c],t).length,done=c.t==='alone'?!!a[c.a]:!!(a[c.a]&&a[c.b]);return '<li class="'+(bad?'bad':done?'ok':'')+'"><b>'+(bad?'✗':done?'✓':'○')+'</b> '+consTxt(c)+'</li>'}).join('')+'</ul>'}
+  /* thời gian thật trung bình dùng khi chạy thử */
+  const realT=t=>ch().study?t.map(x=>MU[x[0]]):t.map(x=>x[2]);
+  const runKey=(t,tk)=>JSON.stringify([d.ch,ch().season?mu().se:0,cur().a,canPar()?cur().par:{},t.map(x=>x[2]),d.run,tk]);
+  function doRun(){const C=ch(),t=tasks(),tk=takt(),c=cur(),r=evalA(c.a,canPar()?c.par:{},tk,t,C.cons),R=d.run;
+   const st=r.st.slice(0,r.n),ops=r.ops.slice(0,r.n),tm=realT(t),o={cv:R.cv/100,buf:R.buf,ab:R.ab?(C.study?.12:.05):0};
+   d.runSeed=(d.runSeed||0)+1;const one=simLine(st,ops,tm,tk,{...o,seed:d.runSeed*7+1});let s=0;for(let k=0;k<20;k++)s+=simLine(st,ops,tm,tk,{...o,seed:1000+k}).out;
+   runRes={key:runKey(t,tk),one,avg:s/20,cyc:r.cyc.slice(0,r.n),real:st.map((l,i)=>l.reduce((x,k)=>x+tm[k],0)/ops[i]),over:r.over.length};ctx.save()}
+  function runBox(r,t,tk){const C=ch(),R=d.run=d.run||{cv:10,buf:0,ab:false},el=$('lbRun');
+   let h='<div class="lab">Chạy thử chuyền 1 giờ</div>';
+   const can=r.n&&!r.miss&&!r.errs.length&&!r.gaps&&(!C.study||tsReady());
+   if(!can){el.innerHTML=h+'<p class="note">Khi mọi thao tác đã được giao đúng thứ tự và các trạm liền nhau, bạn chạy thử được chuyền trong 1 giờ. Trạm vượt takt vẫn chạy được, để bạn xem chuyền hụt bao nhiêu.</p>';return}
+   const ch3=(lab,attr,vals,cur,fmt)=>'<div class="rnrow"><span>'+lab+'</span><div class="chips">'+vals.map(v=>'<button class="chip" '+attr+'="'+v+'" aria-pressed="'+(cur===v)+'">'+fmt(v)+'</button>').join('')+'</div></div>';
+   h+='<p class="note">'+(C.study?'Chuyền chạy bằng thời gian thật của người thao tác, không phải thời gian chuẩn bạn tính. ':'')+'Mỗi lần làm, thời gian của từng thao tác dao động quanh mức trung bình. Đầu chuyền luôn có vật tư, cuối chuyền luôn nhận hàng.</p>'+
+    ch3('Dao động mỗi thao tác','data-rc',[0,10,20],R.cv,v=>v+'%')+ch3('Chỗ chờ giữa hai trạm','data-rb',[0,1,2],R.buf,v=>v+' sp')+
+    '<div class="rnrow"><span>Sự cố nhỏ như rơi vít, chờ vật tư</span><div class="chips"><button class="chip" id="rnAb" aria-pressed="'+R.ab+'">'+(R.ab?'Có, '+(C.study?'12':'5')+'% số lần':'Không')+'</button></div></div>';
+   const key=runKey(t,tk),has=runRes&&runRes.key===key;
+   h+='<div class="btns"><button class="btn pri" id="rnGo">'+(has?'Chạy lại lần khác':'Chạy thử 1 giờ')+'</button></div>';
+   if(runRes&&!has)h+='<p class="note">Cách chia hoặc cài đặt đã đổi. Bấm chạy thử để xem kết quả mới.</p>';
+   if(has){const x=runRes.one,pl=x.plan,av=runRes.avg,pc=Math.round(av/pl*100),cy=runRes.real;
+    h+='<div class="kpis k3"><div class="kpi"><span>Lần chạy này làm được</span><b id="rnOut">'+x.out+'</b> <small>sp</small></div><div class="kpi"><span>Kế hoạch theo takt</span><b>'+pl+'</b> <small>sp</small></div><div class="kpi"><span>Trung bình 20 lần chạy</span><b id="rnAvg">'+H.fmt(av)+'</b> <small>sp, '+pc+'%</small></div></div>'+
+     '<div class="lrows">'+x.busy.map((b,i)=>{const k=x.blk[i],s=x.stv[i],w=v=>Math.max(0,Math.min(100,v*100)).toFixed(1)+'%';return '<div class="lrow"><b>T'+(i+1)+'</b><div class="lbar" role="img" aria-label="Trạm '+(i+1)+': làm '+Math.round(b*100)+'%, chờ vì trạm sau '+Math.round(k*100)+'%, chờ vì trạm trước '+Math.round(s*100)+'%"><i class="sb1" style="width:'+w(b)+'"></i><i class="sb2" style="width:'+w(k)+'"></i><i class="sb3" style="width:'+w(s)+'"></i></div><small>'+Math.round(b*100)+'% làm · '+x.late[i]+' lần trễ nhịp</small></div>'}).join('')+'</div>'+
+     '<p class="lleg"><i class="sb1"></i>làm việc <i class="sb2"></i>làm xong nhưng trạm sau chưa nhận <i class="sb3"></i>chờ trạm trước đưa hàng</p>';
+    const L=[],tight=cy.map((v,i)=>v>=.95*tk?'T'+(i+1):'').filter(Boolean);
+    if(runRes.over)L.push('Có trạm vượt takt, nên dù không dao động chuyền cũng không theo kịp nhu cầu.');
+    if(!R.cv&&!R.ab)L.push(C.study?'Không có dao động thì chuyền làm đều theo trạm chậm nhất tính bằng thời gian thật.':'Không có dao động thì chuyền làm đều theo chu kỳ của trạm chậm nhất, '+H.fmt(Math.max(...cy))+' giây, tức khoảng '+Math.floor(3600/Math.max(...cy)+1e-9)+' sp mỗi giờ.');
+    else if(av<pl*.97)L.push('Trung bình chuyền hụt '+H.fmt(pl-av)+' sp mỗi giờ so với kế hoạch.'+(tight.length?' Các trạm '+tight.join(', ')+' có công việc từ 95% takt trở lên, nên chỉ một lần chậm là trễ nhịp. Khi đó trạm sau phải chờ hàng và trạm trước làm xong mà không đưa sang được.':''));
+    else L.push('Chuyền đạt kế hoạch dù có dao động, vì các trạm còn chừa khoảng trống dưới takt.');
+    if((R.cv||R.ab)&&!R.buf&&av<pl*.97)L.push('Thử thêm 1 chỗ chờ giữa các trạm: dao động được hấp thụ bớt, đổi lại trên chuyền có thêm hàng dở dang.');
+    if(R.ab)L.push('Sự cố nhỏ không đưa vào thời gian chuẩn. Cách bền hơn là loại bỏ nguyên nhân ở nguồn, ví dụ khay vít đúng chỗ, cấp vật tư đúng giờ.');
+    if(C.study&&tsReady()){const sv=t.reduce((a,x)=>a+x[2],0),rv=BASE.reduce((a,x)=>a+MU[x[0]],0);L.push('Tổng thời gian chuẩn của bạn là '+H.fmt(sv)+' giây, còn tổng thời gian thật trung bình là '+rv+' giây. '+(sv<rv*1.02?'Thời gian chuẩn gần bằng hoặc thấp hơn thời gian thật, nên chuyền khó theo kịp khi có dao động.':'Phần dư là hệ số dự phòng, giúp chuyền theo kịp khi có dao động.'))}
+    h+='<div class="lesson"><ul>'+L.map(x=>'<li>'+x+'</li>').join('')+'</ul></div>'}
+   el.innerHTML=h}
+  /* so với cách chia tự động theo hai quy tắc và lời giải ít người nhất */
+  function miniY(e,tk){const n=e.n||1,mx=Math.max(tk*1.15,...e.cyc),W=Math.max(60,n*14),hh=36,y=v=>hh-v/mx*hh;
+   return '<svg viewBox="0 0 '+W+' '+(hh+2)+'" width="'+W+'" height="'+(hh+2)+'" aria-hidden="true">'+e.cyc.slice(0,e.n).map((v,i)=>'<rect x="'+(i*14+2)+'" y="'+y(v)+'" width="10" height="'+(hh-y(v))+'" class="'+(v>tk+1e-9?'mo':'mb')+'"/>').join('')+'<line x1="0" x2="'+W+'" y1="'+y(tk)+'" y2="'+y(tk)+'" class="mt"/></svg>'}
+  function autoBox(r,t,tk){const C=ch(),el=$('lbAuto');let h='<div class="lab">So với cách chia tự động</div>';
+   if(C.study&&!tsReady()||!C.free&&!r.ok){el.innerHTML=h+'<p class="note">Khi bạn cân bằng hợp lệ, máy sẽ chia theo hai quy tắc phổ biến và tìm cách ít người nhất, để bạn so với cách của mình.</p>';return}
+   const lc=heur(t,tk,'lcr'),rp=heur(t,tk,'rpw'),op=C.cons?solveC(t,tk,C.cons):lb(t,tk,maxPar());
+   const rows=[['me','Cách của bạn',{assign:cur().a,par:canPar()?cur().par:{}}],['lcr','Quy tắc ứng viên lớn nhất',lc],['rpw','Quy tắc trọng số vị trí',rp],['opt',C.cons?'Ít người nhất, có xét ràng buộc':'Ít người nhất (máy tìm)',op]];
+   h+='<div class="scroll"><table class="tbl atbl"><tr><th>Cách chia</th><th>Số người</th><th>Chu kỳ</th><th>Hiệu suất</th><th>Tải các trạm</th>'+(C.cons?'<th>Ràng buộc bị phá</th>':'')+(C.free?'<th></th>':'')+'</tr>'+
+    rows.map(([id,nm,x])=>{if(!x)return '<tr><td>'+nm+'</td><td colspan="'+(4+(C.cons?1:0)+(C.free?1:0))+'">Không chia được vì có thao tác dài hơn takt'+(id==='opt'?'':'. Quy tắc này không dùng trạm song song')+'</td></tr>';
+     const e=evalA(x.assign,x.par,tk,t,C.cons),bk=C.cons?consErr(x.assign,C.cons,t).length:0,valid=!e.miss&&!e.over.length&&!e.gaps&&e.errs.length===bk;
+     return '<tr'+(id==='me'?' class="me"':'')+'><td>'+nm+'</td><td>'+(valid?e.head:'–')+'</td><td>'+(valid?H.fmt(e.mx)+' giây':'–')+'</td><td>'+(valid?Math.round(e.eff*100)+'%':'–')+'</td><td>'+(valid?miniY(e,tk):'')+'</td>'+(C.cons?'<td>'+(id==='me'?'–':bk)+'</td>':'')+(C.free?'<td>'+(id==='me'?'':'<button class="btn sm" data-ap="'+id+'">Áp vào bảng</button>')+'</td>':'')+'</tr>'}).join('')+'</table></div>';
+   const w=posW(t);
+   h+='<p class="note"><b>Ứng viên lớn nhất</b>: ở mỗi trạm, trong các thao tác đã làm được (việc trước nó đã giao) và còn vừa takt, chọn thao tác dài nhất. <b>Trọng số vị trí</b>: chọn thao tác có trọng số lớn nhất, tức thời gian của nó cộng mọi thao tác phải làm sau nó. Trọng số ở đây: '+t.map(x=>x[0]+' '+H.fmt(w[x[0]])).join(', ')+'.</p>';
+   const L=[],me=evalA(cur().a,canPar()?cur().par:{},tk,t,C.cons);
+   if(lc&&rp&&op){if(C.cons){const b1=consErr(lc.assign,C.cons,t).length,b2=consErr(rp.assign,C.cons,t).length;L.push('Hai quy tắc chỉ biết thứ tự lắp và takt, nên cách chia của chúng phá '+b1+' và '+b2+' ràng buộc. Khi chuyền có ràng buộc, cần tự chỉnh lại hoặc dùng cách tìm có xét ràng buộc.')}
+    else L.push(lc.people===op.people&&rp.people===op.people?'Ở takt này, cả hai quy tắc đều ra số người ít nhất. Quy tắc nhanh, dễ làm bằng tay, nhưng không bảo đảm luôn ít người nhất, nhất là khi chuyền có nhiều thao tác.':'Ở takt này, quy tắc '+(lc.people>op.people?'ứng viên lớn nhất':'trọng số vị trí')+' cần nhiều người hơn cách ít người nhất. Quy tắc nhanh nhưng không bảo đảm tối ưu.');
+    if(maxPar()&&op.par&&Object.keys(op.par).length)L.push('Cách ít người nhất ở đây có dùng trạm song song, còn hai quy tắc thì không.')}
+   if(me.ok&&op)L.push(me.head>op.people?'Cách của bạn dùng nhiều hơn cách ít người nhất '+(me.head-op.people)+' người.':'Cách của bạn đã dùng số người ít nhất. Khi hai cách cùng số người, cách có trạm cao nhất thấp hơn sẽ chạy nhanh hơn và chịu dao động tốt hơn.');
+   h+=L.length?'<div class="lesson"><ul>'+L.map(x=>'<li>'+x+'</li>').join('')+'</ul></div>':'';el.innerHTML=h}
   ctx.body.innerHTML='<div class="chips chtabs" id="lbTb" role="tablist"></div><div class="box" id="lbS"></div><div id="lbX"></div>'+
    '<div class="box"><div class="lab">Sơ đồ thứ tự lắp (chạm một thao tác để xem việc phải làm trước và sau nó)</div><div id="lbG" class="pgraph"></div></div>'+
    '<div class="two"><div class="box"><div class="lab">Thao tác và trạm (chạm số trạm để giao)</div><div id="lbT" class="tasks"></div><div class="btns" style="margin-top:8px"><button class="btn" id="lbClr">Xóa hết</button></div></div>'+
-   '<div class="box"><div class="lab" id="lbYl"></div><div class="yama" id="lbY"></div><div id="lbO"></div>'+
-   '<div class="kpis k3"><div class="kpi"><span>Takt time</span><b id="lbTk"></b> <small>giây</small></div><div class="kpi"><span>Số người của bạn</span><b id="lbH">0</b></div><div class="kpi"><span>Tối thiểu theo lý thuyết</span><b id="lbMin"></b></div><div class="kpi"><span>Chu kỳ chuyền</span><b id="lbC">–</b> <small>giây</small></div><div class="kpi"><span>Hiệu suất cân bằng</span><b id="lbE">–</b></div><div class="kpi"><span>Tận dụng theo takt</span><b id="lbU">–</b></div></div><div class="note" id="lbF"></div><div id="lbMsg" class="msgs"></div><div id="lbSv"></div></div></div>';
+   '<div class="box"><div class="lab" id="lbYl"></div><div id="lbTr"></div><div class="yama" id="lbY"></div><div id="lbO"></div>'+
+   '<div class="kpis k3"><div class="kpi"><span>Takt time</span><b id="lbTk"></b> <small>giây</small></div><div class="kpi"><span>Số người của bạn</span><b id="lbH">0</b></div><div class="kpi"><span>Tối thiểu theo lý thuyết</span><b id="lbMin"></b></div><div class="kpi"><span>Chu kỳ chuyền</span><b id="lbC">–</b> <small>giây</small></div><div class="kpi"><span>Hiệu suất cân bằng</span><b id="lbE">–</b></div><div class="kpi"><span>Tận dụng theo takt</span><b id="lbU">–</b></div></div><div class="note" id="lbF"></div><div id="lbMsg" class="msgs"></div><div id="lbSv"></div></div></div><div class="box" id="lbRun"></div><div class="box" id="lbAuto"></div>';
   function tabs(){$('lbTb').innerHTML=CH.map((c,i)=>{const u=unlocked(i),s=d.st[c.id]||0;return '<button class="chip" role="tab" data-ch="'+c.id+'" aria-pressed="'+(c.id===d.ch)+'"'+(u?'':' disabled')+'>'+(i&&!c.free?'Thử thách '+i+': ':'')+c.t+' <span class="mini">'+(c.free?'':u?'★'.repeat(s)+'<i>'+'★'.repeat(3-s)+'</i>':'khóa')+'</span></button>'}).join('')+(d.all?'':'<button class="linkb" id="lbAll">Mở hết thử thách (cho giảng viên)</button>')}
   function story(){const C=ch(),i=CH.indexOf(C);$('lbS').innerHTML='<div class="lab">'+(C.free?'Chế độ tự do':i?'Thử thách '+i+' · '+C.t:'Nhiệm vụ chính · '+C.t)+'</div><p>'+C.story+'</p>'+(C.crit.length?'<ul class="crit">'+C.crit.map((x,k)=>'<li>'+'★'.repeat(k+1)+' '+x+'</li>').join('')+'</ul>':'')}
   function extra(){const C=ch();let h='';
    if(C.id==='d600'){const u=pts();h='<div class="box"><div class="lab">Điểm cải tiến: đã dùng '+u+'/'+BUDGET+'</div><div class="kzs">'+KZ.map(z=>{const on=kz().includes(z.id),can=on||u+z.p<=BUDGET;return '<button class="kz" data-kz="'+z.id+'" aria-pressed="'+on+'"'+(can?'':' disabled')+'><b>'+z.t+' · '+z.p+' điểm</b><span>'+z.d+'</span></button>'}).join('')+'</div></div>'}
    if(C.free){h='<div class="box"><div class="lab">Nhu cầu và thời gian hữu dụng</div><label class="sl"><span>Nhu cầu mỗi ca</span><b id="lbDv"></b><input type="range" id="lbD" min="300" max="720" step="30" aria-label="Nhu cầu mỗi ca"></label><label class="sl"><span>Thời gian không sản xuất đã hoạch định</span><b id="lbWv"></b><input type="range" id="lbW" min="0" max="60" step="5" aria-label="Thời gian không sản xuất"></label><p class="note" id="lbWn"></p></div>'}
+   if(C.season){const m=mu(),L=muaRes();
+    h='<div class="box"><div class="lab">Chọn mùa để chia lại</div><div class="chips">'+L.map(x=>'<button class="chip" data-se="'+x.se+'" aria-pressed="'+(m.se===x.se)+'">'+SEAN[x.se]+' · '+x.se+' sp <span class="mini">'+(x.r.ok?x.r.head+' người':'chưa xong')+'</span></button>').join('')+'</div>'+
+     '<div class="scroll"><table class="tbl" id="lbSea"><tr><th>Mùa</th><th>Nhu cầu</th><th>Takt</th><th>Lý thuyết</th><th>Bạn dùng</th></tr>'+L.map(x=>'<tr'+(x.se===m.se?' class="me"':'')+'><td>'+SEAN[x.se]+'</td><td>'+x.se+' sp/ca</td><td>'+H.fmt(SHIFT/x.se)+' giây</td><td>'+x.r.minHead+' người</td><td>'+(x.r.ok?x.r.head+' người':'chưa xong')+'</td></tr>').join('')+'</table></div>';
+    const cp=SEAS.filter(se=>se!==m.se&&m.s[se]&&Object.values(m.s[se].a).some(Boolean));
+    if(cp.length)h+='<div class="rnrow"><span>Chép cách chia từ mùa khác rồi sửa tiếp</span><div class="chips">'+cp.map(se=>'<button class="chip" data-cp="'+se+'">'+SEAN[se]+'</button>').join('')+'</div></div>';
+    h+='</div>'}
+   if(C.cons)h='<div class="box" id="lbRb"></div>';
+   if(C.study){const c=tsS(),ready=tsReady();
+    h='<div class="box"><div class="lab">Bấm giờ từng thao tác</div><p class="note">Mỗi lần bấm là một lần đo người thao tác làm. Chạm một số đo để loại nó ra nếu bạn thấy lần đó bất thường. Cần ít nhất '+TSN+' lần đo cho mỗi thao tác và giữ lại ít nhất 3 số.</p>'+
+     '<div class="btns"><button class="btn pri" id="tsAll">Bấm giờ 1 vòng (mỗi thao tác 1 lần)</button></div>'+
+     '<div class="rnrow"><span>Giá trị điển hình</span><div class="chips">'+[['mean','Trung bình'],['med','Trung vị']].map(([k,v])=>'<button class="chip" data-tm="'+k+'" aria-pressed="'+(c.m===k)+'">'+v+'</button>').join('')+'</div></div>'+
+     '<div class="rnrow"><span>Hệ số dự phòng</span><div class="chips">'+[0,5,10,15].map(v=>'<button class="chip" data-ta="'+v+'" aria-pressed="'+(c.al===v)+'">'+v+'%</button>').join('')+'</div></div>'+
+     '<div class="scroll"><table class="tbl tst2"><tr><th>Thao tác</th><th>Các lần đo (giây)</th><th>Điển hình</th><th>Chuẩn</th></tr>'+BASE.map(([id,n])=>{const o=obs(id),x=c.x[id]||[],ty=typOf(id),sd=stdOf(id);
+      return '<tr><td><b>'+id+'</b> '+n+'</td><td><div class="obs">'+o.map((q,k)=>'<button class="ob'+(x.includes(k)?' x':'')+'" data-ob="'+id+':'+k+'" aria-pressed="'+x.includes(k)+'" aria-label="Lần '+(k+1)+': '+H.fmt(q.v)+' giây'+(x.includes(k)?', đã loại':'')+'">'+H.fmt(q.v)+'</button>').join('')+((c.n[id]||0)<10?'<button class="ob add" data-tso="'+id+'" aria-label="Đo thêm '+n+'">+1</button>':'')+'</div></td><td>'+(ty==null?'–':H.fmt(ty))+'</td><td><b>'+(sd==null?'–':H.fmt(sd))+'</b></td></tr>'}).join('')+'</table></div>'+
+     '<p class="note">Thời gian chuẩn = giá trị điển hình × (1 + hệ số dự phòng). '+(ready?'Đã đủ số đo. Các thao tác bên dưới dùng thời gian chuẩn của bạn.':'Còn thiếu số đo ở một số thao tác.')+'</p></div>'}
    $('lbX').innerHTML=h;if(C.free){$('lbD').value=d.fr.dem;$('lbW').value=d.fr.dt}}
   /* sơ đồ thứ tự: mỗi cột là một mức phụ thuộc */
   function graph(r){const t=tasks(),lv={};const L=id=>{if(lv[id]!=null)return lv[id];const x=t.find(q=>q[0]===id);return lv[id]=x[3].length?1+Math.max(...x[3].map(L)):0};t.forEach(x=>L(x[0]));
@@ -1955,20 +2114,26 @@ LV[5]=(()=>{
    const mr=Math.max(...Object.values(rows)),W=Math.max(320,cols*70),Hh=mr*58+10,cx=c=>30+c*(W-60)/Math.max(1,cols-1),cy=(c,k)=>{const n=rows[c];return Hh/2+(k-(n-1)/2)*58};
    const pre=new Set(),suc=new Set();if(sel){const up=id=>{const x=t.find(q=>q[0]===id);if(!x)return;x[3].forEach(p=>{pre.add(p);up(p)})};up(sel);const dn=id=>t.forEach(x=>{if(x[3].includes(id)){suc.add(x[0]);dn(x[0])}});dn(sel)}
    let e='';t.forEach(x=>x[3].forEach(p=>{const [c1,k1]=pos[p],[c2,k2]=pos[x[0]];e+='<line x1="'+cx(c1)+'" y1="'+cy(c1,k1)+'" x2="'+(cx(c2)-17)+'" y2="'+cy(c2,k2)+'" class="arr'+(sel&&(x[0]===sel&&pre.has(p)||p===sel||pre.has(x[0])&&pre.has(p)||suc.has(x[0])&&(suc.has(p)||p===sel))?' hl':'')+'" marker-end="url(#lbAr)"/>'}));
-   const nodes=t.map(x=>{const [c,k]=pos[x[0]],s=cur().a[x[0]],cls=x[0]===sel?' sel':pre.has(x[0])?' pre':suc.has(x[0])?' suc':'';return '<g class="pn'+cls+'" data-g="'+x[0]+'" tabindex="0" role="button" aria-label="'+x[1]+'"><circle cx="'+cx(c)+'" cy="'+cy(c,k)+'" r="17" fill="'+COL[x[0]]+'"/><text x="'+cx(c)+'" y="'+(cy(c,k)+4)+'" class="pt">'+x[0]+'</text><text x="'+cx(c)+'" y="'+(cy(c,k)+30)+'" class="ps">'+x[2]+'s'+(s?' · T'+s:'')+'</text></g>'}).join('');
+   const nodes=t.map(x=>{const [c,k]=pos[x[0]],s=cur().a[x[0]],cls=x[0]===sel?' sel':pre.has(x[0])?' pre':suc.has(x[0])?' suc':'';return '<g class="pn'+cls+'" data-g="'+x[0]+'" tabindex="0" role="button" aria-label="'+x[1]+'"><circle cx="'+cx(c)+'" cy="'+cy(c,k)+'" r="17" fill="'+COL[x[0]]+'"/><text x="'+cx(c)+'" y="'+(cy(c,k)+4)+'" class="pt">'+x[0]+'</text><text x="'+cx(c)+'" y="'+(cy(c,k)+30)+'" class="ps">'+H.fmt(x[2])+'s'+(s?' · T'+s:'')+'</text></g>'}).join('');
    $('lbG').innerHTML='<svg viewBox="0 0 '+W+' '+(Hh+16)+'" width="100%" style="max-width:'+W+'px"><defs><marker id="lbAr" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0L10,5L0,10z" fill="context-stroke"/></marker></defs>'+e+nodes+'</svg>'+
     (sel?'<p class="note">'+t.find(x=>x[0]===sel)[1]+': phải làm sau '+(pre.size?[...pre].join(', '):'không thao tác nào')+'; các thao tác phải làm sau nó: '+(suc.size?[...suc].join(', '):'không có')+'.</p>':'')}
-  function taskList(){const t=tasks();$('lbT').innerHTML=t.map(([id,n,tm,p])=>'<div class="task'+(id===sel?' sel':'')+'"><button class="tid" data-g="'+id+'" style="background:'+COL[id]+'" aria-label="Xem thứ tự của '+n+'">'+id+'</button><span class="tn">'+n+' · <b>'+tm+'s</b><small>'+(p.length?'sau '+p.join(', '):'làm đầu tiên')+'</small></span><span class="tst" role="group" aria-label="Trạm cho '+n+'">'+
+  function taskList(){const t=tasks();$('lbT').innerHTML=t.map(([id,n,tm,p])=>'<div class="task'+(id===sel?' sel':'')+'"><button class="tid" data-g="'+id+'" style="background:'+COL[id]+'" aria-label="Xem thứ tự của '+n+'">'+id+'</button><span class="tn">'+n+' · <b>'+H.fmt(tm)+'s</b><small>'+(p.length?'sau '+p.join(', '):'làm đầu tiên')+'</small></span><span class="tst" role="group" aria-label="Trạm cho '+n+'">'+
    Array.from({length:MAXS},(_,k)=>'<button data-t="'+id+'" data-s="'+(k+1)+'" aria-pressed="'+(cur().a[id]===k+1)+'">'+(k+1)+'</button>').join('')+'</span></div>').join('')}
   function update(){
-   const C=ch(),c=cur(),t=tasks(),tk=takt(),r=evalA(c.a,canPar()?c.par:{},tk,t);
+   const C=ch(),c=cur(),t=tasks(),tk=takt(),r=evalA(c.a,canPar()?c.par:{},tk,t,C.cons);
    if(C.free){$('lbDv').textContent=d.fr.dem+' sp';$('lbWv').textContent=d.fr.dt+' phút';$('lbWn').textContent='Thời gian hữu dụng = 480 − '+d.fr.dt+' = '+(480-d.fr.dt)+' phút. Takt = '+H.fmt((480-d.fr.dt)*60)+' ÷ '+d.fr.dem+' = '+H.fmt(tk,2)+' giây.'}
    const top=Math.max(90,Math.ceil(Math.max(tk,...r.work.map((w,i)=>r.ops[i]>1?Math.max(w,2*tk):w))/10)*10+10);
    $('lbYl').textContent='Yamazumi: công việc của mỗi người (đường đỏ là takt '+H.fmt(tk)+' giây)';
-   $('lbY').innerHTML='<div class="ytk" style="bottom:calc(38px + (100% - 44px) * '+(tk/top)+')"><span>takt '+H.fmt(tk)+'s</span></div>'+
-    r.st.map((l,k)=>{if(!r.work[k]&&k>=r.n)return '';const two=r.ops[k]>1,col=l.map(i=>'<span style="height:'+(t[i][2]/top*100)+'%;background:'+COL[t[i][0]]+'">'+t[i][0]+'</span>').join('');
+   const wait=C.study&&!tsReady();
+   const blk=(i,cls)=>'<span draggable="true" tabindex="0" role="button" data-yt="'+t[i][0]+'" class="'+cls+(ypick===t[i][0]?' yp':'')+'" style="'+(cls?'':'height:'+(t[i][2]/top*100)+'%;')+'background:'+COL[t[i][0]]+'" aria-label="'+t[i][1]+', '+H.fmt(t[i][2])+' giây'+(c.a[t[i][0]]?', trạm '+c.a[t[i][0]]:', chưa giao')+'">'+t[i][0]+'</span>';
+   const un=t.map((x,i)=>c.a[x[0]]?'':blk(i,'yc')).join('');
+   $('lbTr').innerHTML=wait?'':'<div class="ytray" data-ys="0"><span class="ytl">Chưa giao</span>'+(un||'<small>Mọi thao tác đã được giao. Kéo một khối về đây để bỏ giao.</small>')+'</div><p class="note yh">'+(ypick?'Đã chọn '+ypick+'. Chạm cột trạm muốn chuyển tới, hoặc chạm ô Chưa giao để bỏ giao.':'Kéo khối thao tác sang cột trạm khác, hoặc chạm một khối rồi chạm cột muốn chuyển tới.')+'</p>';
+   const lastS=Math.max(0,...t.map(x=>c.a[x[0]]||0));
+   $('lbY').innerHTML=wait?'<p class="note ywait">Bấm giờ đủ '+TSN+' lần cho mỗi thao tác để có thời gian chuẩn, rồi mới cân bằng được.</p>':'<div class="ytk" style="bottom:calc(38px + (100% - 44px) * '+(tk/top)+')"><span>takt '+H.fmt(tk)+'s</span></div>'+
+    r.st.map((l,k)=>{if(!r.work[k]&&k>=r.n&&k+1>lastS)return '';const two=r.ops[k]>1,col=l.map(i=>blk(i,'')).join('');
      const lim=two?'<i class="y2" style="bottom:'+(2*tk/top*100)+'%"></i>':'';const over=r.work[k]>r.ops[k]*tk+1e-9;
-     return two?['a','b'].map(z=>'<div class="ycol par"><div class="ystack">'+lim+col+'</div><div class="ylab'+(over?' over':'')+'">T'+(k+1)+z+'<br>'+H.fmt(r.work[k])+'s</div></div>').join(''):'<div class="ycol"><div class="ystack">'+col+'</div><div class="ylab'+(over?' over':'')+'">T'+(k+1)+'<br>'+H.fmt(r.work[k])+'s</div></div>'}).join('');
+     return two?['a','b'].map(z=>'<div class="ycol par" data-ys="'+(k+1)+'"><div class="ystack">'+lim+col+'</div><div class="ylab'+(over?' over':'')+'">T'+(k+1)+z+'<br>'+H.fmt(r.work[k])+'s</div></div>').join(''):'<div class="ycol" data-ys="'+(k+1)+'"><div class="ystack">'+col+'</div><div class="ylab'+(over?' over':'')+'">T'+(k+1)+'<br>'+H.fmt(r.work[k])+'s</div></div>'}).join('')+
+    (lastS<MAXS?'<div class="ycol ynew" data-ys="'+(lastS+1)+'"><div class="ystack"></div><div class="ylab">T'+(lastS+1)+'<br>trạm mới</div></div>':'');
    $('lbO').innerHTML=canPar()?'<div class="lab">Trạm song song (2 người, mỗi người làm cả trạm trên sp xen kẽ)</div><div class="chips">'+Array.from({length:Math.max(r.n,1)},(_,k)=>{const on=!!c.par[k+1],used=Object.keys(c.par).filter(x=>c.par[x]).length,can=on||used<maxPar();return '<button class="chip" data-par="'+(k+1)+'" aria-pressed="'+on+'"'+(can?'':' disabled')+'>T'+(k+1)+(on?' · 2 người':'')+'</button>'}).join('')+'</div><p class="note">Trong biểu đồ, trạm song song có hai cột, mỗi cột là một người. Vạch đứt là 2 × takt, thời gian mỗi người có cho một sp.</p>':'';
    $('lbTk').textContent=H.fmt(tk);$('lbH').textContent=r.head;$('lbMin').textContent=r.minHead+' người';$('lbC').textContent=r.n?H.fmt(r.mx):'–';
    $('lbE').textContent=r.ok?Math.round(r.eff*100)+'%':'–';$('lbU').textContent=r.ok?Math.round(r.util*100)+'%':'–';
@@ -1976,10 +2141,10 @@ LV[5]=(()=>{
    $('lbMsg').innerHTML=(r.miss?'<p>Còn '+r.miss+' thao tác chưa giao.</p>':'')+r.errs.concat(r.over).map(x=>'<p class="bad">'+x+'</p>').join('')+(r.gaps?'<p class="bad">Có trạm trống ở giữa chuyền. Hãy dồn các trạm cho liền nhau.</p>':'');
    const sv=x=>x?x.people+' người ở '+x.stations+' trạm (một cách giao: '+Object.entries(x.assign).map(([k,v])=>k+'→T'+v).join(', ')+(Object.keys(x.par).length?'; trạm song song: '+Object.keys(x.par).map(k=>'T'+k).join(', '):'')+')':'không có cách giao nào, vì có thao tác dài hơn takt';
    $('lbSv').innerHTML=C.free?'<div class="btns" style="margin-top:8px"><button class="btn" id="lbSolve">Máy tìm số người ít nhất</button></div>'+(solved&&solved.key===JSON.stringify(d.fr)?'<p class="note">Lý thuyết cần '+r.minHead+' người. Mỗi trạm 1 người: '+sv(solved.r0)+'. Cho phép tới 2 trạm song song: '+sv(solved.r2)+'.'+(solved.r0&&solved.r0.people>r.minHead?' Ở nhu cầu này, số người làm được cao hơn lý thuyết vì các thao tác không chia nhỏ được.':'')+'</p>':''):'';
-   graph(r);ctx.save();
-   const fe=C.id==='main'?5:null,s=C.star(r,fe);if(!C.free&&s>(d.st[C.id]||0)){d.st[C.id]=s;ctx.save();tabs()}
-   const key=JSON.stringify([d.ch,c.a,c.par,kz(),d.fr,r.ok]);if(key===last)return;last=key;
-   if(!r.ok||C.free&&!r.ok){ctx.hideDebrief();return}
+   graph(r);runBox(r,t,tk);autoBox(r,t,tk);if(C.cons)consBox();if(C.season)extra();ctx.save();
+   const fe=C.id==='main'?5:null,s=C.season?muaStar():C.study?tsStar(r):C.star(r,fe);if(!C.free&&s>(d.st[C.id]||0)){d.st[C.id]=s;ctx.save();tabs()}
+   const key=JSON.stringify([d.ch,c.a,c.par,kz(),d.fr,r.ok,C.season?mu().se:0,t.map(x=>x[2])]);if(key===last)return;last=key;
+   if(!r.ok||C.study&&!tsReady()){ctx.hideDebrief();return}
    const items=['Chu kỳ chuyền bằng trạm chậm nhất ('+H.fmt(r.mx)+' giây). Trạm nào thấp hơn thì người ở đó phải chờ, đó là lãng phí chờ đợi.'];
    if(C.id==='main'){items.push(r.head>5?'Bạn đang dùng '+r.head+' người. Máy đã tìm được cách giao chỉ với 5 người, bằng số tối thiểu theo lý thuyết. Thử gom thao tác ở các trạm còn thấp.':'Bạn đã dùng 5 người, bằng số tối thiểu theo lý thuyết. Với takt 60 giây thì 5 người là làm được.');
     if(r.head===6)items.push('Chỉ có đúng một cách giao với 5 người, nên phải ghép rất khít. Gợi ý: lắp mô tơ 45 giây chỉ ghép thêm được tối đa 15 giây trong takt 60 giây.');
@@ -1989,22 +2154,49 @@ LV[5]=(()=>{
      r.head<=7?'Bạn đã làm được với 7 người, bằng số tối thiểu theo lý thuyết. '+(k.includes('K2')?'Súng vặn vít điện đưa lắp thân trụ xuống 28 giây, nên lắp đế và lắp thân trụ vừa khít 48 giây trong một trạm.':'')+(k.includes('P')?' Trạm song song cho 2 người cùng làm một trạm trên các sp xen kẽ, nên trạm đó chứa được tới 96 giây công việc.':''):
      'Bạn đang dùng '+r.head+' người. Lý thuyết cần 7. Hãy nghĩ xem thao tác nào đang làm lãng phí chỗ trống, rồi cải tiến đúng thao tác đó.');
     if(k.includes('K1')&&!k.includes('K2')&&!k.includes('P'))items.push('Đồ gá cho mô tơ rút ngắn work content, nhưng không gỡ được chỗ vướng thật. Cải tiến cần nhắm vào đúng thao tác đang gây lãng phí.')}
+   if(C.season){const L=muaRes(),okN=L.filter(x=>x.r.ok).length;
+    items.push(okN<4?'Bạn đã chia xong '+okN+' trong 4 mùa. Chọn mùa còn lại ở trên để chia tiếp.':'Cùng một chuyền, số người theo mùa là '+L.map(x=>x.r.head).join(', ')+' cho nhu cầu 360, 480, 600 và 720 sp/ca.');
+    if(mu().se===720)items.push('Ở 720 sp/ca, takt 40 giây, lắp mô tơ 45 giây dài hơn takt. Nếu không cải tiến thao tác thì phải có trạm song song hoặc thêm ca.');
+    if(mu().se===360)items.push('Ở 360 sp/ca, takt 80 giây. Nếu mỗi trạm 1 người thì cần 5 người. Một trạm song song cho phép làm với 4 người, bằng số tối thiểu theo lý thuyết.');
+    items.push('Chuyền có nhu cầu đổi theo mùa nên có sẵn một bảng cân bằng chuẩn cho từng mức, cùng kế hoạch đào tạo đa kỹ năng để chuyển người khi đổi mùa.')}
+   if(C.cons){items.push(r.head>6?'Bạn đang dùng '+r.head+' người. Có ràng buộc thì vẫn làm được với 6 người.':'Bạn đã dùng 6 người, ít nhất có thể với các ràng buộc này. Không có ràng buộc thì chỉ cần 5 người.');
+    items.push('Không phải ràng buộc nào cũng tốn người. Riêng ràng buộc đồ gá chung, hoặc riêng ràng buộc bàn kiểm riêng, đều đã đẩy lên 6 người. Ràng buộc đi dây và lắp mô tơ khác trạm thì không tốn thêm người. Muốn quay về 5 người phải gỡ cả hai ràng buộc kia, ví dụ làm thêm một bộ đồ gá và cho người đóng gói tự kiểm.')}
+   if(C.study){items.push(tsOk()?'Thời gian chuẩn của bạn đúng cách: đã loại các số đo bất thường và dùng hệ số dự phòng '+TSAL+'%.':tsS().al!==TSAL?'Hệ số dự phòng của nhà máy là '+TSAL+'%. Bạn đang dùng '+tsS().al+'%, nên thời gian chuẩn lệch với quy định.':'Có thao tác vẫn còn số đo bất thường trong thời gian chuẩn. Một lần rơi vít làm số đo dài gấp rưỡi, kéo giá trị điển hình lên. Hãy chạm các số đó để loại ra. Trung vị ít bị kéo hơn trung bình, nhưng vẫn lệch khi có nhiều lần bất thường.');
+    items.push('Bấm chạy thử để xem chuyền chạy bằng thời gian thật. Thời gian chuẩn chỉ đúng khi số đo đủ nhiều và sạch.')}
    if(C.free){const lv=r.minHead;items.push('Takt '+H.fmt(tk,2)+' giây, lý thuyết cần '+lv+' người. Bấm nút máy tìm để xem số người ít nhất làm được với các thao tác này.')}
    ctx.done(C.id==='main'?s:0,'<h3>Cân bằng xong với '+r.head+' người ở '+r.n+' trạm, hiệu suất '+Math.round(r.eff*100)+'%</h3>'+(C.free?'<p class="note">Chế độ tự do không tính sao.</p>':'<p class="stars">'+H.stars(s)+'</p>')+H.lesson(items));
   }
   function all(){tabs();story();extra();taskList();update()}
   ctx.body.addEventListener('click',e=>{const tg=e.target;
+   const yb=tg.closest('[data-yt]');if(yb){ypick=ypick===yb.dataset.yt?null:yb.dataset.yt;update();return}
+   const yz=tg.closest('[data-ys]');if(yz&&ypick){move(ypick,+yz.dataset.ys);ypick=null;taskList();update();return}
+   const se=tg.closest('[data-se]');if(se){mu().se=+se.dataset.se;sel=null;ypick=null;last='';ctx.hideDebrief();all();return}
+   const cp=tg.closest('[data-cp]');if(cp){const m=mu(),src=m.s[+cp.dataset.cp];m.s[m.se]={a:{...src.a},par:{...src.par}};all();return}
+   const ob=tg.closest('[data-ob]');if(ob){const [id,k]=ob.dataset.ob.split(':'),c=tsS(),x=c.x[id]=c.x[id]||[],i=x.indexOf(+k);if(i>=0)x.splice(i,1);else x.push(+k);ctx.save();extra();taskList();update();return}
+   const so=tg.closest('[data-tso]');if(so){const c=tsS(),id=so.dataset.tso;c.n[id]=Math.min(10,(c.n[id]||0)+1);ctx.save();extra();taskList();update();return}
+   if(tg.closest('#tsAll')){const c=tsS();BASE.forEach(x=>c.n[x[0]]=Math.min(10,(c.n[x[0]]||0)+1));ctx.save();extra();taskList();update();return}
+   const tm=tg.closest('[data-tm]');if(tm){tsS().m=tm.dataset.tm;ctx.save();extra();taskList();update();return}
+   const ta=tg.closest('[data-ta]');if(ta){tsS().al=+ta.dataset.ta;ctx.save();extra();taskList();update();return}
+   const rc=tg.closest('[data-rc]');if(rc){d.run.cv=+rc.dataset.rc;ctx.save();update();return}
+   const rb=tg.closest('[data-rb]');if(rb){d.run.buf=+rb.dataset.rb;ctx.save();update();return}
+   if(tg.closest('#rnAb')){d.run.ab=!d.run.ab;ctx.save();update();return}
+   if(tg.closest('#rnGo')){doRun();update();return}
+   const ap=tg.closest('[data-ap]');if(ap){const id=ap.dataset.ap,x=id==='opt'?lb(tasks(),takt(),maxPar()):heur(tasks(),takt(),id);if(x){const c=cur();c.a={...x.assign};c.par={...x.par}}taskList();update();return}
    const g=tg.closest('[data-g]');if(g){sel=sel===g.dataset.g?null:g.dataset.g;taskList();update();return}
    const b=tg.closest('[data-t]');if(b){const a=cur().a,t=b.dataset.t,s=+b.dataset.s;a[t]=a[t]===s?0:s;taskList();update();return}
    const p=tg.closest('[data-par]');if(p&&!p.disabled){const k=+p.dataset.par,c=cur();c.par[k]=!c.par[k];if(!c.par[k])delete c.par[k];update();return}
    const z=tg.closest('[data-kz]');if(z&&!z.disabled){const c=cur(),k=z.dataset.kz;c.kz=c.kz.includes(k)?c.kz.filter(x=>x!==k):c.kz.concat(k);
     if(k==='K3'){if(c.kz.includes('K3')){c.a.C1=c.a.C2=c.a.C||0}else{c.a.C=c.a.C2||c.a.C1||0}}if(k==='P'&&!c.kz.includes('P'))c.par={};sel=null;all();return}
-   const t=tg.closest('[data-ch]');if(t&&!t.disabled){d.ch=t.dataset.ch;sel=null;last='';ctx.hideDebrief();all();return}
+   const t=tg.closest('[data-ch]');if(t&&!t.disabled){d.ch=t.dataset.ch;sel=null;ypick=null;last='';ctx.hideDebrief();all();return}
    if(tg.closest('#lbAll')){d.all=true;ctx.save();tabs();return}
    if(tg.closest('#lbSolve')){solved={key:JSON.stringify(d.fr),r0:solveLB(tasks(),takt(),0),r2:solveLB(tasks(),takt(),2)};update();return}
-   if(tg.closest('#lbClr')){const c=cur();c.a={};c.par={};taskList();update()}});
+   if(tg.closest('#lbClr')){const c=cur();c.a={};c.par={};ypick=null;taskList();update()}});
   ctx.body.addEventListener('input',e=>{const t=e.target;if(t.id==='lbD'){d.fr.dem=+t.value;update()}if(t.id==='lbW'){d.fr.dt=+t.value;update()}});
-  ctx.body.addEventListener('keydown',e=>{const g=e.target.closest&&e.target.closest('g[data-g]');if(g&&(e.key==='Enter'||e.key===' ')){e.preventDefault();sel=sel===g.dataset.g?null:g.dataset.g;taskList();update()}});
+  ctx.body.addEventListener('dragstart',e=>{const y=e.target.closest&&e.target.closest('[data-yt]');if(!y)return;e.dataTransfer.setData('text/plain',y.dataset.yt);e.dataTransfer.effectAllowed='move';ypick=null});
+  ctx.body.addEventListener('dragover',e=>{const z=e.target.closest&&e.target.closest('[data-ys]');if(!z)return;e.preventDefault();ctx.body.querySelectorAll('.dz').forEach(x=>{if(x!==z)x.classList.remove('dz')});z.classList.add('dz')});
+  ctx.body.addEventListener('dragend',()=>ctx.body.querySelectorAll('.dz').forEach(x=>x.classList.remove('dz')));
+  ctx.body.addEventListener('drop',e=>{const z=e.target.closest&&e.target.closest('[data-ys]');if(!z)return;e.preventDefault();const id=e.dataTransfer.getData('text/plain');if(!tasks().some(x=>x[0]===id))return;move(id,+z.dataset.ys);ypick=null;taskList();update()});
+  ctx.body.addEventListener('keydown',e=>{const yk=e.target.closest&&e.target.closest('[data-yt]');if(yk&&(e.key==='Enter'||e.key===' ')){e.preventDefault();yk.click();return}const g=e.target.closest&&e.target.closest('g[data-g]');if(g&&(e.key==='Enter'||e.key===' ')){e.preventDefault();sel=sel===g.dataset.g?null:g.dataset.g;taskList();update()}});
   all();
  }};
 })();
