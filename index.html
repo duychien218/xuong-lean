@@ -287,6 +287,25 @@ button.slot{border:0;width:100%;cursor:pointer}.slot.sel{outline:3px solid var(-
 .seedrow{display:flex;align-items:center;gap:10px;margin-top:8px;font-size:14px;color:var(--mut);flex-wrap:wrap}
 #fC{height:200px;margin:6px 0}
 .tbl tr.hl td{font-weight:700;background:var(--soft)}
+/* màn 12 · máy bắn đá */
+.dfield svg,.dplot svg{width:100%;height:auto;display:block}
+.dctl{display:grid;grid-template-columns:1fr 1fr auto;gap:6px 20px;align-items:end;margin-top:6px}
+@media(max-width:700px){.dctl{grid-template-columns:1fr}}
+.dfire{display:flex;align-items:center;gap:12px;padding-bottom:4px}
+.dres{margin:8px 0 0;min-height:1.6em;font-size:15px}
+.dres .hit{color:var(--blue);font-weight:800}.dres .miss{color:var(--red);font-weight:800}
+.dsteps{margin:12px 0}
+.tbl th.num,.tbl td.num{text-align:right;font-variant-numeric:tabular-nums}
+.eq{font:600 15px/1.5 ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;background:var(--soft);border-radius:10px;padding:10px 12px;overflow-x:auto;white-space:nowrap}
+.dgrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,340px),1fr));gap:12px}
+.dinp{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,150px),1fr));gap:10px}
+.dinp label{display:flex;flex-direction:column;gap:4px;font-size:14px;font-weight:700}
+.dinp input{min-height:44px;border:1px solid var(--line);border-radius:10px;padding:0 10px;font:inherit;background:var(--card);color:var(--ink)}
+.warn{color:var(--push);font-weight:700}
+.calc{font-size:15px;background:var(--soft);border-radius:10px;padding:10px 12px;margin:10px 0}
+.dnotes{margin:10px 0 0;padding-left:20px}.dnotes li{margin:4px 0}
+.mtb p{margin:12px 0 6px}
+/* hết màn 12 */
 .dashrow{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,150px),1fr));gap:10px;margin:12px 0}
 .dash{background:var(--bg);border-radius:12px;padding:10px 12px;border-left:4px solid var(--idle)}
 .dash span{display:block;font-size:13px;color:var(--mut)}.dash b{display:block;font-size:30px;font-weight:800;line-height:1.15}.dash small{font-size:13px;color:var(--mut)}
@@ -2271,167 +2290,294 @@ function makeVSM(){
  }};
 })();
 
-/* ===== Màn 12: DOE với máy bắn bóng vào thùng ===== */
+/* ===== Màn 12: DOE với máy bắn đá, 2 yếu tố lực và góc ===== */
 LV[12]=(()=>{
-/* Mô hình màn 12 (DOE): máy bắn bóng vào thùng. Đáp ứng là khoảng cách rơi (cm), đích ở TARGET cm.
-   A = lực kéo (số nấc dây chun), B = góc bắn, C = loại bóng. Mỗi lượt bắn có nhiễu tốc độ và góc, mỗi lô có thêm dao động chung (tay kéo, gió),
-   và dây chun còn mới làm 8 lô đầu bắn yếu hơn. */
-function makeDOE(rngF){
- const CORN=[];for(let i=0;i<8;i++)CORN.push([i&1?1:-1,i&2?1:-1,i&4?1:-1]);
- const TERMS=[['A',c=>c[0]],['B',c=>c[1]],['C',c=>c[2]],['AB',c=>c[0]*c[1]],['AC',c=>c[0]*c[2]],['BC',c=>c[1]*c[2]],['ABC',c=>c[0]*c[1]*c[2]]];
- const G=9.81,TARGET=467,RB=15,VL=6.0,VH=7.22,HEAVY=0.938,TL=45,TH=62,SVL=0.035,SVH=0.02,STH=2,SLOT=0.012,WARM=0.015,WN=8,BUDGET=400,NCONF=3;
- const v0=c=>(c[0]>0?VH:VL)*(c[2]>0?HEAVY:1),th0=c=>c[1]>0?TH:TL,sv=c=>c[2]>0?SVH:SVL;
- const range=(v,t)=>100*v*v*Math.sin(2*t*Math.PI/180)/G;
- const drift=k=>k<WN?-WARM*(1-k/WN):0;/* dây chun mới, các lô đầu bắn yếu hơn (tỷ lệ tốc độ) */
- /* Giá trị thật (máy đã ổn định): kỳ vọng khoảng cách, độ lệch chuẩn mỗi lượt, xác suất vào thùng. Tính bằng lưới Gauss, tất định */
- const TRUE=CORN.map(c=>{const V=v0(c),T=th0(c),s=V*Math.sqrt(sv(c)**2+SLOT**2),N=160;let w=0,m=0,m2=0,h=0;
-  for(let i=0;i<N;i++)for(let j=0;j<N;j++){const a=-4+8*(i+.5)/N,b=-4+8*(j+.5)/N,q=Math.exp(-(a*a+b*b)/2),R=range(V+s*a,T+STH*b);w+=q;m+=q*R;m2+=q*R*R;if(Math.abs(R-TARGET)<RB)h+=q}
-  m/=w;return {mean:m,sd:Math.sqrt(m2/w-m*m),hit:h/w,R0:range(V,T)}});
- const key=c=>c.join(','),idx=c=>CORN.findIndex(x=>key(x)===key(c));
- const truth=c=>TRUE[idx(c)].mean,hitP=c=>TRUE[idx(c)].hit,miss=c=>Math.abs(truth(c)-TARGET);
- const BEST=CORN.reduce((b,c)=>miss(c)<miss(b)?c:b,CORN[0]);
- const nrm=R=>{const u1=Math.max(1e-12,R()),u2=R();return Math.sqrt(-2*Math.log(u1))*Math.cos(2*Math.PI*u2)};
- /* một lô n lượt bắn; k là thứ tự chạy toàn cục */
- function lot(seed,id,c,n,k){const R=rngF((seed*7919+id*104729)%2147483647||1),u=SLOT*nrm(R),dr=drift(k),V=v0(c),T=th0(c),d=[];let hit=0;
-  for(let i=0;i<n;i++){const v=V*(1+u+dr+sv(c)*nrm(R)),t=T+STH*nrm(R),x=range(v,t);d.push(Math.round(x*10)/10);if(Math.abs(x-TARGET)<RB)hit++}
-  const y=d.reduce((a,b)=>a+b,0)/n;return {c,n,y,hit,d,k}}
- function plan(r,rand,seed){const L=[];for(let q=0;q<r;q++)CORN.forEach(c=>L.push(c));if(rand){const R=rngF(seed*31+7);for(let i=L.length-1;i>0;i--){const j=Math.floor(R()*(i+1));[L[i],L[j]]=[L[j],L[i]]}}return L}
- function experiment(seed,r,n,rand,k0=0){return plan(r,rand,seed).map((c,i)=>lot(seed,1000+i,c,n,k0+i))}
- function analyze(runs){const by={};runs.forEach(x=>{(by[key(x.c)]=by[key(x.c)]||[]).push(x.y)});
-  const full=CORN.every(c=>by[key(c)]);if(!full)return {full:false,by};
-  const m=CORN.map(c=>by[key(c)].reduce((a,b)=>a+b,0)/by[key(c)].length);
-  const r=Math.min(...CORN.map(c=>by[key(c)].length)),bal=CORN.every(c=>by[key(c)].length===r),N=runs.length;
-  let ss=0,df=0;CORN.forEach((c,i)=>{const ys=by[key(c)];ys.forEach(y=>ss+=(y-m[i])**2);df+=ys.length-1});
-  const s=df>0?Math.sqrt(ss/df):null;
-  const eff=TERMS.map(([nm,f])=>{const e=CORN.reduce((a,c,i)=>a+f(c)*m[i],0)/4;const se=s!=null?2*s/Math.sqrt(N):null;return {nm,e,coef:e/2,se,t:se?e/se:null}});
-  const grand=m.reduce((a,b)=>a+b,0)/8;
-  return {full,bal,r,m,eff,s,df,grand,N,by}}
- const TC={1:12.71,2:4.30,3:3.18,4:2.78,5:2.57,6:2.45,7:2.36,8:2.31,9:2.26,10:2.23,12:2.18,14:2.14,16:2.12,18:2.10,20:2.09,24:2.06,30:2.04};
- const tcrit=df=>{if(df<=0)return null;const ks=Object.keys(TC).map(Number).sort((a,b)=>a-b);let v=TC[ks[ks.length-1]];for(const k of ks)if(k>=df){v=TC[k];break}return v};
- /* mô hình rút gọn theo nguyên tắc phân cấp */
- function keep(an){const tc=tcrit(an.df),sig=an.eff.map(e=>Math.abs(e.t)>tc),nm=an.eff.map(e=>e.nm);
-  an.eff.forEach((e,j)=>{if(sig[j]&&e.nm.length>1)nm.forEach((m,k)=>{if(m.length<e.nm.length&&[...m].every(x=>e.nm.includes(x)))sig[k]=true})});return sig}
- function predict(an,c){if(an.df>0){const tc=tcrit(an.df),sig=keep(an);let y=an.grand;an.eff.forEach((e,j)=>{if(sig[j])y+=e.coef*TERMS[j][1](c)});
-   const p=1+sig.filter(Boolean).length;const se=an.s*Math.sqrt(p/an.N+1/NCONF);
-   return {y,pi:tc*se,used:an.eff.filter((e,j)=>sig[j]).map(e=>e.nm),sigOnly:an.eff.filter(e=>Math.abs(e.t)>tc).map(e=>e.nm),dropped:an.eff.filter((e,j)=>!sig[j]).map(e=>e.nm)}}
-  return {y:an.m[idx(c)],pi:null,used:null}}
- function confirm(seed,c,n){return [0,1,2].map(i=>lot(seed,5000+i,c,n,100+i))}
- /* OFAT: từ cả ba ở mức thấp, lần lượt tăng từng yếu tố, giữ mức nào rơi gần đích hơn */
- function ofat(seed,n){const runs=[];let cur=[-1,-1,-1];const b=lot(seed,9000,cur,n,0);runs.push(b);let y=b.y;
-  for(let k=0;k<3;k++){const c=cur.slice();c[k]=1;const x=lot(seed,9001+k,c,n,k+1);runs.push(x);if(Math.abs(x.y-TARGET)<Math.abs(y-TARGET)){cur=c;y=x.y}}return {runs,end:cur}}
- return {CORN,TERMS,TRUE,TARGET,RB,BUDGET,NCONF,SLOT,WN,WARM,STH,v0,th0,sv,range,drift,truth,hitP,miss,BEST,lot,plan,experiment,analyze,tcrit,keep,predict,confirm,ofat,key,idx};
-}
- const D=makeDOE(H.rng),{CORN,TERMS,truth,key,TARGET,RB,BEST}=D,F=[['Lực kéo','3 nấc','4 nấc'],['Góc bắn','45°','62°'],['Loại bóng','bóng nhựa','bóng cao su']];
- const TN={A:'A · Lực kéo',B:'B · Góc bắn',C:'C · Loại bóng',AB:'AB · Lực kéo × Góc bắn',AC:'AC · Lực kéo × Loại bóng',BC:'BC · Góc bắn × Loại bóng',ABC:'ABC · Tương tác ba yếu tố'};
- const ASEED=7,NOF=10,NS=[5,10,25],SDREP=25,NZ=9.5,NEAR=30;
- const lv=(i,v)=>F[i][v>0?2:1],label=c=>c.map((v,i)=>lv(i,v)).join(' · '),sg=c=>c.map(v=>v>0?'+':'−').join('');
- /* nhiễu của một trung bình góc (cm): mỗi lượt lệch khoảng 25 cm, mỗi lô lệch chung khoảng 2 × 1,2% khoảng cách */
- const nz=(r,n)=>Math.sqrt((SDREP*SDREP/n+(2*D.SLOT*TARGET)**2)/r);
- const cm=(x,d=0)=>H.fmt(x,d)+' cm',sd=(x,d=0)=>(x>=0?'+':'−')+H.fmt(Math.abs(x),d);
- const near=m=>m.map(x=>Math.abs(x-TARGET)).reduce((b,x,j,a)=>x<a[b]?j:b,0);
- function qs(an,r){const big=an.eff.reduce((a,e)=>Math.abs(e.e)>Math.abs(a.e)?e:a),i=n=>['A','B','C','AB'].indexOf(n);
-  const at=(a,b)=>{const ix=CORN.map((c,j)=>c[0]===a&&c[1]===b?j:-1).filter(j=>j>=0);return ix.reduce((s,j)=>s+an.m[j],0)/ix.length};
-  const e45=at(1,-1)-at(-1,-1),e62=at(1,1)-at(-1,1),dif=e45-e62,df=8*(r-1),dopts=[...new Set(['0',String(8*r-1),String(df),'1'])].slice(0,3);
-  const o1=['A · Lực kéo','B · Góc bắn','C · Loại bóng','AB · Lực kéo × Góc bắn'];if(i(big.nm)<0)o1.push(TN[big.nm]);
-  return [{q:'Theo bảng hiệu ứng của bạn, hiệu ứng nào lớn nhất về độ lớn?',o:o1,ok:i(big.nm)>=0?i(big.nm):4,why:'Trong dữ liệu của bạn, '+TN[big.nm]+' lớn nhất với '+sd(big.e)+' cm. Hiệu ứng âm nghĩa là chuyển lên mức cao thì bóng rơi gần hơn.'},
-   {q:'Theo dữ liệu, tăng lực kéo từ 3 lên 4 nấc làm bóng bay xa thêm nhiều hơn ở góc nào?',o:['Ở góc 45°','Ở góc 62°','Gần như bằng nhau'],ok:Math.abs(dif)<10?2:dif>0?0:1,why:'Tăng lực kéo làm bóng xa thêm '+cm(e45)+' ở góc 45° và '+cm(e62)+' ở góc 62°. Tác động của lực kéo phụ thuộc góc bắn, đó là tương tác. Ở góc 62°, một phần lực tăng thêm đưa bóng lên cao thay vì đi xa.'},
-   {q:'Thiết kế của bạn có '+(8*r)+' lô bắn và mô hình đầy đủ ước lượng 7 hiệu ứng. Bậc tự do sai số là bao nhiêu?',o:dopts,ok:dopts.indexOf(String(df)),why:'Bậc tự do sai số = tổng số lô − 1 − 7 hiệu ứng = '+(8*r)+' − 8 = '+df+'.'+(df===0?' Không lặp lại thì 8 lô dùng hết bậc tự do, không ước lượng được sai số, không tính được t hay p. Khi đó chỉ sàng lọc được, ví dụ bằng biểu đồ half-normal.':' Bậc tự do này đến từ các lô lặp lại ở cùng góc, nên ước lượng được sai số thuần.')}]}
- const Q4={q:'Đã chọn được bộ thông số. Bước tiếp theo nên là gì?',o:['Dùng ngay cho mọi lượt bắn','Bắn vài lô xác nhận và so với dự đoán','Tăng mọi yếu tố lên mức cao'],ok:1,why:'Bắn xác nhận để biết kết quả có lặp lại được không, rồi mới chuẩn hóa vào hướng dẫn công việc.'};
- function misrank(r,n,rand){let ok=0;const S=300;for(let s=1;s<=S;s++){const an=D.analyze(D.experiment(50000+s,r,n,rand));if(key(CORN[near(an.m)])===key(BEST))ok++}return 1-ok/S}
- return {D,qs,misrank,nz,ASEED,
- goal:'<p>Máy bắn bóng bằng dây chun phải đưa bóng vào thùng đặt cách máy <b>'+TARGET+' cm</b>. Có 3 yếu tố, mỗi yếu tố thử ở 2 mức: <b>lực kéo</b> (3 hoặc 4 nấc dây chun), <b>góc bắn</b> (45° hoặc 62°) và <b>loại bóng</b> (bóng nhựa nhẹ hoặc bóng cao su nặng hơn). Bước 1 thử từng yếu tố một (OFAT) để thấy giới hạn của cách này. Bước 2 thiết kế thí nghiệm 2³: chọn số lần lặp lại, số lượt bắn mỗi lô và thứ tự chạy, trong ngân sách '+D.BUDGET+' lượt bắn. Bước 3 đọc hiệu ứng lên khoảng cách rơi. Bước 4 chọn bộ thông số rơi gần thùng nhất, bắn '+D.NCONF+' lô xác nhận và so với dự đoán.</p>',
- stars:['Chạy đủ thiết kế 2³ và chọn bộ thông số rơi cách tâm thùng không quá '+NEAR+' cm','Thêm điều kiện: đọc đúng hiệu ứng lớn nhất và tương tác từ dữ liệu của bạn, và chọn đúng bộ tốt nhất','Thêm điều kiện: thiết kế có lặp lại, xáo thứ tự chạy và đủ mạnh (mỗi trung bình góc lệch không quá ±'+H.fmt(NZ,1)+' cm do nhiễu), trả lời đúng bậc tự do sai số và bước xác nhận'],
- know:'<p><b>DOE</b> thay đổi nhiều yếu tố cùng lúc theo kế hoạch. Thiết kế 2³ có 8 tổ hợp, là 8 góc của hình lập phương.</p><p><b>Hiệu ứng</b> của một yếu tố = khoảng cách trung bình ở mức cao − ở mức thấp, đơn vị cm. <b>Hệ số hồi quy</b> theo biến mã hóa ±1 bằng một nửa hiệu ứng. <b>Tương tác AB</b> tính giống hiệu ứng chính, với dấu là tích dấu của A và B.</p><p><b>Bài toán đạt đích</b> (nominal is best): không phải càng xa càng tốt, mà phải rơi đúng '+TARGET+' cm. Vì vậy OFAT dễ dừng sai: một bước có thể đưa bóng lại gần đích hơn nhưng vẫn chưa phải tổ hợp tốt nhất.</p><p><b>Ba nguyên tắc:</b> lặp lại để ước lượng sai số (bậc tự do sai số = số lô − số tham số), ngẫu nhiên hóa thứ tự chạy để biến động theo thời gian không trộn vào hiệu ứng, và chạy xác nhận trước khi chuẩn hóa.</p><p class="note">Mô hình: khoảng cách = v² × sin(2 × góc) ÷ g, với v là tốc độ bóng rời máy (4 nấc nhanh hơn 3 nấc, bóng cao su chậm hơn bóng nhựa). Mỗi lượt bắn lệch ngẫu nhiên về tốc độ (bóng nhựa 3,5%, bóng cao su 2%) và góc (±2°). Mỗi lô thêm một độ lệch chung 1,2% tốc độ do tay kéo và gió. Dây chun mới làm '+D.WN+' lô đầu bắn yếu hơn, lô đầu tiên chậm '+H.fmt(D.WARM*100,1)+'% rồi giảm dần. Bóng vào thùng nếu rơi cách tâm dưới '+RB+' cm. Chế độ đánh giá dùng seed cố định.</p>',
- talk:['Ở xưởng mình, thông số nào đang được chỉnh theo kiểu thử từng yếu tố một?','Thông số nào ở xưởng mình là bài toán đạt đích (như kích thước, khối lượng) chứ không phải càng cao càng tốt?','Có yếu tố nào cần "chạy ấm" trước khi đo, giống dây chun mới ở đây?'],
+/* Mô hình màn 12 (bản 3): máy bắn đá 2 yếu tố, thiết kế 2² có lặp lại và điểm tâm, hồi quy kiểu Minitab */
+const makeM=H=>{
+ const K=7,FMIN=20,FMAX=100,AMIN=15,AMAX=60,FIX=400,TOL=20,NT=5,SDP=0.012,SDA=4;
+ const rad=a=>a*Math.PI/180;
+ /* khoảng cách thật: năng lượng dây chun tỉ lệ với lực, nên v² ~ lực và tầm xa = K·lực·sin(2·góc) */
+ const truth=(F,A)=>K*F*Math.sin(rad(2*A));
+ const gauss=r=>{let u=0;while(!u)u=r();const v=r();return Math.sqrt(-2*Math.log(u))*Math.cos(2*Math.PI*v)};
+ const shot=(seed,k,F,A)=>{const r=H.rng((seed*7919+k*104729+13)>>>0);r();const t=truth(F,A);return Math.max(0,t*(1+SDP*gauss(r))+SDA*gauss(r))};
+ const DES={fl:40,fh:80,al:30,ah:40,r:2,c:3,rand:true};
+ const checkDes=d=>{const e=[];if(!(d.fl>=FMIN&&d.fh<=FMAX&&d.fh-d.fl>=5))e.push('Lực: mức cao phải lớn hơn mức thấp ít nhất 5 %, trong khoảng '+FMIN+' đến '+FMAX+' %.');
+  if(!(d.al>=AMIN&&d.ah<=AMAX&&d.ah-d.al>=2))e.push('Góc: mức cao phải lớn hơn mức thấp ít nhất 2°, trong khoảng '+AMIN+' đến '+AMAX+'°.');
+  if(d.r===1&&d.c===1)e.push('1 điểm tâm khi không lặp lại thì không ước lượng được sai số, hãy chọn 0, 2, 3 hoặc 4.');return e};
+ const runsOf=(des,seed)=>{const {fl,fh,al,ah,r,c,rand}=des,L=[];let std=1;
+  for(let rep=0;rep<r;rep++)for(const [a,b] of [[-1,-1],[1,-1],[-1,1],[1,1]])L.push({std:std++,ct:1,F:a<0?fl:fh,A:b<0?al:ah});
+  for(let i=0;i<c;i++)L.push({std:std++,ct:0,F:(fl+fh)/2,A:(al+ah)/2});
+  const idx=L.map((_,i)=>i),ord=rand?H.shuffle(idx,H.rng((seed+31)>>>0)):idx;return ord.map((i,j)=>({...L[i],run:j+1,d:null}))};
+ /* đại số tuyến tính nhỏ */
+ const inv=A=>{const n=A.length,M=A.map((r,i)=>[...r,...A.map((_,j)=>i===j?1:0)]);
+  for(let c=0;c<n;c++){let p=c;for(let r=c+1;r<n;r++)if(Math.abs(M[r][c])>Math.abs(M[p][c]))p=r;if(Math.abs(M[p][c])<1e-12)return null;[M[c],M[p]]=[M[p],M[c]];
+   const v=M[c][c];for(let j=0;j<2*n;j++)M[c][j]/=v;for(let r=0;r<n;r++)if(r!==c){const f=M[r][c];if(f)for(let j=0;j<2*n;j++)M[r][j]-=f*M[c][j]}}
+  return M.map(r=>r.slice(n))};
+ /* phân phối t */
+ const lgam=x=>{const g=[676.5203681218851,-1259.1392167224028,771.32342877765313,-176.61502916214059,12.507343278686905,-0.13857109526572012,9.9843695780195716e-6,1.5056327351493116e-7];
+  if(x<0.5)return Math.log(Math.PI/Math.sin(Math.PI*x))-lgam(1-x);x-=1;let a=0.99999999999980993;const t=x+7.5;g.forEach((c,i)=>a+=c/(x+i+1));return 0.5*Math.log(2*Math.PI)+(x+0.5)*Math.log(t)-t+Math.log(a)};
+ const betacf=(a,b,x)=>{let c=1,d=1-(a+b)*x/(a+1);if(Math.abs(d)<1e-30)d=1e-30;d=1/d;let h=d;
+  for(let m=1;m<=200;m++){const m2=2*m;let aa=m*(b-m)*x/((a+m2-1)*(a+m2));d=1+aa*d;if(Math.abs(d)<1e-30)d=1e-30;c=1+aa/c;if(Math.abs(c)<1e-30)c=1e-30;d=1/d;h*=d*c;
+   aa=-(a+m)*(a+b+m)*x/((a+m2)*(a+m2+1));d=1+aa*d;if(Math.abs(d)<1e-30)d=1e-30;c=1+aa/c;if(Math.abs(c)<1e-30)c=1e-30;d=1/d;const del=d*c;h*=del;if(Math.abs(del-1)<3e-12)break}return h};
+ const ibeta=(x,a,b)=>{if(x<=0)return 0;if(x>=1)return 1;const bt=Math.exp(lgam(a+b)-lgam(a)-lgam(b)+a*Math.log(x)+b*Math.log(1-x));return x<(a+1)/(a+b+2)?bt*betacf(a,b,x)/a:1-bt*betacf(b,a,1-x)/b};
+ const pval=(t,df)=>ibeta(df/(df+t*t),df/2,0.5);
+ const tcrit=(df,al=0.05)=>{let lo=0,hi=200;for(let i=0;i<80;i++){const m=(lo+hi)/2;pval(m,df)>al?lo=m:hi=m}return (lo+hi)/2};
+ /* hồi quy giai thừa: số hạng mã hóa 1, x1, x2, x1·x2 và Ct Pt nếu có điểm tâm */
+ function fit(runs,des){
+  const R=runs.filter(r=>r.d!=null);if(R.length<runs.length||R.length<4)return null;
+  const fm=(des.fl+des.fh)/2,fh=(des.fh-des.fl)/2,am=(des.al+des.ah)/2,ah=(des.ah-des.al)/2,hasC=R.some(r=>!r.ct);
+  const X=R.map(r=>{const x1=(r.F-fm)/fh,x2=(r.A-am)/ah,v=[1,x1,x2,x1*x2];if(hasC)v.push(r.ct?0:1);return v}),y=R.map(r=>r.d),n=y.length,p=X[0].length;
+  const XtX=Array.from({length:p},(_,i)=>Array.from({length:p},(_,j)=>X.reduce((s,r)=>s+r[i]*r[j],0))),Xty=Array.from({length:p},(_,i)=>X.reduce((s,r,k)=>s+r[i]*y[k],0));
+  const Ci=inv(XtX);if(!Ci)return null;const b=Ci.map(r=>r.reduce((s,v,j)=>s+v*Xty[j],0));
+  const yh=X.map(r=>r.reduce((s,v,j)=>s+v*b[j],0)),ybar=y.reduce((a,c)=>a+c,0)/n,SSE=y.reduce((s,v,k)=>s+(v-yh[k])**2,0),SST=y.reduce((s,v)=>s+(v-ybar)**2,0),df=n-p;
+  const s2=df>0?SSE/df:NaN,S=Math.sqrt(s2),R2=SST>0?1-SSE/SST:1,R2a=df>0&&SST>0?1-(SSE/df)/(SST/(n-1)):NaN;
+  const nm=['Hằng số','Lực','Góc','Lực*Góc','Ct Pt'];
+  const terms=b.map((c,j)=>{const se=df>0?Math.sqrt(s2*Ci[j][j]):NaN,t=c/se;return {nm:nm[j],eff:j>=1&&j<=3?2*c:null,coef:c,se,t,p:df>0?pval(Math.abs(t),df):NaN}});
+  const [c0,c1,c2,c12]=b,b3=c12/(fh*ah),b1=c1/fh-b3*am,b2=c2/ah-b3*fm,b0=c0-c1*fm/fh-c2*am/ah+b3*fm*am;
+  const C=R.filter(r=>r.ct),mean=f=>{const a=C.filter(f).map(r=>r.d);return a.reduce((s,v)=>s+v,0)/a.length};
+  const cell={ll:mean(r=>r.F<fm&&r.A<am),hl:mean(r=>r.F>fm&&r.A<am),lh:mean(r=>r.F<fm&&r.A>am),hh:mean(r=>r.F>fm&&r.A>am)};
+  const me={Fl:(cell.ll+cell.lh)/2,Fh:(cell.hl+cell.hh)/2,Al:(cell.ll+cell.hl)/2,Ah:(cell.lh+cell.hh)/2},ctr=hasC?mean(()=>0):null;
+  const cm=R.filter(r=>!r.ct).map(r=>r.d);const cmean=cm.length?cm.reduce((s,v)=>s+v,0)/cm.length:null;
+  const pred=(F,A)=>b0+b1*F+b2*A+b3*F*A;
+  return {n,p,df,S,R2,R2a,terms,b0,b1,b2,b3,ct:hasC?b[4]:null,cell,me,cmean,pred,hasC,tc:df>0?tcrit(df):NaN,fm,fh,am,ah};
+ }
+ /* tính ngược: giữ một yếu tố, giải yếu tố còn lại từ phương trình */
+ const forF=(m,T,A)=>{const den=m.b1+m.b3*A;return Math.abs(den)<1e-9?NaN:(T-m.b0-m.b2*A)/den};
+ const forA=(m,T,F)=>{const den=m.b2+m.b3*F;return Math.abs(den)<1e-9?NaN:(T-m.b0-m.b1*F)/den};
+ const inBox=(des,F,A)=>F>=des.fl-1e-9&&F<=des.fh+1e-9&&A>=des.al-1e-9&&A<=des.ah+1e-9;
+ const inMach=(F,A)=>F>=FMIN&&F<=FMAX&&A>=AMIN&&A<=AMAX;
+ const targets=(des,seed,set)=>{const v=[truth(des.fl,des.al),truth(des.fh,des.al),truth(des.fl,des.ah),truth(des.fh,des.ah)];
+  let lo=Math.min(...v)+20,hi=Math.max(...v)-20;if(hi<lo){const m=(lo+hi)/2;lo=hi=m}
+  const r=H.rng((seed*31+set*977+7)>>>0),o=[];for(let i=0;i<NT;i++)o.push(Math.round(lo+(hi-lo)*r()));return o};
+ return {K,FMIN,FMAX,AMIN,AMAX,FIX,TOL,NT,DES,truth,shot,checkDes,runsOf,fit,forF,forA,inBox,inMach,targets,pval,tcrit};
+};
+ const M=makeM(H),{FMIN,FMAX,AMIN,AMAX,FIX,TOL,NT}=M;
+ const fx=(x,d)=>Number(x).toLocaleString('vi-VN',{minimumFractionDigits:d,maximumFractionDigits:d}).replace('-','−');
+ const nf=(x,d=1)=>H.fmt(x,d).replace('-','−'),cm=(x,d=0)=>nf(x,d)+' cm';
+ const dev=x=>{const r=Math.round(x);return (r>0?'+':r<0?'−':'±')+Math.abs(r)+' cm'};
+ const sig=x=>{const a=Math.abs(x);const d=a===0?0:Math.max(0,Math.min(5,3-Math.floor(Math.log10(a))));return fx(a,d)};
+ const sg=x=>(x<0?'− ':'+ ')+sig(x);
+ const pv=p=>isNaN(p)?'*':fx(p,3),tv=t=>isNaN(t)?'*':fx(t,2);
+ const eqText=m=>'Khoảng cách = '+(m.b0<0?'−':'')+sig(m.b0)+' '+sg(m.b1)+' Lực '+sg(m.b2)+' Góc '+sg(m.b3)+' Lực*Góc'+(m.hasC?' '+sg(m.ct)+' Ct Pt':'');
+ /* --- sân bắn --- */
+ const GY=330,PX=0.98,PVT=[90,GY-62],AL=72,PHC=200,X0=PVT[0];
+ const tip=ph=>[PVT[0]+AL*Math.cos(ph*Math.PI/180),PVT[1]-AL*Math.sin(ph*Math.PI/180)];
+ const path=(A,dist)=>{const S=tip(A+90),Lx=X0+dist*PX,U=Lx-S[0],t=Math.tan(A*Math.PI/180);if(U<4)return [S,[Lx,GY]];const a=(GY-S[1]+t*U)/(U*U),o=[];for(let i=0;i<=48;i++){const u=U*i/48;o.push([S[0]+u,S[1]-t*u+a*u*u])}return o};
+ const armSvg=(ph,F)=>{const T=tip(ph),B=[PVT[0]-0.32*AL*Math.cos(ph*Math.PI/180),PVT[1]+0.32*AL*Math.sin(ph*Math.PI/180)],Q=[PVT[0]+0.42*AL*Math.cos(ph*Math.PI/180),PVT[1]-0.42*AL*Math.sin(ph*Math.PI/180)];
+  return '<line x1="'+(PVT[0]+30)+'" y1="'+(GY-16)+'" x2="'+Q[0].toFixed(1)+'" y2="'+Q[1].toFixed(1)+'" style="stroke:var(--push);stroke-width:'+(1.4+F/20).toFixed(1)+';stroke-linecap:round"/>'+
+   '<line x1="'+B[0].toFixed(1)+'" y1="'+B[1].toFixed(1)+'" x2="'+T[0].toFixed(1)+'" y2="'+T[1].toFixed(1)+'" style="stroke:var(--ink);stroke-width:7;stroke-linecap:round"/>'+
+   '<circle cx="'+T[0].toFixed(1)+'" cy="'+T[1].toFixed(1)+'" r="9" style="fill:var(--card);stroke:var(--ink);stroke-width:3"/><circle cx="'+PVT[0]+'" cy="'+PVT[1]+'" r="5" style="fill:var(--ink)"/>'};
+ function fieldSvg(st){
+  const {F,A,T,marks,last,phase}=st,bx=X0+T*PX,w=2*TOL*PX;let s='<svg viewBox="0 -40 900 400" role="img" aria-label="Máy bắn đá, thùng ở '+T+' cm'+(last?', lượt vừa rồi rơi ở '+Math.round(last.d)+' cm':'')+'">';
+  s+='<rect x="0" y="'+GY+'" width="900" height="30" style="fill:var(--soft)"/>';
+  for(let c=0;c<=800;c+=100){const x=X0+c*PX;s+='<line x1="'+x+'" y1="'+GY+'" x2="'+x+'" y2="'+(GY+8)+'" style="stroke:var(--mut);stroke-width:1.5"/><text x="'+x+'" y="'+(GY+26)+'" text-anchor="middle" style="fill:var(--mut);font-size:16px">'+(c?c:'0 cm')+'</text>'}
+  s+='<rect x="'+(bx-w/2)+'" y="'+(GY-26)+'" width="'+w+'" height="26" rx="3" style="fill:var(--soft);stroke:var(--blue);stroke-width:3"/><text x="'+bx+'" y="'+(GY-34)+'" text-anchor="middle" style="fill:var(--blue);font-size:17px;font-weight:700">Thùng '+T+' cm</text>';
+  marks.forEach(m=>{s+='<circle cx="'+(X0+m*PX).toFixed(1)+'" cy="'+(GY-4)+'" r="4" style="fill:var(--mut);opacity:.45"/>'});
+  s+='<rect x="'+(PVT[0]-50)+'" y="'+(GY-18)+'" width="100" height="12" rx="3" style="fill:var(--card);stroke:var(--ink);stroke-width:2.5"/>';
+  for(const k of [-34,34])s+='<circle cx="'+(PVT[0]+k)+'" cy="'+(GY-5)+'" r="8" style="fill:var(--card);stroke:var(--ink);stroke-width:2.5"/>';
+  s+='<path d="M'+(PVT[0]-28)+' '+(GY-18)+' L'+PVT[0]+' '+PVT[1]+' L'+(PVT[0]+28)+' '+(GY-18)+'" style="fill:none;stroke:var(--ink);stroke-width:4;stroke-linejoin:round"/>';
+  const R=tip(A+90),gl=58,ar=A*Math.PI/180;
+  s+='<line x1="'+R[0].toFixed(1)+'" y1="'+R[1].toFixed(1)+'" x2="'+(R[0]+gl*Math.cos(ar)).toFixed(1)+'" y2="'+(R[1]-gl*Math.sin(ar)).toFixed(1)+'" style="stroke:var(--blue);stroke-width:2;stroke-dasharray:5 4"/>';
+  s+='<text x="'+(R[0]+gl*Math.cos(ar)+6).toFixed(1)+'" y="'+(R[1]-gl*Math.sin(ar)+4).toFixed(1)+'" style="fill:var(--blue);font-size:16px;font-weight:700">'+nf(A,1)+'°</text>';
+  if(last&&phase!=='aim'){const P=path(last.A,last.d);s+='<polyline points="'+P.map(p=>p[0].toFixed(1)+','+p[1].toFixed(1)).join(' ')+'" id="dTr" style="fill:none;stroke:var(--push);stroke-width:2;stroke-dasharray:4 5;opacity:.8"/>'}
+  s+='<g id="dArm">'+armSvg(phase==='aim'?PHC:last?last.A+90:PHC,phase==='aim'?F:last?last.F:F)+'</g>';
+  const bp=phase==='aim'||!last?tip(PHC):[X0+last.d*PX,GY-6];
+  s+='<circle id="dBall" cx="'+bp[0].toFixed(1)+'" cy="'+bp[1].toFixed(1)+'" r="7" style="fill:var(--push)"/>';
+  if(last&&phase!=='aim'){const lx=X0+last.d*PX;s+='<text x="'+Math.min(860,Math.max(40,lx))+'" y="'+(GY-48-(Math.abs(lx-bx)<70?22:0))+'" text-anchor="middle" style="fill:var(--push);font-size:16px;font-weight:700">'+Math.round(last.d)+' cm</text>'}
+  return s+'</svg>'}
+ /* --- đồ thị --- */
+ const svgT=(x,y,t,o='')=>'<text x="'+x+'" y="'+y+'" '+o+' style="fill:var(--mut);font-size:12px">'+t+'</text>';
+ function scaleY(vals){let lo=Math.min(...vals),hi=Math.max(...vals);const pad=(hi-lo)*0.12||10;lo-=pad;hi+=pad;const st=[10,20,25,50,100,200].find(v=>(hi-lo)/v<=5)||200;return {lo:Math.floor(lo/st)*st,hi:Math.ceil(hi/st)*st,st}}
+ function lines2(W,Hh,{xl,series,yl}){/* series [{y:[a,b],c,label,dash}] */
+  const L=52,R=110,T=12,B=40,all=series.flatMap(s=>s.y),{lo,hi,st}=scaleY(all),px=i=>L+(W-L-R)*i,py=v=>T+(Hh-T-B)*(1-(v-lo)/(hi-lo));
+  let s='<svg viewBox="0 0 '+W+' '+Hh+'" role="img">';
+  for(let v=lo;v<=hi+1e-9;v+=st)s+='<line x1="'+L+'" x2="'+(W-R)+'" y1="'+py(v)+'" y2="'+py(v)+'" style="stroke:var(--line)"/>'+svgT(L-6,py(v)+4,nf(v,0),'text-anchor="end"');
+  xl.forEach((t,i)=>{s+=svgT(px(i),Hh-B+18,t,'text-anchor="middle"')});s+=svgT((L+W-R)/2,Hh-4,yl,'text-anchor="middle"');
+  const lab=series.map(sr=>({sr,y:py(sr.y[1])+4}));lab.sort((a,b)=>a.y-b.y);for(let k=1;k<lab.length;k++)if(lab[k].y<lab[k-1].y+16)lab[k].y=lab[k-1].y+16;
+  series.forEach(sr=>{s+='<polyline points="'+px(0)+','+py(sr.y[0])+' '+px(1)+','+py(sr.y[1])+'" style="fill:none;stroke:var('+sr.c+');stroke-width:3'+(sr.dash?';stroke-dasharray:7 5':'')+'"/>';sr.y.forEach((v,i)=>{s+='<circle cx="'+px(i)+'" cy="'+py(v)+'" r="5" style="fill:var('+sr.c+')"/>'})});
+  lab.forEach(l=>{s+='<text x="'+(px(1)+10)+'" y="'+l.y+'" style="fill:var('+l.sr.c+');font-size:13px;font-weight:700">'+l.sr.label+'</text>'});
+  return s+'</svg>'}
+ function mainFx(m,des){const W=460,Hh=230,L=52,T=12,B=44,gap=40,pw=(W-L-gap-12)/2,v=[m.me.Fl,m.me.Fh,m.me.Al,m.me.Ah],{lo,hi,st}=scaleY(v),py=x=>T+(Hh-T-B)*(1-(x-lo)/(hi-lo)),gm=(m.me.Fl+m.me.Fh)/2;
+  let s='<svg viewBox="0 0 '+W+' '+Hh+'" role="img" aria-label="Đồ thị hiệu ứng chính">';
+  for(let x=lo;x<=hi+1e-9;x+=st)s+=svgT(L-6,py(x)+4,nf(x,0),'text-anchor="end"');
+  [[m.me.Fl,m.me.Fh,'Lực (%)',des.fl,des.fh],[m.me.Al,m.me.Ah,'Góc (°)',des.al,des.ah]].forEach(([a,b,t,l,h],k)=>{const x0=L+k*(pw+gap),x1=x0+pw;
+   for(let x=lo;x<=hi+1e-9;x+=st)s+='<line x1="'+x0+'" x2="'+x1+'" y1="'+py(x)+'" y2="'+py(x)+'" style="stroke:var(--line)"/>';
+   s+='<line x1="'+x0+'" x2="'+x1+'" y1="'+py(gm)+'" y2="'+py(gm)+'" style="stroke:var(--mut);stroke-dasharray:4 4"/>';
+   s+='<polyline points="'+(x0+14)+','+py(a)+' '+(x1-14)+','+py(b)+'" style="fill:none;stroke:var(--blue);stroke-width:3"/><circle cx="'+(x0+14)+'" cy="'+py(a)+'" r="5" style="fill:var(--blue)"/><circle cx="'+(x1-14)+'" cy="'+py(b)+'" r="5" style="fill:var(--blue)"/>';
+   s+=svgT(x0+14,Hh-B+18,nf(l,1),'text-anchor="middle"')+svgT(x1-14,Hh-B+18,nf(h,1),'text-anchor="middle"')+svgT((x0+x1)/2,Hh-6,t,'text-anchor="middle"')});
+  return s+'</svg>'}
+ function pareto(m){const tr=m.terms.slice(1,4).map((t,i)=>({nm:['A · Lực','B · Góc','AB · Lực*Góc'][i],v:Math.abs(t.t)})).sort((a,b)=>b.v-a.v),W=460,L=110,R=20,rowH=36,T=10,Hh=T+rowH*3+44,mx=Math.max(m.tc*1.2,...tr.map(t=>t.v)),px=v=>L+(W-L-R)*v/mx;
+  let s='<svg viewBox="0 0 '+W+' '+Hh+'" role="img" aria-label="Biểu đồ Pareto hiệu ứng chuẩn hóa">';
+  tr.forEach((t,i)=>{const y=T+i*rowH;s+='<rect x="'+L+'" y="'+(y+6)+'" width="'+Math.max(1,px(t.v)-L)+'" height="'+(rowH-14)+'" rx="3" style="fill:var(--blue)"/>'+svgT(L-8,y+rowH/2+4,t.nm,'text-anchor="end"')});
+  s+='<line x1="'+px(m.tc)+'" x2="'+px(m.tc)+'" y1="'+T+'" y2="'+(T+rowH*3)+'" style="stroke:var(--red);stroke-width:2;stroke-dasharray:6 4"/>'+svgT(px(m.tc),T+rowH*3+16,'ngưỡng '+fx(m.tc,2),'text-anchor="middle"');
+  s+=svgT((L+W-R)/2,Hh-4,'Hiệu ứng chuẩn hóa |T| (α = 0,05)','text-anchor="middle"');return s+'</svg>'}
+ function dom(des){const fr=des.fh-des.fl,ar=des.ah-des.al;return {f0:Math.max(FMIN,des.fl-fr*0.5),f1:Math.min(FMAX,des.fh+fr*0.5),a0:Math.max(AMIN,des.al-ar*0.5),a1:Math.min(AMAX,des.ah+ar*0.5)}}
+ function contour(m,des,{T,pt}={}){
+  const W=460,Hh=330,L=50,R=16,Tp=12,B=46,D=dom(des),px=F=>L+(W-L-R)*(F-D.f0)/(D.f1-D.f0),py=A=>Tp+(Hh-Tp-B)*(1-(A-D.a0)/(D.a1-D.a0));
+  const NX=28,NY=22,vals=[];for(let i=0;i<=NX;i++)for(let j=0;j<=NY;j++)vals.push(m.pred(D.f0+(D.f1-D.f0)*i/NX,D.a0+(D.a1-D.a0)*j/NY));const lo=Math.min(...vals),hi=Math.max(...vals);
+  let s='<svg viewBox="0 0 '+W+' '+Hh+'" role="img" aria-label="Đồ thị đường đồng mức khoảng cách theo lực và góc">';
+  const cw=(W-L-R)/NX,ch=(Hh-Tp-B)/NY;
+  for(let i=0;i<NX;i++)for(let j=0;j<NY;j++){const v=m.pred(D.f0+(D.f1-D.f0)*(i+.5)/NX,D.a0+(D.a1-D.a0)*(j+.5)/NY);s+='<rect x="'+(L+i*cw).toFixed(1)+'" y="'+(Tp+(NY-1-j)*ch).toFixed(1)+'" width="'+(cw+.6).toFixed(1)+'" height="'+(ch+.6).toFixed(1)+'" style="fill:var(--blue);fill-opacity:'+(0.08+0.62*(v-lo)/((hi-lo)||1)).toFixed(3)+'"/>'}
+  const lineAt=(lev,st)=>{let seg=[],out='';const flush=()=>{if(seg.length>1)out+='<polyline points="'+seg.join(' ')+'" style="'+st+'"/>';seg=[]};let end=null;
+   for(let j=0;j<=80;j++){const A=D.a0+(D.a1-D.a0)*j/80,F=M.forF(m,lev,A);if(isFinite(F)&&F>=D.f0&&F<=D.f1){seg.push(px(F).toFixed(1)+','+py(A).toFixed(1));end=[px(F),py(A)]}else flush()}flush();return {out,end}};
+  const step=[25,50,100].find(v=>(hi-lo)/v<=7)||100;
+  for(let v=Math.ceil(lo/step)*step;v<=hi;v+=step){const r=lineAt(v,'fill:none;stroke:var(--ink);stroke-width:1;opacity:.55');s+=r.out;if(r.end)s+='<text x="'+(r.end[0]+3).toFixed(1)+'" y="'+(r.end[1]+(r.end[1]<Tp+14?12:-3)).toFixed(1)+'" style="fill:var(--ink);font-size:11px;opacity:.8">'+v+'</text>'}
+  /* phủ mờ ngoài vùng đã thử */
+  const x0=px(des.fl),x1=px(des.fh),y0=py(des.ah),y1=py(des.al),ov='style="fill:var(--card);fill-opacity:.5"';
+  s+='<rect x="'+L+'" y="'+Tp+'" width="'+(x0-L)+'" height="'+(Hh-Tp-B)+'" '+ov+'/><rect x="'+x1+'" y="'+Tp+'" width="'+(W-R-x1)+'" height="'+(Hh-Tp-B)+'" '+ov+'/><rect x="'+x0+'" y="'+Tp+'" width="'+(x1-x0)+'" height="'+(y0-Tp)+'" '+ov+'/><rect x="'+x0+'" y="'+y1+'" width="'+(x1-x0)+'" height="'+(Hh-B-y1)+'" '+ov+'/>';
+  s+='<rect x="'+x0+'" y="'+y0+'" width="'+(x1-x0)+'" height="'+(y1-y0)+'" style="fill:none;stroke:var(--ink);stroke-width:2"/>';
+  for(const [F,A] of [[des.fl,des.al],[des.fh,des.al],[des.fl,des.ah],[des.fh,des.ah],[(des.fl+des.fh)/2,(des.al+des.ah)/2]])s+='<circle cx="'+px(F)+'" cy="'+py(A)+'" r="3.5" style="fill:var(--ink)"/>';
+  if(T!=null){const r=lineAt(T,'fill:none;stroke:var(--push);stroke-width:3.5');s+=r.out}
+  if(pt&&isFinite(pt.F)&&isFinite(pt.A)&&pt.F>=D.f0&&pt.F<=D.f1&&pt.A>=D.a0&&pt.A<=D.a1)s+='<circle cx="'+px(pt.F)+'" cy="'+py(pt.A)+'" r="7" style="fill:var(--yel);stroke:var(--ink);stroke-width:2"/>';
+  const tks=(a,b,n)=>Array.from({length:n+1},(_,i)=>a+(b-a)*i/n);
+  tks(D.f0,D.f1,4).forEach(F=>{s+=svgT(px(F),Hh-B+16,nf(F,0),'text-anchor="middle"')});tks(D.a0,D.a1,4).forEach(A=>{s+=svgT(L-6,py(A)+4,nf(A,0),'text-anchor="end"')});
+  s+=svgT((L+W-R)/2,Hh-8,'Lực (%) · khung đậm là vùng đã thử','text-anchor="middle"')+'<text x="14" y="'+((Tp+Hh-B)/2)+'" transform="rotate(-90 14 '+((Tp+Hh-B)/2)+')" text-anchor="middle" style="fill:var(--mut);font-size:12px">Góc (°)</text>';
+  return s+'</svg>'}
+ /* --- câu hỏi đọc kết quả --- */
+ function quizzes(m,des,runs){
+  const gl=10*(m.b1+m.b3*des.al),gh=10*(m.b1+m.b3*des.ah),diff=gh-gl;
+  const Q1={q:'Theo phương trình của bạn, tăng lực thêm 10 % làm bóng bay xa thêm nhiều hơn ở góc nào?',o:['Ở góc '+nf(des.al,1)+'°','Ở góc '+nf(des.ah,1)+'°','Gần như bằng nhau'],ok:Math.abs(diff)<3?2:diff>0?1:0,
+   why:'Ở góc '+nf(des.al,1)+'°: 10 × ('+sig(m.b1)+' '+sg(m.b3)+' × '+nf(des.al,1)+') = '+cm(gl,1)+'. Ở góc '+nf(des.ah,1)+'°: '+cm(gh,1)+'. Hai đường trên đồ thị tương tác không song song chính là chỗ chênh này: hiệu ứng của lực phụ thuộc vào góc.'};
+  const ct=m.hasC?m.terms[4]:null;
+  const Q2=ct?{q:'Hệ số Ct Pt là '+sg(ct.coef)+' cm với P = '+pv(ct.p)+'. Bạn đọc thế nào?',o:['Chưa thấy độ cong đáng kể, phương trình tuyến tính dùng được trong vùng đã thử','Có độ cong: ở giữa vùng, bóng bay khác hẳn dự đoán của phương trình','Điểm tâm chỉ để cho đủ số lượt, không cho biết gì'],ok:ct.p<0.05?1:0,
+    why:ct.p<0.05?'P nhỏ hơn 0,05 nên độ cong có thật. Ct Pt '+sg(ct.coef)+' cm nghĩa là ở tâm bóng bay '+(ct.coef>0?'xa':'gần')+' hơn trung bình các điểm góc chừng ấy. '+(Math.abs(ct.coef)<TOL/2?'Mức này nhỏ so với thùng rộng ±'+TOL+' cm nên vẫn dùng được, nhưng nên nhớ.':'Mức này đủ làm trượt thùng ±'+TOL+' cm: thu hẹp khoảng góc, hoặc cần mô hình bậc hai.'):'P lớn hơn 0,05 nên chưa có bằng chứng về độ cong trong vùng đã thử.'}
+   :{q:'Thiết kế của bạn không có điểm tâm. Làm sao biết quan hệ có cong ở giữa vùng hay không?',o:['Không cần biết, phương trình luôn đúng','Thêm vài lượt ở điểm tâm rồi so với dự đoán','Bắn thêm thật nhiều lượt ở các góc'],ok:1,why:'Điểm góc chỉ cho biết hai đầu. Điểm tâm cho biết ở giữa bóng có bay đúng như đường thẳng nối hai đầu không, và cho thêm bậc tự do để tính P.'};
+  const far=Math.round((Math.max(...runs.map(r=>r.d))+90)/10)*10;
+  const Q3={q:'Thùng đặt ở '+far+' cm, xa hơn mọi lượt bạn đã bắn. Dùng phương trình thế nào?',o:['Cứ tính theo phương trình rồi bắn, chắc chắn trúng','Tính theo phương trình nhưng coi là ngoại suy: bắn thử xác nhận, hoặc mở rộng thiết kế tới vùng đó','Phương trình không dùng được nữa, phải đoán'],ok:1,why:'Phương trình chỉ được kiểm chứng trong vùng đã thử. Ra ngoài vùng là ngoại suy: có thể vẫn đúng nếu quan hệ thật là thẳng, nhưng phải xác nhận trước khi tin.'};
+  return [Q1,Q2,Q3]}
+ return {M,eqText,quizzes,
+ goal:'<p>Máy bắn đá có hai nút chỉnh: <b>lực kéo</b> dây chun (%) và <b>góc bắn</b> (°). Bạn cần tìm <b>phương trình</b> nối hai yếu tố này với khoảng cách bóng rơi, rồi dùng nó để bắn trúng thùng đặt ở vị trí bất kỳ.</p><ul><li><b>Bước 1:</b> kéo thanh lực và góc, bắn thử vào thùng cố định ở '+FIX+' cm.</li><li><b>Bước 2:</b> lập thiết kế 2² (có thể thêm lặp lại và điểm tâm) và bắn đủ các lượt.</li><li><b>Bước 3:</b> đọc bảng hệ số, phương trình và đồ thị tương tác kiểu Minitab.</li><li><b>Bước 4:</b> thùng được đặt ngẫu nhiên. Dùng phương trình tính ra lực hoặc góc, mỗi thùng chỉ bắn một lần.</li></ul>',
+ stars:['Bắn đủ các lượt của thiết kế và có phương trình','Thêm điều kiện: trúng ít nhất 3 trong 5 thùng ngẫu nhiên, mỗi thùng bắn một lần','Thêm điều kiện: thiết kế có lặp lại hoặc điểm tâm, trúng ít nhất 4 trong 5 thùng và trả lời đúng 3 câu hỏi đọc kết quả'],
+ know:'<p><b>Thiết kế 2²</b> thử mỗi yếu tố ở 2 mức, đủ 4 tổ hợp. Lặp lại cả bộ giúp ước lượng sai số. <b>Điểm tâm</b> là các lượt ở giữa hai mức: chúng kiểm tra quan hệ có cong không (số hạng Ct Pt) và cho thêm bậc tự do.</p><p><b>Hệ số mã hóa</b> tính trên thang −1 đến +1, nên so được với nhau. <b>Hiệu ứng</b> = 2 × hệ số = thay đổi trung bình khi đi từ mức thấp lên mức cao. <b>P</b> nhỏ hơn 0,05 nghĩa là hiệu ứng khó do ngẫu nhiên.</p><p><b>Phương trình theo đơn vị gốc</b> dùng thẳng số % và độ. Có số hạng Lực*Góc nên tác dụng của lực đổi theo góc: đó là <b>tương tác</b>, thấy rõ khi hai đường trên đồ thị tương tác không song song.</p><p><b>Tính ngược:</b> giữ một yếu tố, giải yếu tố kia từ phương trình. Ví dụ giữ góc: Lực = (Khoảng cách − b0 − b2·Góc) ÷ (b1 + b3·Góc). Kết quả nằm ngoài vùng đã thử là <b>ngoại suy</b>, cần bắn xác nhận.</p>',
+ talk:['Ở xưởng mình, có thông số nào đang chỉnh bằng kinh nghiệm mà có thể lập phương trình như thế này?','Vùng thông số nào đã được thử thật, và chỗ nào mình đang ngoại suy mà không biết?','Hai yếu tố nào ở xưởng có thể tương tác, tức là tác dụng của cái này đổi theo mức của cái kia?'],
  mount(ctx){
-  const d=ctx.data;if(d.v!==3){for(const k of Object.keys(d))delete d[k];d.v=3}
-  d.mode=d.mode||'eval';d.r=d.r||2;d.n=d.n||10;if(d.rand==null)d.rand=true;if(!d.seed)d.seed=d.mode==='eval'?ASEED:1+Math.floor(Math.random()*1e6);d.ans=d.ans||{};
-  ctx.body.innerHTML='<div class="box"><div class="lab">Chế độ</div><div class="seg sm2 wrap2" id="dM"><button data-mode="eval">Đánh giá · seed cố định</button><button data-mode="prac">Luyện tập · seed ngẫu nhiên</button></div><div class="btns" style="margin-top:8px"><button class="btn" id="dNew">Làm lại từ đầu</button></div></div>'+
-   '<div class="box"><div class="lab">Sân bắn</div><div id="dF"></div></div>'+
-   '<div class="box"><div class="lab">Bước 1 · Thử từng yếu tố một (OFAT), 4 lô '+NOF+' lượt bắn, ngoài ngân sách</div><div id="dO"></div></div>'+
-   '<div class="box"><div class="lab">Bước 2 · Thiết kế thí nghiệm 2³</div><div id="dDz"></div></div>'+
-   '<div class="two"><div class="box"><div class="lab">Khoảng cách trung bình ở 8 góc (cm)</div><svg id="dC" class="cube" viewBox="0 0 340 300" role="img" aria-label="Hình lập phương 8 tổ hợp thông số"></svg></div><div class="box"><div class="lab">Tương tác Lực kéo × Góc bắn</div><div id="dI" class="note">Chạy thí nghiệm để xem.</div></div></div>'+
-   '<div class="box"><div class="lab">Bước 3 · Phân tích hiệu ứng</div><div id="dE" class="note">Chạy thí nghiệm để tính đủ 7 hiệu ứng.</div><div id="dQ"></div></div>'+
-   '<div class="box"><div class="lab">Bước 4 · Chọn bộ thông số và bắn xác nhận</div><div id="dP" class="note">Trả lời 3 câu ở bước 3 để mở bước này.</div></div>'+
-   '<div class="box"><div class="lab">Bảng các lô đã bắn</div><div id="dR" class="note">Chưa bắn lô nào</div></div>';
-  const $=id=>ctx.body.querySelector('#'+id);
-  const an=()=>d.runs?D.analyze(d.runs):null;
-  /* Sân bắn: đường bay và điểm rơi của các lượt đã bắn ở một tổ hợp */
-  function lots(){const L=[];if(d.ofat)d.ofat.runs.forEach(x=>L.push(x));if(d.runs)d.runs.forEach(x=>L.push(x));if(d.conf)d.conf.forEach(x=>L.push(x));return L}
-  function field(){const L=lots(),have=CORN.filter(c=>L.some(x=>key(x.c)===key(c)));
-   if(!have.length){$('dF').innerHTML=svgF([],null)+'<p class="note">Thùng đặt cách máy '+TARGET+' cm. Bóng vào thùng nếu rơi cách tâm dưới '+RB+' cm. Bắn OFAT hoặc chạy thí nghiệm để xem đường bay.</p>';return}
-   if(!d.fc||!have.some(c=>key(c)===d.fc))d.fc=key(have[have.length-1]);
-   const c=d.fc.split(',').map(Number),sh=L.filter(x=>key(x.c)===d.fc),all=sh.flatMap(x=>x.d),hit=all.filter(x=>Math.abs(x-TARGET)<RB).length,mean=all.reduce((a,b)=>a+b,0)/all.length;
-   $('dF').innerHTML='<div class="chips">'+have.map(h=>'<button class="chip" data-fc="'+key(h)+'" aria-pressed="'+(key(h)===d.fc)+'">'+sg(h)+'</button>').join('')+'</div>'+svgF(all,c)+
-    '<p class="note">'+label(c)+': '+all.length+' lượt đã bắn, rơi trung bình '+cm(mean)+', vào thùng '+hit+'/'+all.length+'. Mỗi chấm là một điểm rơi, các đường cong là vài lượt gần nhất.</p>'}
-  function svgF(all,c){const W=340,H=150,X0=14,GY=128,S=(W-24)/620,x=v=>X0+v*S;let s='<line x1="0" y1="'+GY+'" x2="'+W+'" y2="'+GY+'" style="stroke:var(--line);stroke-width:2"/>';
-   for(let m=0;m<=600;m+=100)s+='<line x1="'+x(m)+'" y1="'+GY+'" x2="'+x(m)+'" y2="'+(GY+5)+'" style="stroke:var(--line)"/><text x="'+x(m)+'" y="'+(GY+17)+'" text-anchor="middle" style="font-size:10px;fill:var(--ink)">'+m+'</text>';
-   s+='<rect x="'+x(TARGET-RB)+'" y="'+(GY-16)+'" width="'+(2*RB*S)+'" height="16" rx="2" style="fill:none;stroke:var(--push);stroke-width:2"/><text x="'+x(TARGET)+'" y="'+(GY-20)+'" text-anchor="middle" style="font-size:10px;fill:var(--ink)">thùng '+TARGET+'</text>';
-   s+='<path d="M'+(X0-6)+' '+GY+' l8 -14 l6 0 l0 14 z" style="fill:var(--ink)"/>';
-   if(c){const th=(c[1]>0?62:45)*Math.PI/180,show=all.slice(-8);show.forEach(R=>{const cx=x(R/2),cy=GY-Math.min(120,(R*S)*Math.tan(th)/2);s+='<path d="M'+X0+' '+GY+' Q'+cx+' '+cy+' '+x(R)+' '+GY+'" style="fill:none;stroke:var(--blue);stroke-width:1.2;opacity:.55"/>'});
-    all.forEach((R,i)=>{const inb=Math.abs(R-TARGET)<RB;s+='<circle cx="'+x(Math.max(0,Math.min(620,R)))+'" cy="'+(GY-3-(i%4)*3)+'" r="2.6" style="fill:var('+(inb?'--push':'--blue')+')"/>'})}
-   return '<svg viewBox="0 0 '+W+' '+H+'" style="width:100%;max-width:560px;display:block;margin:0 auto" role="img" aria-label="Sân bắn: máy bắn ở bên trái, thùng cách '+TARGET+' cm">'+s+'</svg>'}
-  function cube(A){const P=[[60,230],[200,230],[60,110],[200,110]],off=[80,-60];const pt=c=>{const b=P[(c[0]>0?1:0)+(c[1]>0?2:0)];return c[2]>0?[b[0]+off[0],b[1]+off[1]]:b};
-   const ed=[];CORN.forEach(c=>[0,1,2].forEach(k=>{if(c[k]<0){const e=c.slice();e[k]=1;ed.push([pt(c),pt(e)])}}));
-   let s=ed.map(([a,b])=>'<line x1="'+a[0]+'" y1="'+a[1]+'" x2="'+b[0]+'" y2="'+b[1]+'" class="ce"/>').join('');
-   s+='<text x="130" y="290" class="cl" text-anchor="middle">Lực kéo →</text><text x="14" y="170" class="cl" transform="rotate(-90 14 170)" text-anchor="middle">Góc bắn →</text><text x="278" y="230" class="cl" text-anchor="middle" transform="rotate(-37 278 230)">Bóng nặng →</text>';
-   CORN.forEach((c,i)=>{const [x,y]=pt(c),m=A&&A.full?A.m[i]:null,pk=d.pick===key(c);s+='<g class="cn'+(m!=null?' ran':'')+(pk?' best':'')+'"><circle cx="'+x+'" cy="'+y+'" r="25"/><text x="'+x+'" y="'+(y+5)+'" text-anchor="middle">'+(m!=null?H.fmt(m,0):'?')+'</text></g>'});$('dC').innerHTML=s}
-  function ofat(){if(!d.ofat){$('dO').innerHTML='<p class="note">Bắt đầu từ cả ba yếu tố ở mức thấp, lần lượt chuyển từng yếu tố lên mức cao, giữ mức nào cho bóng rơi gần thùng hơn.</p><div class="btns"><button class="btn" id="dOf">Bắn OFAT</button></div>';$('dOf').onclick=()=>{d.ofat=D.ofat(d.seed,NOF);ctx.save();all()};return}
-   const o=d.ofat,st=['Điểm xuất phát','Tăng lực kéo','Tăng góc bắn','Đổi sang bóng cao su'];let cur=o.runs[0];
-   $('dO').innerHTML='<div class="scroll"><table class="tbl"><thead><tr><th>Lần</th><th>Thử</th><th>Tổ hợp</th><th>Rơi trung bình</th><th>Quyết định</th></tr></thead><tbody>'+o.runs.map((x,i)=>{let dec='';if(i){const keep=Math.abs(x.y-TARGET)<Math.abs(cur.y-TARGET);dec=keep?'Giữ mức cao':'Quay về mức thấp';if(keep)cur=x}return '<tr><td>'+(i+1)+'</td><td>'+st[i]+'</td><td>'+label(x.c)+'</td><td>'+cm(x.y)+' (vào thùng '+x.hit+'/'+x.n+')</td><td>'+dec+'</td></tr>'}).join('')+'</tbody></table></div><p>OFAT dừng ở <b>'+label(o.end)+'</b>. Khoảng cách thật của tổ hợp này sẽ được công bố ở phần tổng kết.</p>'}
-  function design(){const tot=8*d.r*d.n,over=tot>D.BUDGET;const locked=!!d.runs;
-   const seg=(attr,val,opts)=>'<div class="seg sm2">'+opts.map(o=>'<button '+attr+'="'+o[0]+'" aria-pressed="'+(String(val)===String(o[0]))+'"'+(locked||o[2]?' disabled':'')+'>'+o[1]+'</button>').join('')+'</div>';
-   const order=D.plan(d.r,d.rand,d.seed),z=nz(d.r,d.n);
-   $('dDz').innerHTML='<div class="vdes"><div><span class="note">Số lần chạy mỗi góc (lặp lại độc lập)</span>'+seg('data-r',d.r,[[1,'1 lần'],[2,'2 lần'],[3,'3 lần',8*3*d.n>D.BUDGET]])+'</div><div><span class="note">Số lượt bắn mỗi lô</span>'+seg('data-n',d.n,NS.map(n=>[n,n+' lượt',8*d.r*n>D.BUDGET]))+'</div><div><span class="note">Thứ tự chạy</span>'+seg('data-rand',d.rand?1:0,[[0,'Thứ tự chuẩn'],[1,'Xáo ngẫu nhiên']])+'</div></div>'+
-    '<p class="note" style="margin-top:8px">'+(8*d.r)+' lô, '+tot+'/'+D.BUDGET+' lượt bắn. Bậc tự do sai số khi ước lượng đủ 7 hiệu ứng: '+(8*(d.r-1))+'. Mỗi trung bình góc lệch khoảng ±'+H.fmt(z,1)+' cm do nhiễu'+(z<=NZ?', đủ nhỏ':', lớn hơn '+H.fmt(NZ,1)+' cm nên khó phân biệt hai tổ hợp chỉ cách nhau vài chục cm')+'.'+(over?' <span class="bad">Vượt ngân sách.</span>':'')+'</p>'+
-    '<div class="ordl"><span class="note">Thứ tự chạy, mỗi ô là dấu của Lực kéo, Góc bắn, Loại bóng:</span>'+order.map((c,i)=>'<span class="ord'+(c[2]>0?' hi':'')+'">'+(i+1)+'. '+sg(c)+'</span>').join('')+'</div>'+
-    (locked?'':'<div class="btns" style="margin-top:10px"><button class="btn pri" id="dRun"'+(over?' disabled':'')+'>Chạy thí nghiệm</button></div>');
-   if(!locked)$('dRun').onclick=()=>{d.runs=D.experiment(d.seed,d.r,d.n,d.rand);d.fc=null;ctx.save();all()}}
-  function effects(A){if(!A){$('dE').innerHTML='Chạy thí nghiệm để tính đủ 7 hiệu ứng.';$('dE').classList.add('note');$('dI').innerHTML='Chạy thí nghiệm để xem.';$('dI').classList.add('note');return}
-   const tc=D.tcrit(A.df),mx=Math.max(...A.eff.map(e=>Math.abs(e.e)),1),ord=A.eff.slice().sort((a,b)=>Math.abs(b.e)-Math.abs(a.e));$('dE').classList.remove('note');
-   $('dE').innerHTML='<div class="scroll"><table class="tbl"><thead><tr><th>Số hạng</th><th>Hiệu ứng (cm)</th><th>Hệ số</th>'+(A.df?'<th>t</th><th>Có ý nghĩa ở mức 5%?</th>':'')+'</tr></thead><tbody>'+ord.map(e=>'<tr><td>'+TN[e.nm]+'</td><td><b>'+sd(e.e,1)+'</b></td><td>'+sd(e.coef,1)+'</td>'+(A.df?'<td>'+H.fmt(e.t,2).replace('-','−')+'</td><td>'+(Math.abs(e.t)>tc?'Có':'Không')+'</td>':'')+'</tr>').join('')+'</tbody></table></div>'+
-    '<div class="ctk" style="margin-top:10px">'+ord.map(e=>'<div class="row wide"><span>'+e.nm+'</span><div class="t"><div class="f" style="width:'+(Math.abs(e.e)/mx*100)+'%;background:var('+(e.e>=0?'--blue':'--red')+')"></div>'+(A.df?'<i class="tk" style="left:'+Math.min(100,tc*A.eff[0].se/mx*100)+'%"></i>':'')+'</div><span class="v">'+sd(e.e,0)+'</span></div>').join('')+'</div>'+
-    '<p class="note">Hiệu ứng = 2 × hệ số với biến mã hóa ±1. '+(A.df?'Bậc tự do sai số '+A.df+', độ lệch chuẩn sai số '+H.fmt(A.s,1)+' cm, t tới hạn '+H.fmt(tc,2)+'. Vạch đỏ là ngưỡng có ý nghĩa.':'Bậc tự do sai số bằng 0: 8 lô dùng hết cho 7 hiệu ứng và trung bình, nên không ước lượng được sai số, không có t hay p. Chỉ sàng lọc được theo độ lớn hiệu ứng.')+'</p>';
-   const at=(a,b)=>{const ix=CORN.map((c,j)=>c[0]===a&&c[1]===b?j:-1).filter(j=>j>=0);return ix.reduce((s,j)=>s+A.m[j],0)/ix.length};
-   const lo=[at(-1,-1),at(1,-1)],hi=[at(-1,1),at(1,1)],c=$('dI');c.classList.remove('note');
-   c.innerHTML='<canvas style="height:150px"></canvas><div class="note">Khoảng cách trung bình theo lực kéo ở hai góc bắn, lấy trên cả hai loại bóng. Hai đường không song song là dấu hiệu có tương tác.</div>';
-   const mn=Math.floor(Math.min(...lo,...hi))-10,mxv=Math.ceil(Math.max(...lo,...hi))+10;H.line(c.querySelector('canvas'),150,[{h:lo,c:'--push',label:'45°'},{h:hi,c:'--blue',label:'62°'}],{xmax:1,xlab:[[0,'3 nấc'],[1,'4 nấc']],ymin:mn,ymax:mxv})}
-  function quiz(A){if(!A){$('dQ').innerHTML='';return}const Q=qs(A,d.r);
-   $('dQ').innerHTML=Q.map((q,i)=>{const a=d.ans[i];return '<div class="quiz"><p><b>'+(i+1)+'.</b> '+q.q+'</p><div class="opts">'+q.o.map((o,j)=>'<button data-q="'+i+'" data-v="'+j+'" class="'+(a==null?'':j===q.ok?'ok':j===a?'no':'')+'"'+(a!=null?' disabled':'')+'>'+o+'</button>').join('')+'</div>'+(a==null?'':'<p>'+(a===q.ok?'Đúng rồi. ':'Chưa đúng. ')+q.why+'</p>')+'</div>'}).join('')}
-  function pick(A){const ready=A&&[0,1,2].every(i=>d.ans[i]!=null);if(!ready){$('dP').innerHTML='Trả lời 3 câu ở bước 3 để mở bước này.';$('dP').classList.add('note');return}$('dP').classList.remove('note');
-   const pr=d.pick?D.predict(A,d.pick.split(',').map(Number)):null;const a4=d.ans[3];
-   $('dP').innerHTML='<p class="note">Thùng ở '+TARGET+' cm. Chọn tổ hợp mà mô hình dự đoán rơi gần thùng nhất.</p><div class="chips">'+CORN.map((c,i)=>'<button class="chip" data-p="'+key(c)+'" aria-pressed="'+(d.pick===key(c))+'"'+(d.conf?' disabled':'')+'>'+label(c)+' · '+H.fmt(A.m[i],0)+' cm</button>').join('')+'</div>'+
-    (pr?'<p>Dự đoán cho bộ đã chọn: <b>'+cm(pr.y)+'</b>, cách thùng '+cm(Math.abs(pr.y-TARGET))+(pr.pi!=null?'. Khoảng dự đoán 95% cho trung bình '+D.NCONF+' lô xác nhận: '+cm(pr.y-pr.pi)+' đến '+cm(pr.y+pr.pi)+'. Mô hình rút gọn giữ các số hạng có ý nghĩa'+(pr.used.length>pr.sigOnly.length?' và, theo nguyên tắc phân cấp, các hiệu ứng chính nằm trong tương tác được giữ':'')+': '+(pr.used.length?pr.used.join(', '):'không có')+'.':'. Không có bậc tự do sai số nên dự đoán là trung bình của góc này và không có khoảng dự đoán.')+'</p>':'<p class="note">Chọn một bộ thông số.</p>')+
-    '<div class="quiz"><p><b>4.</b> '+Q4.q+'</p><div class="opts">'+Q4.o.map((o,j)=>'<button data-q="3" data-v="'+j+'" class="'+(a4==null?'':j===Q4.ok?'ok':j===a4?'no':'')+'"'+(a4!=null?' disabled':'')+'>'+o+'</button>').join('')+'</div>'+(a4==null?'':'<p>'+(a4===Q4.ok?'Đúng rồi. ':'Chưa đúng. ')+Q4.why+'</p>')+'</div>'+
-    (d.conf?'<p>Đã bắn '+D.NCONF+' lô xác nhận: '+d.conf.map(x=>cm(x.y)+' (vào thùng '+x.hit+'/'+x.n+')').join(', ')+'.</p>':'<div class="btns" style="margin-top:10px"><button class="btn pri" id="dConf"'+(d.pick&&a4!=null?'':' disabled')+'>Bắn '+D.NCONF+' lô xác nhận</button></div>');
-   const b=$('dConf');if(b)b.onclick=conf}
-  function table(){$('dR').classList.toggle('note',!d.runs);$('dR').innerHTML=d.runs?'<div class="scroll"><table class="tbl"><thead><tr><th>Thứ tự</th><th>Lực kéo</th><th>Góc bắn</th><th>Loại bóng</th><th>Vào thùng</th><th>Rơi trung bình</th></tr></thead><tbody>'+d.runs.map((r,i)=>'<tr><td>'+(i+1)+'</td>'+r.c.map((v,k)=>'<td>'+lv(k,v)+'</td>').join('')+'<td>'+r.hit+'/'+r.n+'</td><td><b>'+cm(r.y)+'</b></td></tr>').join('')+'</tbody></table></div>':'Chưa bắn lô nào'}
-  function all(){$('dM').querySelectorAll('[data-mode]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.mode===d.mode));const A=an();field();ofat();design();cube(A);effects(A);quiz(A);pick(A);table()}
-  function conf(){const A=an(),c=d.pick.split(',').map(Number),pr=D.predict(A,c);d.conf=D.confirm(d.seed,c,d.n);d.fc=key(c);ctx.save();all();
-   const cmn=d.conf.reduce((a,x)=>a+x.y,0)/d.conf.length,hits=d.conf.reduce((a,x)=>a+x.hit,0),yt=truth(c),Q=qs(A,d.r),r1=d.ans[0]===Q[0].ok&&d.ans[1]===Q[1].ok,r2=d.ans[2]===Q[2].ok&&d.ans[3]===Q4.ok,best=key(c)===key(BEST);
-   const strong=nz(d.r,d.n)<=NZ;let s=Math.abs(yt-TARGET)<=NEAR?1:0;if(s&&r1&&best)s=2;if(s===2&&d.r>=2&&d.rand&&r2&&strong)s=3;
-   const tE=TERMS.map(([n,f])=>CORN.reduce((a,cc)=>a+f(cc)*truth(cc),0)/4),mr=misrank(d.r,d.n,d.rand),items=[];
-   items.push('Lô xác nhận rơi trung bình '+cm(cmn)+', vào thùng '+hits+'/'+(D.NCONF*d.n)+' lượt. Dự đoán '+cm(pr.y)+(pr.pi!=null?(Math.abs(cmn-pr.y)<=pr.pi?', nằm trong khoảng dự đoán nên kết quả lặp lại được.':', nằm ngoài khoảng dự đoán. Hai lý do hay gặp: mô hình đã bỏ '+(pr.dropped.length?pr.dropped.join(', '):'một số hạng')+' vì không có ý nghĩa, nhưng với ít lượt bắn hoặc ít lặp lại, một hiệu ứng có thật vẫn có thể bị bỏ; và các lô đầu bắn lúc dây chun còn mới nên yếu hơn lô xác nhận. Cần xem lại mô hình trước khi chuẩn hóa.'):'. Không có khoảng dự đoán vì thiết kế không lặp lại.')+' Tổ hợp này thật sự rơi trung bình '+cm(yt)+' và vào thùng khoảng '+H.fmt(D.hitP(c)*100,0)+'% số lượt.');
-   items.push('Hiệu ứng thật: '+TERMS.map(([n],j)=>n+' '+sd(tE[j],0)).join(', ')+' cm. Ước lượng của bạn: '+A.eff.map(e=>e.nm+' '+sd(e.e,0)).join(', ')+' cm.');
-   items.push('Với thiết kế '+d.r+' lần mỗi góc, '+d.n+' lượt mỗi lô, '+(d.rand?'xáo thứ tự':'thứ tự chuẩn')+', mình chạy thử 300 bộ dữ liệu khác: khoảng '+H.fmt(mr*100,0)+'% số lần, góc rơi gần thùng nhất trong dữ liệu không phải góc tốt nhất thật. Mỗi trung bình góc của bạn lệch khoảng ±'+H.fmt(nz(d.r,d.n),1)+' cm do nhiễu. Bắn nhiều lượt mỗi lô chỉ giảm phần lệch giữa các lượt, còn phần lệch chung của cả lô (tay kéo, gió) chỉ giảm khi lặp lại. Lặp lại còn cho bậc tự do để ước lượng sai số.');
-   if(!d.rand)items.push('Bạn chạy theo thứ tự chuẩn: 4 lô đầu đều dùng bóng nhựa, đúng lúc dây chun còn mới và bắn yếu hơn. Hiệu ứng Loại bóng ước lượng '+sd(A.eff[2].e,0)+' cm so với thật '+sd(tE[2],0)+' cm, phần chênh có một phần do dây chun giãn dần chứ không do loại bóng.');
-   if(d.ofat){const o=d.ofat;items.push('OFAT của bạn đi qua '+o.runs.length+' lô và dừng ở '+label(o.end)+', rơi thật trung bình '+cm(truth(o.end))+', cách thùng '+cm(Math.abs(truth(o.end)-TARGET))+'.'+(key(o.end)===key(BEST)?' Lần này OFAT may mắn tìm đúng nhờ nhiễu, nhưng nó không cho biết hiệu ứng nào lớn hay có tương tác không.':' Tăng góc bắn khi đang dùng bóng nhựa kéo bóng về gần thùng nên OFAT giữ góc 62°, rồi bỏ lỡ tổ hợp góc 45° với bóng cao su.'))}
-   if(s===2&&d.r>=2&&d.rand&&r2&&!strong)items.push('Thiết kế của bạn có lặp lại và xáo thứ tự, nhưng mỗi trung bình góc lệch khoảng ±'+H.fmt(nz(d.r,d.n),1)+' cm, lớn hơn '+H.fmt(NZ,1)+' cm. Lần này bạn vẫn chọn đúng, nhưng với thiết kế này điều đó khá may mắn. Lặp lại nhiều hơn hoặc bắn nhiều lượt hơn mỗi lô để được 3 sao.');
-   if(!best)items.push('Bộ tốt nhất thật là '+label(BEST)+', rơi trung bình '+cm(truth(BEST))+' và vào thùng khoảng '+H.fmt(D.hitP(BEST)*100,0)+'% số lượt. Bóng cao su nặng hơn nên rơi gần hơn nhưng ít lệch hơn bóng nhựa.');
-   ctx.done(s,'<h3>Xác nhận '+label(c)+': rơi trung bình '+cm(cmn)+', dự đoán '+cm(pr.y)+'</h3><p class="stars">'+H.stars(s)+'</p>'+H.lesson(items))}
-  ctx.body.addEventListener('click',e=>{const b=e.target.closest('button');if(!b||b.disabled)return;
-   if(b.dataset.mode){if(d.mode===b.dataset.mode)return;const m=b.dataset.mode;for(const k of Object.keys(d))if(k!=='v')delete d[k];d.mode=m;d.r=2;d.n=10;d.rand=true;d.seed=m==='eval'?ASEED:1+Math.floor(Math.random()*1e6);d.ans={};ctx.hideDebrief()}
-   else if(b.dataset.fc){d.fc=b.dataset.fc}
-   else if(b.dataset.r){d.r=+b.dataset.r;if(8*d.r*d.n>D.BUDGET)d.n=10}
-   else if(b.dataset.n)d.n=+b.dataset.n;
-   else if(b.dataset.rand!=null)d.rand=b.dataset.rand==='1';
-   else if(b.dataset.q!=null){const i=+b.dataset.q;if(d.ans[i]!=null)return;d.ans[i]=+b.dataset.v}
-   else if(b.dataset.p){if(d.conf)return;d.pick=b.dataset.p}
-   else return;ctx.save();all()});
-  $('dNew').onclick=()=>{const m=d.mode;for(const k of Object.keys(d))if(k!=='v')delete d[k];d.mode=m;d.r=2;d.n=10;d.rand=true;d.seed=m==='eval'?ASEED:1+Math.floor(Math.random()*1e6);d.ans={};ctx.save();ctx.hideDebrief();all()};
-  all();
- }};
-})();
+  const d=ctx.data;if(d.v!==4){for(const k of Object.keys(d))delete d[k];d.v=4}
+  if(!d.seed)d.seed=2026;if(d.k==null)d.k=0;if(d.F==null)d.F=60;if(d.A==null)d.A=35;d.step=d.step||1;d.free=d.free||[];d.marks=d.marks||[];
+  d.des=d.des||{...M.DES};d.ed=d.ed||{...d.des};d.runs=d.runs||M.runsOf(d.des,d.seed);d.set=d.set||0;d.tg=d.tg||null;d.sets=d.sets||[];d.hm=d.hm||'A';d.hold=d.hold||{A:(d.des.al+d.des.ah)/2,F:(d.des.fl+d.des.fh)/2};
+  const $=id=>ctx.body.querySelector('#'+id);let raf=0,phase=d.last?'shot':'aim';
+  ctx.body.innerHTML='<div class="box"><div class="lab">Máy bắn đá</div><div id="dF" class="dfield"></div>'+
+   '<div class="dctl"><label class="sl"><span>Lực kéo</span><b id="dFv"></b><input type="range" id="dFr" min="'+FMIN+'" max="'+FMAX+'" step="0.5" aria-label="Lực kéo (%)"></label>'+
+   '<label class="sl"><span>Góc bắn</span><b id="dAv"></b><input type="range" id="dAr" min="'+AMIN+'" max="'+AMAX+'" step="0.5" aria-label="Góc bắn (độ)"></label>'+
+   '<div class="dfire"><button class="btn pri" id="dFire">Bắn</button></div></div><p id="dRes" class="dres" aria-live="polite"></p></div>'+
+   '<div class="chips dsteps" id="dS"><button class="chip" data-st="1">1 · Bắn thử</button><button class="chip" data-st="2">2 · Thiết kế thí nghiệm</button><button class="chip" data-st="3">3 · Phương trình</button><button class="chip" data-st="4">4 · Thùng ngẫu nhiên</button></div><div id="dP"></div>';
+  const fit=()=>M.fit(d.runs,d.des);
+  const curT=()=>d.step===4&&d.tg&&d.tg.i<NT?d.tg.T[d.tg.i]:FIX;
+  function draw(){$('dF').innerHTML=fieldSvg({F:d.F,A:d.A,T:curT(),marks:d.marks.slice(-12),last:d.last,phase})}
+  function sliders(){$('dFr').value=d.F;$('dAr').value=d.A;$('dFv').textContent=nf(d.F,1)+' %';$('dAv').textContent=nf(d.A,1)+'°'}
+  function animate(sh){cancelAnimationFrame(raf);if(matchMedia('(prefers-reduced-motion: reduce)').matches||!window.requestAnimationFrame){draw();return}
+   phase='fly';draw();const P=path(sh.A,sh.d),t0=performance.now(),DUR=1150,arm=$('dArm'),ball=$('dBall'),tr=$('dTr');if(tr)tr.style.opacity='0';
+   const tick=now=>{const t=Math.min(1,(now-t0)/DUR);if(!ball.isConnected)return;
+    if(t<0.2){const ph=PHC+(sh.A+90-PHC)*(t/0.2),T=tip(ph);arm.innerHTML=armSvg(ph,sh.F);ball.setAttribute('cx',T[0].toFixed(1));ball.setAttribute('cy',T[1].toFixed(1))}
+    else{arm.innerHTML=armSvg(sh.A+90,sh.F);const u=(t-0.2)/0.8,i=Math.min(P.length-1,Math.floor(u*(P.length-1)));ball.setAttribute('cx',P[i][0].toFixed(1));ball.setAttribute('cy',P[i][1].toFixed(1))}
+    if(t<1)raf=requestAnimationFrame(tick);else{phase='shot';draw()}};raf=requestAnimationFrame(tick)}
+  const fire=(F,A)=>{const v=M.shot(d.seed,d.k++,F,A);d.marks.push(v);if(d.marks.length>24)d.marks.shift();return v};
+  function shoot(){const T=curT(),v=fire(d.F,d.A),sh={F:d.F,A:d.A,d:v};d.last=sh;const hit=Math.abs(v-T)<=TOL;
+   if(d.step===4&&d.tg&&d.tg.i<NT&&!d.tg.shot){d.tg.shot={T,F:d.F,A:d.A,d:v,hit,calc:d.tg.calc||null};d.tg.res.push(d.tg.shot);if(d.tg.res.length===NT)finishSet()}
+   else{d.free.push({F:d.F,A:d.A,d:v,T});if(d.free.length>40)d.free.shift()}
+   ctx.save();result(sh,T);animate(sh);panel()}
+  function result(sh,T){if(!sh){$('dRes').innerHTML=d.step===4?'Tính lực hoặc góc ở bên dưới, đưa vào máy rồi bấm Bắn.':'Kéo thanh lực và góc rồi bấm Bắn.';return}const e=sh.d-T,hit=Math.abs(e)<=TOL;
+   $('dRes').innerHTML='Lực '+nf(sh.F,1)+' %, góc '+nf(sh.A,1)+'° · bóng rơi ở <b>'+cm(sh.d)+'</b>, lệch '+dev(e)+' so với thùng '+T+' cm · <span class="'+(hit?'hit':'miss')+'">'+(hit?'Trúng thùng':'Trượt')+'</span>'}
+  function steps(){const ok=!!fit();$('dS').querySelectorAll('[data-st]').forEach(b=>{const s=+b.dataset.st;b.setAttribute('aria-pressed',s===d.step);b.disabled=s>=3&&!ok})}
+  /* --- các bước --- */
+  function p1(){const L=d.free.slice(-10).reverse(),hits=d.free.filter(s=>Math.abs(s.d-s.T)<=TOL).length;
+   return '<div class="box"><div class="lab">Bước 1 · Bắn thử vào thùng cố định ở '+FIX+' cm</div><p>Kéo thanh lực và góc, rồi bấm <b>Bắn</b>. Thùng rộng ±'+TOL+' cm. Cùng một thông số, mỗi lượt vẫn lệch vài cm do dây chun và bóng không hoàn toàn giống nhau.</p>'+
+    (L.length?'<div class="scroll"><table class="tbl"><thead><tr><th>Lượt</th><th class="num">Lực (%)</th><th class="num">Góc (°)</th><th class="num">Rơi ở</th><th class="num">Lệch</th><th></th></tr></thead><tbody>'+L.map((s,i)=>'<tr><td>'+(d.free.length-i)+'</td><td class="num">'+nf(s.F,1)+'</td><td class="num">'+nf(s.A,1)+'</td><td class="num">'+cm(s.d)+'</td><td class="num">'+dev(s.d-s.T)+'</td><td>'+(Math.abs(s.d-s.T)<=TOL?'Trúng':'')+'</td></tr>').join('')+'</tbody></table></div><p class="note">'+d.free.length+' lượt, trúng '+hits+'. Đổi cả lực lẫn góc cùng lúc thì khó đoán bóng sẽ rơi đâu: đó là lúc cần một thiết kế thí nghiệm.</p>':'<p class="note">Chưa có lượt nào.</p>')+
+    '<div class="btns"><button class="btn pri" data-go="2">Sang bước 2 · Thiết kế thí nghiệm</button>'+(d.free.length?'<button class="btn" id="dClr">Xóa nhật ký bắn thử</button>':'')+'</div></div>'}
+  function p2(){const e=d.ed,errs=M.checkDes(e),same=JSON.stringify(e)===JSON.stringify(d.des),done=d.runs.filter(r=>r.d!=null).length,n=d.runs.length;
+   const seg=(id,vals,cur,lab)=>'<div><div class="lab">'+lab+'</div><div class="seg sm" id="'+id+'">'+vals.map(v=>'<button data-v="'+v+'" aria-pressed="'+(v===cur)+'">'+v+'</button>').join('')+'</div></div>';
+   const inp=(k,lab,min,max)=>'<label>'+lab+'<input type="number" inputmode="decimal" data-k="'+k+'" min="'+min+'" max="'+max+'" step="0.5" value="'+e[k]+'"></label>';
+   const nr=4*e.r+e.c;
+   let s='<div class="box"><div class="lab">Bước 2 · Thiết kế thí nghiệm 2²</div><p>Chọn mức thấp và mức cao cho hai yếu tố. Khoảng hẹp thì phương trình đường thẳng khớp tốt hơn, khoảng rộng thì dùng được cho nhiều vị trí thùng hơn.</p>'+
+    '<div class="dinp">'+inp('fl','Lực thấp (%)',FMIN,FMAX)+inp('fh','Lực cao (%)',FMIN,FMAX)+inp('al','Góc thấp (°)',AMIN,AMAX)+inp('ah','Góc cao (°)',AMIN,AMAX)+'</div>'+
+    '<div class="dinp" style="margin-top:10px">'+seg('dRep',[1,2,3],e.r,'Số lần lặp cả bộ')+seg('dCt',[0,2,3,4],e.c,'Số điểm tâm')+'</div>'+
+    '<label class="tog"><input type="checkbox" id="dRand"'+(e.rand?' checked':'')+'> Chạy theo thứ tự ngẫu nhiên</label>'+
+    '<p class="note">Thiết kế này có '+nr+' lượt bắn, bậc tự do sai số '+Math.max(0,nr-(e.c?5:4))+'.'+(nr-(e.c?5:4)<1?' Không có bậc tự do thì Minitab không tính được P, hãy thêm lặp lại hoặc điểm tâm.':'')+'</p>'+
+    (errs.length?'<p class="warn">'+errs.join(' ')+'</p>':'')+
+    (!same?'<div class="btns"><button class="btn pri" id="dApply"'+(errs.length?' disabled':'')+'>Tạo bảng chạy mới</button><button class="btn" id="dUndo">Giữ thiết kế cũ</button></div>'+(done?'<p class="note">Tạo bảng mới sẽ xóa '+done+' lượt đã bắn của bảng cũ.</p>':''):'')+'</div>';
+   s+='<div class="box" style="margin-top:12px"><div class="lab">Bảng chạy (worksheet) · đã bắn '+done+' / '+n+' lượt</div><div class="scroll"><table class="tbl"><thead><tr><th class="num">StdOrder</th><th class="num">RunOrder</th><th class="num">CenterPt</th><th class="num">Lực</th><th class="num">Góc</th><th class="num">Khoảng cách</th></tr></thead><tbody>'+
+    d.runs.map(r=>'<tr'+(r===d.runs.find(x=>x.d==null)?' class="hl"':'')+'><td class="num">'+r.std+'</td><td class="num">'+r.run+'</td><td class="num">'+r.ct+'</td><td class="num">'+nf(r.F,1)+'</td><td class="num">'+nf(r.A,1)+'</td><td class="num">'+(r.d==null?'':fx(r.d,1))+'</td></tr>').join('')+'</tbody></table></div>'+
+    '<div class="btns" style="margin-top:10px">'+(done<n?'<button class="btn pri" id="dNext">Bắn lượt '+(done+1)+'</button><button class="btn" id="dAll">Bắn hết '+(n-done)+' lượt còn lại</button>':'<button class="btn pri" data-go="3">Sang bước 3 · Xem phương trình</button>')+'</div>'+
+    '<p class="note">Bấm bắn một lượt thì máy tự chỉnh lực và góc theo dòng được tô. Lượt bắn tự do bằng nút Bắn ở trên không tính vào bảng.</p></div>';return s}
+  function p3(){const m=fit();if(!m)return '<div class="box"><p>Bắn đủ các lượt ở bước 2 để có phương trình.</p></div>';const des=d.des,ct=m.hasC?m.terms[4]:null;
+   const big=m.terms.slice(1,4).reduce((a,t)=>Math.abs(t.eff)>Math.abs(a.eff)?t:a);
+   const rows=m.terms.map(t=>'<tr><td>'+t.nm+'</td><td class="num">'+(t.eff==null?'':fx(t.eff,2))+'</td><td class="num">'+fx(t.coef,2)+'</td><td class="num">'+(isNaN(t.se)?'*':fx(t.se,2))+'</td><td class="num">'+tv(t.t)+'</td><td class="num">'+pv(t.p)+'</td></tr>').join('');
+   const notes=[];
+   notes.push('Lực có hiệu ứng lớn'+(big.nm==='Lực'?' nhất':'')+': từ '+nf(des.fl,1)+' lên '+nf(des.fh,1)+' % làm bóng xa thêm trung bình '+cm(m.terms[1].eff)+'.');
+   const ab=m.terms[3];notes.push('Tương tác Lực*Góc '+(m.df>0?(ab.p<0.05?'có ý nghĩa (P = '+pv(ab.p)+')':'chưa có ý nghĩa (P = '+pv(ab.p)+')'):'chưa kiểm được vì không có bậc tự do')+': tăng lực ở góc '+nf(des.ah,1)+'° có tác dụng khác ở góc '+nf(des.al,1)+'°.');
+   if(ct)notes.push(ct.p<0.05?'Ct Pt có ý nghĩa (P = '+pv(ct.p)+'): ở tâm bóng bay '+(ct.coef>0?'xa':'gần')+' hơn đường thẳng '+cm(Math.abs(ct.coef),1)+'. '+(Math.abs(ct.coef)<TOL/2?'Mức này nhỏ so với thùng ±'+TOL+' cm.':'<b>Mức này đủ làm trượt thùng.</b> Hãy thu hẹp khoảng góc ở bước 2.'):'Ct Pt chưa có ý nghĩa (P = '+pv(ct.p)+'): chưa thấy độ cong trong vùng đã thử.');
+   else notes.push('Không có điểm tâm nên chưa kiểm được độ cong ở giữa vùng.');
+   if(m.df>0)notes.push('R² = '+fx(m.R2*100,2)+' %: phương trình giải thích được chừng ấy biến động của khoảng cách. S = '+cm(m.S,2)+' là độ lệch còn lại của mỗi lượt.');
+   const Q=quizzes(m,des,d.runs);
+   return '<div class="box mtb"><div class="lab">Bước 3 · Hồi quy giai thừa: Khoảng cách theo Lực, Góc</div>'+
+    '<p><b>Hệ số mã hóa</b> (Coded Coefficients)</p><div class="scroll"><table class="tbl" id="dCoef"><thead><tr><th>Số hạng</th><th class="num">Hiệu ứng</th><th class="num">Hệ số</th><th class="num">SE hệ số</th><th class="num">T</th><th class="num">P</th></tr></thead><tbody>'+rows+'</tbody></table></div>'+
+    '<p><b>Tóm tắt mô hình</b> (Model Summary)</p><div class="scroll"><table class="tbl"><thead><tr><th class="num">S</th><th class="num">R-sq</th><th class="num">R-sq(adj)</th><th class="num">Bậc tự do sai số</th></tr></thead><tbody><tr><td class="num">'+(m.df>0?fx(m.S,4):'*')+'</td><td class="num">'+fx(m.R2*100,2)+' %</td><td class="num">'+(isNaN(m.R2a)?'*':fx(m.R2a*100,2)+' %')+'</td><td class="num">'+m.df+'</td></tr></tbody></table></div>'+
+    '<p><b>Phương trình hồi quy theo đơn vị gốc</b> (Regression Equation in Uncoded Units)</p><div class="eq" id="dEq">'+eqText(m)+'</div>'+
+    (m.hasC?'<p class="note">Ct Pt = 1 ở điểm tâm và 0 ở điểm góc. Khi tính cho thùng ở bước 4, dùng phương trình với Ct Pt = 0.</p>':'')+
+    '<ul class="dnotes">'+notes.map(x=>'<li>'+x+'</li>').join('')+'</ul></div>'+
+    '<div class="dgrid" style="margin-top:12px">'+
+    '<div class="box dplot"><div class="lab">Đồ thị tương tác (Interaction Plot)</div>'+lines2(460,240,{xl:['Lực '+nf(des.fl,1)+' %','Lực '+nf(des.fh,1)+' %'],yl:'Khoảng cách trung bình (cm)',series:[{y:[m.cell.ll,m.cell.hl],c:'--blue',label:'Góc '+nf(des.al,1)+'°'},{y:[m.cell.lh,m.cell.hh],c:'--push',label:'Góc '+nf(des.ah,1)+'°',dash:1}]})+'<p class="note">Hai đường không song song là có tương tác: tăng lực ở góc '+nf(des.ah,1)+'° làm bóng xa thêm '+cm(m.cell.hh-m.cell.lh)+', ở góc '+nf(des.al,1)+'° chỉ '+cm(m.cell.hl-m.cell.ll)+'.</p></div>'+
+    '<div class="box dplot"><div class="lab">Đồ thị đường đồng mức (Contour Plot)</div>'+contour(m,des)+'<p class="note">Mỗi đường nối các cặp lực và góc cho cùng một khoảng cách theo phương trình. Phần mờ bên ngoài khung là ngoại suy.</p></div>'+
+    '<div class="box dplot"><div class="lab">Đồ thị hiệu ứng chính (Main Effects Plot)</div>'+mainFx(m,des)+'</div>'+
+    (m.df>0?'<div class="box dplot"><div class="lab">Pareto hiệu ứng chuẩn hóa</div>'+pareto(m)+'<p class="note">Thanh vượt đường đỏ là có ý nghĩa ở mức α = 0,05.</p></div>':'<div class="box"><div class="lab">Pareto hiệu ứng chuẩn hóa</div><p class="note">Cần bậc tự do sai số để vẽ. Thêm lặp lại hoặc điểm tâm ở bước 2.</p></div>')+'</div>'+
+    '<div class="box" style="margin-top:12px"><div class="lab">Đọc kết quả</div>'+Q.map((q,i)=>H.quizHtml('q'+(i+1),q,d['q'+(i+1)])).join('')+'<div class="btns" style="margin-top:10px"><button class="btn pri" data-go="4">Sang bước 4 · Thùng ngẫu nhiên</button></div></div>'}
+  function newSet(){d.tg={T:M.targets(d.des,d.seed,d.set),i:0,res:[],shot:null,calc:null};d.set++}
+  function calc(m,T){const des=d.des;let F,A,txt;
+   if(d.hm==='A'){A=d.hold.A;F=M.forF(m,T,A);txt='Giữ góc = '+nf(A,1)+'°: Lực = ('+T+' '+sg(-m.b0)+' '+sg(-m.b2)+' × '+nf(A,1)+') ÷ ('+sig(m.b1)+' '+sg(m.b3)+' × '+nf(A,1)+') = <b>'+(isFinite(F)?nf(F,2)+' %':'không giải được')+'</b>'}
+   else{F=d.hold.F;A=M.forA(m,T,F);txt='Giữ lực = '+nf(F,1)+' %: Góc = ('+T+' '+sg(-m.b0)+' '+sg(-m.b1)+' × '+nf(F,1)+') ÷ ('+sig(m.b2)+' '+sg(m.b3)+' × '+nf(F,1)+') = <b>'+(isFinite(A)?nf(A,2)+'°':'không giải được')+'</b>'}
+   const ok=isFinite(F)&&isFinite(A),mach=ok&&M.inMach(F,A),box=ok&&M.inBox(des,F,A);
+   const w=!ok?'Phương trình không cho nghiệm với lựa chọn này, hãy đổi giá trị giữ cố định.':!mach?'Kết quả nằm ngoài tầm chỉnh của máy (lực '+FMIN+' đến '+FMAX+' %, góc '+AMIN+' đến '+AMAX+'°). Hãy đổi giá trị giữ cố định.':!box?'Kết quả nằm ngoài vùng đã thử: đây là <b>ngoại suy</b>, phương trình có thể lệch. Nên chọn giá trị giữ cố định để kết quả rơi vào trong khung.':'';
+   return {F,A,ok:ok&&mach,box,txt,w}}
+  function p4(){const m=fit();if(!m)return '<div class="box"><p>Cần có phương trình ở bước 3 trước.</p></div>';if(!d.tg)newSet();const tg=d.tg,des=d.des;
+   const hits=tg.res.filter(r=>r.hit).length,over=tg.res.length>=NT;
+   let s='<div class="box"><div class="lab">Bước 4 · Thùng đặt ngẫu nhiên · lượt '+Math.min(NT,tg.i+1)+' / '+NT+' · trúng '+hits+'</div>';
+   if(!over){const T=tg.T[tg.i],c=calc(m,T),lim=d.hm==='A'?[AMIN,AMAX]:[FMIN,FMAX],hv=d.hm==='A'?d.hold.A:d.hold.F;
+    s+='<p>Thùng đang ở <b>'+T+' cm</b>. Dùng phương trình để tính, rồi bấm <b>Bắn</b> ở trên. Mỗi thùng chỉ được bắn một lần.</p>'+
+     '<div class="eq">'+eqText(m)+'</div>'+
+     '<div class="seg sm" id="dHm" style="margin-top:10px"><button data-hm="A" aria-pressed="'+(d.hm==='A')+'">Giữ góc, tính lực</button><button data-hm="F" aria-pressed="'+(d.hm==='F')+'">Giữ lực, tính góc</button></div>'+
+     '<label class="sl" style="margin-top:8px"><span>'+(d.hm==='A'?'Góc giữ cố định':'Lực giữ cố định')+'</span><b>'+nf(hv,1)+(d.hm==='A'?'°':' %')+'</b><input type="range" id="dHv" min="'+lim[0]+'" max="'+lim[1]+'" step="0.5" value="'+hv+'" aria-label="'+(d.hm==='A'?'Góc giữ cố định':'Lực giữ cố định')+'"></label>'+
+     '<p class="calc" id="dCalc">'+c.txt+'</p>'+(c.w?'<p class="warn">'+c.w+'</p>':'')+
+     '<div class="btns">'+(tg.shot?'<button class="btn pri" id="dNT">'+(tg.i+1<NT?'Thùng tiếp theo':'Xem kết quả')+'</button>':'<button class="btn" id="dPut"'+(c.ok?'':' disabled')+'>Đưa '+(d.hm==='A'?'lực':'góc')+' vừa tính vào máy</button>')+'</div>'+
+     '<div class="dplot" style="max-width:520px;margin-top:10px">'+contour(m,des,{T,pt:{F:c.F,A:c.A}})+'<p class="note">Đường cam là mọi cặp lực và góc mà phương trình dự đoán rơi đúng '+T+' cm. Chấm vàng là cặp bạn vừa tính.</p></div>'}
+   else s+='<p>Bạn trúng <b>'+hits+' / '+NT+'</b> thùng.'+(hits>=4?' Phương trình làm được việc.':hits>=3?' Khá tốt.':' Xem lại phương trình: có độ cong hay ngoại suy không?')+'</p><div class="btns"><button class="btn pri" id="dNS">Chơi 5 thùng mới</button></div>';
+   if(tg.res.length)s+='<div class="scroll" style="margin-top:10px"><table class="tbl"><thead><tr><th>Thùng</th><th class="num">Vị trí</th><th class="num">Lực</th><th class="num">Góc</th><th class="num">Rơi ở</th><th class="num">Lệch</th><th></th></tr></thead><tbody>'+tg.res.map((r,i)=>'<tr><td>'+(i+1)+'</td><td class="num">'+r.T+' cm</td><td class="num">'+nf(r.F,1)+' %</td><td class="num">'+nf(r.A,1)+'°</td><td class="num">'+cm(r.d)+'</td><td class="num">'+dev(r.d-r.T)+'</td><td>'+(r.hit?'Trúng':'Trượt')+'</td></tr>').join('')+'</tbody></table></div>';
+   return s+'</div>'}
+  function quizOK(){const m=fit();if(!m)return false;const Q=quizzes(m,d.des,d.runs);return Q.every((q,i)=>d['q'+(i+1)]===q.ok)}
+  function finishSet(){const m=fit(),hits=d.tg.res.filter(r=>r.hit).length;d.sets.push({hits,df:m?m.df:0});stars()}
+  function stars(){const m=fit();if(!m)return;let s=1;const best=Math.max(0,...d.sets.map(x=>x.hits)),b4=d.sets.some(x=>x.hits>=4&&x.df>0);if(best>=3)s=2;if(b4&&quizOK())s=3;
+   const L=[],ct=m.hasC?m.terms[4]:null;
+   L.push('Phương trình của bạn: '+eqText(m)+'.');
+   L.push('Số hạng Lực*Góc là tương tác: tác dụng của lực đổi theo góc. Đổi từng yếu tố một (OFAT) sẽ không thấy được điều này.');
+   if(ct&&ct.p<0.05)L.push('Điểm tâm cho thấy quan hệ có cong. Khoảng thử càng rộng thì đường thẳng càng lệch ở giữa.');
+   L.push('Trong vùng đã thử, phương trình cho phép tính ngược lực hoặc góc cho bất kỳ vị trí thùng nào. Ra ngoài vùng là ngoại suy, cần bắn xác nhận.');
+   const sum=d.sets.length?'Thùng ngẫu nhiên: tốt nhất trúng '+best+' / '+NT+'.':'Bạn đã có phương trình. Sang bước 4 để thử với thùng đặt ngẫu nhiên.';
+   ctx.done(s,'<h3>Kết quả màn 12</h3><p>'+sum+(s<3?' '+(best<3?'Cần trúng ít nhất 3 thùng để có 2 sao.':!b4?'Để có 3 sao cần thiết kế có lặp lại hoặc điểm tâm và trúng ít nhất 4 thùng.':'Trả lời đúng 3 câu hỏi ở bước 3 để có 3 sao.'):'')+'</p>'+H.lesson(L))}
+  function panel(){steps();const P=$('dP');P.innerHTML=d.step===1?p1():d.step===2?p2():d.step===3?p3():p4();bind();
+   $('dFire').disabled=d.step===4&&!!d.tg&&(!!d.tg.shot||d.tg.res.length>=NT);$('dFire').textContent=d.step===4&&d.tg&&d.tg.res.length<NT&&!d.tg.shot?'Bắn vào thùng '+(d.tg.i+1):'Bắn'}
+  function bind(){const P=$('dP');
+   P.querySelectorAll('[data-go]').forEach(b=>b.onclick=()=>{go(+b.dataset.go)});
+   const c=$('dClr');if(c)c.onclick=()=>{d.free=[];ctx.save();panel()};
+   P.querySelectorAll('[data-k]').forEach(i=>i.onchange=()=>{const v=parseFloat(String(i.value).replace(',','.'));if(isFinite(v))d.ed[i.dataset.k]=Math.round(v*2)/2;ctx.save();panel()});
+   const rp=$('dRep');if(rp)rp.onclick=e=>{const b=e.target.closest('[data-v]');if(b){d.ed.r=+b.dataset.v;ctx.save();panel()}};
+   const cp=$('dCt');if(cp)cp.onclick=e=>{const b=e.target.closest('[data-v]');if(b){d.ed.c=+b.dataset.v;ctx.save();panel()}};
+   const rd=$('dRand');if(rd)rd.onchange=()=>{d.ed.rand=rd.checked;ctx.save();panel()};
+   const ap=$('dApply');if(ap)ap.onclick=()=>{if(M.checkDes(d.ed).length)return;d.des={...d.ed};d.runs=M.runsOf(d.des,d.seed+d.set*13);d.tg=null;d.hold={A:(d.des.al+d.des.ah)/2,F:(d.des.fl+d.des.fh)/2};['q1','q2','q3'].forEach(k=>delete d[k]);ctx.save();ctx.hideDebrief();panel()};
+   const ud=$('dUndo');if(ud)ud.onclick=()=>{d.ed={...d.des};ctx.save();panel()};
+   const nx=$('dNext');if(nx)nx.onclick=()=>{const r=d.runs.find(x=>x.d==null);if(!r)return;d.F=r.F;d.A=r.A;sliders();r.d=fire(r.F,r.A);d.last={F:r.F,A:r.A,d:r.d};ctx.save();result(d.last,curT());animate(d.last);afterRun();panel()};
+   const al=$('dAll');if(al)al.onclick=()=>{let r;while((r=d.runs.find(x=>x.d==null))){r.d=fire(r.F,r.A);d.last={F:r.F,A:r.A,d:r.d}}d.F=d.last.F;d.A=d.last.A;sliders();ctx.save();result(d.last,curT());phase='shot';draw();afterRun();panel()};
+   ['q1','q2','q3'].forEach(k=>{const m=fit();if(m)bindQuiz(P,ctx,k,quizzes(m,d.des,d.runs)[+k[1]-1],()=>stars())});
+   const hm=$('dHm');if(hm)hm.onclick=e=>{const b=e.target.closest('[data-hm]');if(b){d.hm=b.dataset.hm;ctx.save();panel()}};
+   const hv=$('dHv');if(hv){hv.oninput=()=>{d.hold[d.hm]=+hv.value;const m=fit(),c=calc(m,d.tg.T[d.tg.i]);hv.previousElementSibling.textContent=nf(+hv.value,1)+(d.hm==='A'?'°':' %');$('dCalc').innerHTML=c.txt};hv.onchange=()=>{ctx.save();panel()}}
+   const pu=$('dPut');if(pu)pu.onclick=()=>{const m=fit(),c=calc(m,d.tg.T[d.tg.i]);if(!c.ok)return;d.F=Math.round(c.F*2)/2;d.A=Math.round(c.A*2)/2;d.tg.calc={F:c.F,A:c.A};phase='aim';sliders();draw();ctx.save();$('dRes').innerHTML='Đã chỉnh máy: lực '+nf(d.F,1)+' %, góc '+nf(d.A,1)+'°. Phương trình dự đoán rơi ở '+cm(m.pred(d.F,d.A),1)+'. Bấm Bắn vào thùng.'};
+   const nt=$('dNT');if(nt)nt.onclick=()=>{d.tg.i++;d.tg.shot=null;d.tg.calc=null;phase='aim';ctx.save();draw();result(null);panel()};
+   const ns=$('dNS');if(ns)ns.onclick=()=>{newSet();phase='aim';ctx.save();draw();result(null);panel()}}
+  function afterRun(){if(d.runs.every(r=>r.d!=null))stars()}
+  function go(s){if(s>=3&&!fit())return;d.step=s;if(s===4&&!d.tg)newSet();phase=d.last&&s!==4?'shot':'aim';ctx.save();draw();if(s===4)result(null);panel();const P=$('dS');if(P&&P.scrollIntoView)P.scrollIntoView({behavior:H.smooth(),block:'start'})}
+  $('dS').onclick=e=>{const b=e.target.closest('[data-st]');if(b&&!b.disabled)go(+b.dataset.st)};
+  const onS=(el,k)=>{el.oninput=()=>{d[k]=+el.value;sliders();phase='aim';draw()};el.onchange=()=>ctx.save()};onS($('dFr'),'F');onS($('dAr'),'A');
+  $('dFire').onclick=shoot;
+  sliders();draw();result(d.step===4?null:d.last,FIX);panel();if(fit())stars();
+  return ()=>cancelAnimationFrame(raf)}
+ }})();
 
 window.LV=LV;
 })();
@@ -2452,7 +2598,7 @@ const LEVELS=[
  {no:9,t:'Jidoka và andon',d:'Đèn vàng gọi hỗ trợ, đèn đỏ dừng chuyền. Chặn lỗi tại nguồn trước khi nó chạy qua các trạm sau và tới kiểm cuối.',tier:'Nâng cao',on:true},
  {no:10,t:'OEE và sáu tổn thất lớn',d:'Tính OEE từ dữ liệu ca, phân loại tổn thất, điều tra nguyên nhân rồi chọn cải tiến trong ngân sách, với 4 máy có tổn thất khác nhau.',tier:'Nâng cao',on:true},
  {no:11,t:'Sơ đồ chuỗi giá trị (VSM)',d:'Đọc hiện trạng 4 kịch bản, kiểm công suất theo OEE, rồi thiết kế trạng thái tương lai: pacemaker, FIFO, siêu thị, kaizen trong ngân sách.',tier:'Nâng cao',on:true},
- {no:12,t:'DOE: máy bắn bóng vào thùng',d:'Chỉnh lực kéo, góc bắn và loại bóng để bóng rơi đúng thùng: so OFAT với thiết kế 2³, chọn lặp lại, số lượt bắn, thứ tự chạy, đọc hiệu ứng rồi bắn xác nhận.',tier:'Nâng cao',on:true}];
+ {no:12,t:'DOE: máy bắn đá',d:'Chỉnh lực kéo và góc bắn để bóng vào thùng: lập thiết kế 2² có điểm tâm, ra phương trình và đồ thị tương tác kiểu Minitab, rồi tính ngược lực hoặc góc cho thùng đặt ngẫu nhiên.',tier:'Nâng cao',on:true}];
 const $=i=>document.getElementById(i);
 const LVX=typeof LV==='object'?LV:{};
 let state={stars:{},lv:{},v:3};
