@@ -1606,7 +1606,7 @@ function make5S(){
      des0.std.includes('PHO')||des0.std.includes('SHD')?'Ảnh chuẩn và bảng bóng làm ô trôi chậm hơn, nên giữa hai lần kiểm tra điểm tụt ít hơn.':'Phương án này chưa có ảnh chuẩn hay bảng bóng, nên ô trôi nhanh. Thêm hai chuẩn đó ở tab 30 ngày rồi xem lại.'])+'</div>';
    const lines=[{h:cur.sc,c:'--blue',label:nm(cur.k)}];if(cur.k!=='none')lines.push({h:runs[0].sc,c:'--red',label:'Không kiểm tra',dash:[5,4]});
    const xl=[[0,'Ngày 1'],[29,'30'],[59,'60'],[89,'90']];
-   H.line($('s5kc'),170,lines,{xmax:KD-1,xlab:xl,ymin:5,ymax:25});
+   H.line($('s5kc'),170,lines,{xmax:KD-1,xlab:xl,ymin:10,ymax:25});
    const mm=[{h:cur.r.out.map(o=>o.ret+o.aud),c:'--blue',label:nm(cur.k)}];if(cur.k!=='none')mm.push({h:runs[0].r.out.map(o=>o.ret+o.aud),c:'--red',label:'Không kiểm tra',dash:[5,4]});
    H.line($('s5km'),150,mm,{xmax:KD-1,xlab:xl})}
   /* ---- sự kiện ---- */
