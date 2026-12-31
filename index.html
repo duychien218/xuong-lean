@@ -995,7 +995,7 @@ LV[2]=(()=>{
   const pq=p=>all.length?all[Math.min(all.length-1,Math.floor(p*all.length))]:0;
   return {orders,filled,fill:orders?filled/orders:1,dayFill:df,worst:Math.min(...df),wd:df.indexOf(Math.min(...df)),
    wipAvg:S.area/t,fgAvg:S.fgA/t,invAvg:(S.area+S.fgA)/t,late:late.length,lateWait:late.length?late.reduce((a,b)=>a+b,0)/late.length:0,p95:pq(0.95),
-   backEnd:S.back.length,maxBo:S.maxBo,expo:S.boA/60,boAvg:S.boA/t,score:(S.area+S.fgA)/t+3*S.boA/t,
+   backEnd:S.back.length,maxBo:S.maxBo,expo:S.boA/60,boAvg:S.boA/t,score:(S.area+S.fgA)/t+20*S.boA/t,
    lt:S.ltN.map((n,i)=>n?S.ltS[i]/n:null),ltMax:S.ltM.slice(),trips:S.ltN.slice(),freeAvg:S.freeA.map(x=>x/t),thr:S.comp.map(x=>x/t*60),
    mix:S.mixc?{c:S.mixc.slice(),ord:S.ordK.slice(),fill:S.ordK.map((o,k)=>o?S.fillK[k]/o:1),fg:S.fgKA.map(x=>x/t)}:null,fg:S.fg.slice(),bo:S.bo.slice(),wp:S.wp.slice(),util:S.st.map(s=>s.busyT/t),starve:S.st.map(s=>s.sT/t),down:S.st.map(s=>s.downT/t),cards:S.cards.slice(),total:S.cards.reduce((a,b)=>a+b,0)}}
  function sim(cards,seed=7,o={}){const S=mk(cards,seed,o);while(!S.fin)S.step();return stats(S)}
@@ -1049,7 +1049,7 @@ LV[2]=(()=>{
    return o};
   const mixC=()=>(d.mx=d.mx||CH.find(c=>c.id==='mix').mixInit.slice());
   const lc=()=>{const c=cards();return ch().id==='mix'?c.slice(0,3).concat([mixC().reduce((a,b)=>a+b,0)]):c};
-  const vkey=()=>d.ch+'|'+lc().join('-')+'|'+JSON.stringify(opts());
+  const vkey=()=>'s20|'+d.ch+'|'+lc().join('-')+'|'+JSON.stringify(opts());
   ctx.body.innerHTML='<div class="chips chtabs" id="k2T" role="tablist"></div><div class="box" id="k2S"></div>'+
    '<div class="two" id="k2Main"><div class="box"><div class="lab">Số thẻ kanban của từng vòng</div>'+
    LOOPS.map((n,i)=>'<label class="sl"><span>'+n+'</span><b id="k2v'+i+'"></b><input type="range" min="1" max="'+MAXC+'" step="1" id="k2r'+i+'" aria-label="Số thẻ vòng '+n+'"></label>').join('')+
@@ -1062,7 +1062,7 @@ LV[2]=(()=>{
    '<div class="seedrow"><span id="k2wk"></span><button class="btn" id="k2new">Tuần mới</button></div></div></div>'+
    '<div class="box" style="margin-top:12px" id="k2F"></div>'+
    '<div class="box" style="margin-top:12px"><div class="lab">Kết quả tuần đang xem</div><div class="kpis k3" id="k2k"></div><div class="days" id="k2d"></div>'+
-   '<div class="lab">Kho thành phẩm và đơn đang chờ, cả tuần</div><canvas id="k2c" style="height:150px"></canvas><div class="note">Đường xanh là hàng có sẵn trong kho thành phẩm, đường đỏ là số đơn đang phải chờ.</div></div>'+
+   '<div class="lab">Kho thành phẩm và đơn đang chờ, cả tuần</div><canvas id="k2c" style="height:150px"></canvas><div class="note">Đường xanh là hàng có sẵn trong kho thành phẩm, đường đỏ là số đơn đang phải chờ. Điểm chi phí = hàng tồn trung bình trên chuyền và trong kho + 20 × số đơn chờ trung bình, vì để khách chờ đắt hơn nhiều so với giữ thêm một sp.</div></div>'+
    '<div class="box" style="margin-top:12px" id="k2B"></div><div class="box" style="margin-top:12px" id="k2SC"></div>'+
    '<div class="box" style="margin-top:12px" id="k2V"></div>'+
    '<div class="box" style="margin-top:12px"><div class="lab" id="k2Hl"></div><div class="scroll"><table class="tbl"><thead><tr><th>Lần</th><th>Thẻ (4 vòng)</th><th>Tổng</th><th id="k2Hx">Thêm</th><th>Tuần đang xem</th><th>100 tuần kiểm chứng</th><th>Điểm chi phí</th><th>Sao</th></tr></thead><tbody id="k2h"></tbody></table></div></div><div class="box hidden" id="k2Beer"></div>';
@@ -1175,7 +1175,7 @@ LV[2]=(()=>{
    for(let i=0;i<4;i++){const wk=S.st[i].busy?[S.wid[i]]:[];h+='<div class="kbc"><b>'+LOOPS[i]+'</b><div class="kbr"><small>Rảnh, chờ trạm làm</small>'+cell(S.K.free[i],'kfree',i)+'</div><div class="kbr"><small>Đi theo sp đang làm ở '+ST[i].n+'</small>'+cell(wk,'kwork',i)+'</div><div class="kbr"><small>Gắn sp nằm trong kho</small>'+cell(S.K.stk[i],'kstk',i)+'</div></div>'}
    h+='</div>'+(S.mixc?'<div class="wleg"><span><i class="sq" style="background:var(--blue)"></i>Ghế A</span><span><i class="sq" style="background:var(--push)"></i>Ghế B</span><span><i class="sq" style="background:var(--ink)"></i>Ghế C</span></div>':'');
    const r=res&&res.key===vkey()?res.r:null;
-   if(r&&r.lt)h+='<div class="scroll" style="margin-top:8px"><table class="tbl"><thead><tr><th>Vòng</th><th class="num">Số thẻ</th><th class="num">Thẻ rảnh TB</th><th class="num">Thời gian bổ sung TB</th><th class="num">Lâu nhất</th><th class="num">Lượt quay mỗi thẻ</th></tr></thead><tbody>'+LOOPS.map((n,i)=>'<tr><td>'+n+'</td><td class="num">'+r.cards[i]+'</td><td class="num">'+fm(r.freeAvg[i])+'</td><td class="num">'+(r.lt[i]==null?'–':fm(r.lt[i])+' phút')+'</td><td class="num">'+fm(r.ltMax[i],0)+' phút</td><td class="num">'+fm(r.trips[i]/Math.max(1,r.cards[i]),0)+'</td></tr>').join('')+'</tbody></table></div><p class="note">Thẻ rảnh nhiều nghĩa là vòng đó đang chờ hàng từ trạm trước, thêm thẻ ở đó không giúp gì. Thời gian bổ sung đo được dài hơn thời gian làm của trạm vì thẻ phải chờ trạm rảnh hoặc chờ hàng.</p>';
+   if(r&&r.lt)h+='<div class="scroll" style="margin-top:8px"><table class="tbl"><thead><tr><th>Vòng</th><th class="num">Số thẻ</th><th class="num">Thẻ rảnh TB</th><th class="num">Thời gian bổ sung TB</th><th class="num">Lâu nhất</th><th class="num">Lượt quay mỗi thẻ</th></tr></thead><tbody>'+LOOPS.map((n,i)=>'<tr><td>'+n+'</td><td class="num">'+r.cards[i]+'</td><td class="num">'+fm(r.freeAvg[i])+'</td><td class="num">'+(r.lt[i]==null?'–':fm(r.lt[i])+' phút')+'</td><td class="num">'+fm(r.ltMax[i],0)+' phút</td><td class="num">'+fm(r.trips[i]/Math.max(1,r.cards[i]),0)+'</td></tr>').join('')+'</tbody></table></div><p class="note">Thẻ rảnh nhiều nghĩa là trạm của vòng đó không theo kịp, vì đang bận hoặc đang chờ hàng từ trạm trước, nên thêm thẻ ở đó ít giúp gì. Thời gian bổ sung đo được dài hơn thời gian làm của trạm vì thẻ phải chờ trạm rảnh hoặc chờ hàng.</p>';
    el.innerHTML=h}
   /* ---- đường cong mức phục vụ ---- */
   let cvT=0;const LP=()=>{const l=d.lp??3;return ch().id==='mix'&&l===3?2:l};
@@ -1189,7 +1189,7 @@ LV[2]=(()=>{
     const p=$('k2Cp');if(p)p.innerHTML=n<=MAXC?'<div class="pbtrack"><span style="width:'+((n-1)/MAXC*100)+'%"></span></div>':'';
     if(n<=MAXC){cvT=setTimeout(tick,0);return}d.cv={key,lp,res:res2,me:base[lp]};ctx.save();curveBox()};tick()}
   function curveSvg(C){const W=520,Hh=230,L=46,Rr=46,T=12,B=40,px=n=>L+(W-L-Rr)*(n-1)/(MAXC-1),r=C.res,mxI=Math.max(...r.map(x=>x.inv))*1.1||1,lo=Math.max(0,Math.floor(Math.min(...r.map(x=>x.fill))*10)/10),py=v=>T+(Hh-T-B)*(1-(v-lo)/(1-lo)),pi=v=>T+(Hh-T-B)*(1-v/mxI);
-   const best=Math.max(...r.map(x=>x.fill)),kneeA=(r.find(x=>x.fill>=best-0.005)||r[r.length-1]).n,knee=kneeA,bs=r.reduce((a,x)=>x.sc<a.sc?x:a);
+   const best=Math.max(...r.map(x=>x.fill)),kneeA=(r.find(x=>x.fill>=best-0.02)||r[r.length-1]).n,knee=kneeA,bs=r.reduce((a,x)=>x.sc<a.sc?x:a);
    let s='<svg viewBox="0 0 '+W+' '+Hh+'" role="img" aria-label="Đường cong mức phục vụ theo số thẻ">';
    for(let k=0;k<=4;k++){const v=lo+(1-lo)*k/4;s+='<line x1="'+L+'" x2="'+(W-Rr)+'" y1="'+py(v)+'" y2="'+py(v)+'" style="stroke:var(--line)"/><text x="'+(L-6)+'" y="'+(py(v)+4)+'" text-anchor="end" style="fill:var(--blue);font-size:12px">'+Math.round(v*100)+'%</text><text x="'+(W-Rr+6)+'" y="'+(py(v)+4)+'" style="fill:var(--push);font-size:12px">'+fm(mxI*k/4,0)+'</text>'}
    for(let n=1;n<=MAXC;n++)s+='<text x="'+px(n)+'" y="'+(Hh-B+16)+'" text-anchor="middle" style="fill:var(--mut);font-size:12px">'+n+'</text>';
@@ -1199,7 +1199,7 @@ LV[2]=(()=>{
    r.forEach(x=>{s+='<circle cx="'+px(x.n)+'" cy="'+py(x.fill)+'" r="3.5" style="fill:var(--blue)"/>'});
    s+='</svg><div class="wleg"><span><i style="border-top-color:var(--blue)"></i>Giao ngay (trục trái)</span><span><i style="border-top:3px dashed var(--push)"></i>Tồn kho trung bình, sp (trục phải)</span><span><i style="border-top:4px solid var(--yel)"></i>Số thẻ hiện tại</span></div>';
    const me=r.find(x=>x.n===C.me);
-   return s+H.lesson([(knee>=MAXC-1?'Tới '+MAXC+' thẻ giao ngay vẫn còn tăng ('+pc(best)+'). Vòng này đang bị giới hạn bởi số thẻ quá ít ở các vòng khác, hoặc bởi công suất.':'Từ '+knee+' thẻ trở lên, giao ngay gần như không tăng nữa ('+pc(best)+'), còn tồn kho cứ tăng theo từng thẻ.'),'Điểm chi phí thấp nhất ở '+bs.n+' thẻ ('+fm(bs.sc)+').'+(me?' Bạn đang để '+C.me+' thẻ: giao ngay '+pc(me.fill)+', điểm '+fm(me.sc)+'.':'')])}
+   return s+H.lesson(['Từ '+knee+' thẻ, giao ngay đã cách mức cao nhất ('+pc(best)+') chưa tới 2 điểm, còn tồn kho cứ tăng gần 1 sp mỗi thẻ.','Điểm chi phí thấp nhất ở '+bs.n+' thẻ ('+fm(bs.sc)+'), giao ngay '+pc(bs.fill)+'.'+(me?' Bạn đang để '+C.me+' thẻ: giao ngay '+pc(me.fill)+', điểm '+fm(me.sc)+'.':'')])}
   /* ---- Beer Game ---- */
   const BT=['Bán lẻ','Bán sỉ','Phân phối','Nhà máy'],BW=30,BL=2;
   const bDem=w=>w<4?4:8;
