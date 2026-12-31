@@ -2368,7 +2368,7 @@ const makeM=H=>{
    '<line x1="'+B[0].toFixed(1)+'" y1="'+B[1].toFixed(1)+'" x2="'+T[0].toFixed(1)+'" y2="'+T[1].toFixed(1)+'" style="stroke:var(--ink);stroke-width:7;stroke-linecap:round"/>'+
    '<circle cx="'+T[0].toFixed(1)+'" cy="'+T[1].toFixed(1)+'" r="9" style="fill:var(--card);stroke:var(--ink);stroke-width:3"/><circle cx="'+PVT[0]+'" cy="'+PVT[1]+'" r="5" style="fill:var(--ink)"/>'};
  function fieldSvg(st){
-  const {F,A,T,marks,last,phase}=st,bx=X0+T*PX,w=2*TOL*PX;let s='<svg viewBox="0 -40 900 400" role="img" aria-label="Máy bắn đá, thùng ở '+T+' cm'+(last?', lượt vừa rồi rơi ở '+Math.round(last.d)+' cm':'')+'">';
+  const {F,A,T,marks,last,phase}=st,bx=X0+T*PX,w=2*TOL*PX;let s='<svg viewBox="0 40 900 320" role="img" aria-label="Máy bắn đá, thùng ở '+T+' cm'+(last?', lượt vừa rồi rơi ở '+Math.round(last.d)+' cm':'')+'">';
   s+='<rect x="0" y="'+GY+'" width="900" height="30" style="fill:var(--soft)"/>';
   for(let c=0;c<=800;c+=100){const x=X0+c*PX;s+='<line x1="'+x+'" y1="'+GY+'" x2="'+x+'" y2="'+(GY+8)+'" style="stroke:var(--mut);stroke-width:1.5"/><text x="'+x+'" y="'+(GY+26)+'" text-anchor="middle" style="fill:var(--mut);font-size:16px">'+(c?c:'0 cm')+'</text>'}
   s+='<rect x="'+(bx-w/2)+'" y="'+(GY-26)+'" width="'+w+'" height="26" rx="3" style="fill:var(--soft);stroke:var(--blue);stroke-width:3"/><text x="'+bx+'" y="'+(GY-34)+'" text-anchor="middle" style="fill:var(--blue);font-size:17px;font-weight:700">Thùng '+T+' cm</text>';
