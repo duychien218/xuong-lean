@@ -579,7 +579,7 @@ LV[1]=(()=>{
    hint:'Sơn là trống đánh nhịp. Thả việc theo nhịp của trống chứ không theo dự báo.'},
   {id:'man',t:'Tự tay thả việc',man:true,base:{T:3600},pb:{},ctl:[],init:{rt:[]},
    story:'Không có lịch, không có thẻ kanban. Bạn là người thả nguyên liệu vào chuyền bằng tay, trong 1 giờ chạy chuyền. Bấm Chạy ca, rồi bấm nút Thả mỗi khi thấy chuyền cần thêm việc. Cuối giờ, game so bạn với Đẩy chính thức (1 sp mỗi 55 giây) trên cùng một giờ.',
-   hint:'Sơn cần khoảng 60 giây cho mỗi sp. Thả nhanh hơn thì hàng dồn trước Sơn, thả chậm hơn thì Sơn đói việc. Nên để tốc độ mô phỏng khoảng 1 giây = 20 giây trong ca.'},
+   hint:'Sơn cần khoảng 60 giây cho mỗi sp. Thả nhanh hơn thì hàng dồn trước Sơn, thả chậm hơn thì Sơn đói việc. Tốc độ được đặt sẵn 1 giây = 20 giây trong ca để kịp bấm.'},
   {id:'free',t:'Chế độ tự do',free:true,base:{},pb:{},ctl:['N','K'],init:{N:4,K:11,rel:55,st:[[40,5],[45,8],[60,10],[35,5]]},
    story:'Không tính sao, không khóa gì. Bạn tự đặt thời gian chu kỳ trung bình và độ lệch chuẩn của từng công đoạn, nhịp thả của kiểu Đẩy, rồi so Đẩy với Kéo trên cùng một ca. Thử làm chuyền cân bằng, ít biến động và cho Đẩy thả đúng nhịp nút thắt, xem khác biệt còn lại bao nhiêu.',
    hint:'Bấm một mẫu có sẵn để bắt đầu nhanh.'}];
@@ -651,7 +651,7 @@ LV[1]=(()=>{
     h+=c.rm==='fix'?sl('pRel','Thả 1 sp mỗi',50,70,c.rel,v=>v+' giây'):sl('pRope','Chỉ thả khi hàng trước Sơn dưới',1,25,c.rope,v=>v+' sp')}
    $('fP').innerHTML=h;$('fP').classList.toggle('dim',d.mode==='push')}
   function seed(){$('fSeed').textContent='Ca số '+d.seed}
-  function speed(){if(!(d.sp>=0&&d.sp<SP.length))d.sp=SPD;const v=SP[d.sp];$('fSpd').value=d.sp;$('fSpv').textContent=v<120?'1 giây = '+v+' giây trong ca':'1 giây = '+H.fmt(v/60)+' phút trong ca';$('fSpn').textContent='Cả '+(ch().man?'giờ chạy':'ca 8 giờ')+' chạy trong khoảng '+dur((ch().man?3600:FLOW.T)/v)+'. Kéo sang trái để xem từng sản phẩm đi qua chuyền.'}
+  function speed(){if(!(d.sp>=0&&d.sp<SP.length))d.sp=SPD;const v=SP[d.sp];$('fSpd').value=d.sp;$('fSpv').textContent=v<120?'1 giây = '+v+' giây trong ca':'1 giây = '+H.fmt(v/60)+' phút trong ca';$('fSpn').textContent=(ch().man?'1 giờ chạy chuyền':'Cả ca 8 giờ')+' trôi qua trong khoảng '+dur((ch().man?3600:FLOW.T)/v)+'. Kéo sang trái để xem từng sản phẩm đi qua chuyền.'}
   /* ---- vẽ chuyền ---- */
   function drawLine(){const c=$('fC'),W=c.clientWidth||320,per=W<540?2:4,rows=4/per,RH=150,[x]=H.canvas(c,rows*RH+4);
    const ink=H.css('--ink'),mut=H.css('--mut'),blue=H.css('--blue'),red=H.css('--red'),idle=H.css('--idle'),yel='#ffc61a',bg=H.css('--bg'),ln=H.css('--line'),cw=W/per,f=H.font,pc=S.c;
@@ -906,7 +906,7 @@ LV[1]=(()=>{
   /* ---- sự kiện ---- */
   function all(){tabs();story();modes();params();seed();speed();fresh();draw();robBox();hist();ctx.hideDebrief();report();extra();wcBox();anal();predBox()}
   ctx.body.addEventListener('click',e=>{const t=e.target;
-   const c=t.closest('[data-ch]');if(c&&!c.disabled){d.ch=c.dataset.ch;ctx.save();all();return}
+   const c=t.closest('[data-ch]');if(c&&!c.disabled){d.ch=c.dataset.ch;if(ch().man&&d.sp>1)d.sp=1;ctx.save();all();return}
    if(t.closest('#fAll')){d.all=true;ctx.save();tabs();return}
    const pr=t.closest('[data-pre]');if(pr){const P=PRE[pr.dataset.pre],c=cfg();c.st=P.st.map(x=>x.slice());c.rel=P.rel;if(P.N)c.N=P.N;if(P.K)c.K=P.K;c.pre=pr.dataset.pre;ctx.save();story();params();fresh();draw();report();robBox();wcBox();return}
    const m=t.closest('#fM [data-m]');if(m){d.mode=m.dataset.m;ctx.save();modes();params();fresh();draw();return}
