@@ -2453,11 +2453,11 @@ LV[6]=(()=>{
   /* ---------- 3. Đệm ba màu ---------- */
   const zn={g:'xanh',y:'vàng',r:'đỏ'};
   P.buf={render(){const s=xs('buf');s.B=s.B||6;s.k=s.k||0;if(!s.g){s.k++;s.g=bufNew(s.B,s.k)}s.pend=s.pend||{};
-    const g=s.g,z=bufZone(g),done=g.p>=BUFP,hh=x=>{const m=Math.round(x);return Math.floor(m/60)+' giờ '+String(m%60).padStart(2,'0')};
+    const g=s.g,z=bufZone(g),done=g.p>=BUFP,hh=x=>{const m=Math.round(x);return Math.floor(m/60)+' giờ '+(m%60)+' phút'};
     let h='<div class="box"><div class="lab">Quản lý đệm ba màu</div><p>Dập → Hàn → đệm → Sơn (nút thắt). Hàn thỉnh thoảng hỏng 20 đến 50 phút. Đệm là số sp chờ trước Sơn: <b>xanh</b> từ 2/3 cỡ đệm trở lên, <b>vàng</b> từ 1/3, <b>đỏ</b> dưới 1/3. Sau mỗi 30 phút bạn chọn có can thiệp hay không. Mục tiêu: Sơn không bao giờ thiếu hàng, và không can thiệp khi đệm còn xanh.</p>'+
      crit(['Chạy hết một ca','Sơn đói việc không quá một nửa so với khi không can thiệp','Sơn đói việc không quá 5 phút, không can thiệp lúc đệm xanh, cỡ đệm không quá 6'])+
      '<div class="rnrow"><span>Cỡ đệm (chọn trước khi chạy)</span><div class="chips">'+chipR('data-bb',[[4,'4 sp'],[6,'6 sp'],[8,'8 sp']],s.B)+'</div></div></div>';
-    h+='<div class="box"><div class="lab">'+(done?'Đã hết ca':'Giai đoạn '+(g.p+1)+'/'+BUFP+' · lúc '+hh(g.t))+'</div>'+
+    h+='<div class="box"><div class="lab">'+(done?'Đã hết ca':'Giai đoạn '+(g.p+1)+'/'+BUFP+' · ca đã chạy '+hh(g.t))+'</div>'+
      '<div class="bfg"><div class="bfbar"><i class="bz r" style="width:33.3%"></i><i class="bz y" style="width:33.3%"></i><i class="bz g" style="width:33.4%"></i><b class="bfv" style="left:'+Math.min(100,g.q[1]/g.B*100)+'%"></b></div><div class="bfl"><span>Đệm trước Sơn: <b id="bfQ">'+g.q[1]+'</b> / '+g.B+' sp</span><span class="bft '+z+'">'+(done?'':'Vùng '+zn[z])+'</span></div></div>'+
      '<div class="kpis k3"><div class="kpi"><span>Hàn</span><b>'+(g.down>0?'đang hỏng':'đang chạy')+'</b> <small>'+(g.down>0?'còn '+H.fmt(g.down,0)+' phút':'')+'</small></div><div class="kpi"><span>Sơn đói việc</span><b id="bfS">'+H.fmt(g.starve,1)+'</b> <small>phút</small></div><div class="kpi"><span>Sơn đã làm</span><b>'+g.out+'</b> <small>sp · '+g.pts+' điểm đã dùng</small></div></div>'+
      '<div class="bfline" aria-label="Màu đệm từng giai đoạn">'+Array.from({length:BUFP},(_,i)=>'<i class="'+(g.zone[i]||'')+'"></i>').join('')+'</div>';
