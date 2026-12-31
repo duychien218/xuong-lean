@@ -422,6 +422,20 @@ button.tid{border:0;cursor:pointer;padding:0}.task.sel{background:var(--soft);bo
 .bfline{display:grid;grid-template-columns:repeat(16,1fr);gap:2px;margin-top:10px}.bfline i{height:14px;border-radius:3px;background:var(--bg);border:1px solid var(--line)}.bfline i.g{background:light-dark(#7cc68c,#2f7a45);border-color:transparent}.bfline i.y{background:light-dark(#f2c94c,#a98b2a);border-color:transparent}.bfline i.r{background:var(--red);border-color:transparent}
 .mxl{margin:8px 0}#tcX .bad{color:var(--red)}
 /* hết màn 6 · xúc xắc */
+/* màn 7 · hai người, đường đi, phim, EPEI, màu, làm lại */
+#smM{margin-bottom:6px}#smZ canvas{margin-top:10px}#smZ .bad{color:var(--red)}
+.gantt{margin:10px 0 4px}.grow{display:grid;grid-template-columns:70px 1fr;gap:8px;align-items:center;margin:4px 0;font-size:13px}.gtrack{position:relative;height:26px;background:var(--bg);border-radius:6px}
+.gs{position:absolute;top:2px;bottom:2px;background:var(--blue);color:#fff;font-size:11px;font-weight:700;display:grid;place-items:center;border-radius:4px;border-right:1px solid var(--card);overflow:hidden}.gs.gw{background:var(--idle)}.gs.gm{background:var(--yel);color:#1b1b1b}
+.gend{position:absolute;top:-4px;bottom:-4px;width:2px;background:var(--red)}
+.duol{margin-top:8px}.duor{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:6px 0;border-bottom:1px solid var(--line);font-size:14px;flex-wrap:wrap}
+.wmap{width:100%;max-width:560px;display:block;margin:8px auto}.wm{fill:var(--soft);stroke:var(--blue);stroke-width:2}.wt{font-size:11px;text-anchor:middle;fill:var(--ink);font-weight:700}
+.wr{stroke-width:2.5;fill:none}.wr.w{stroke:var(--blue)}.wr.c{stroke:var(--red);stroke-dasharray:6 4}
+.wsl{cursor:pointer}.wsl rect{fill:var(--card);stroke:var(--line);stroke-width:1.5;stroke-dasharray:4 3}.wsl.on rect{fill:light-dark(#fff3c4,#3a3218);stroke:var(--ink);stroke-dasharray:none}.wsl text{font-size:9.5px;text-anchor:middle;fill:var(--ink)}
+.fscene{width:100%;max-width:520px;display:block;margin:0 auto}.fk{fill:var(--bg);stroke:var(--line)}.fop{fill:var(--yel);stroke:var(--ink);stroke-width:2;transition:cx .5s,cy .5s}.fcap{font-size:12px;text-anchor:middle;fill:var(--mut)}
+.ftl{display:flex;gap:2px;margin-top:8px}.fseg{height:22px;min-width:6px;border:1px solid var(--line);background:var(--bg);border-radius:3px;padding:0;cursor:pointer}.fseg.cur{outline:3px solid var(--ink);outline-offset:1px}
+.fseg.in,.lleg i.lin{background:var(--blue)}.fseg.out,.lleg i.lout{background:var(--yel)}.fseg.w,.lleg i.lw{background:var(--red)}
+.sqrow{display:flex;flex-wrap:wrap;align-items:center;gap:4px}.sqrow i{font-style:normal;font-size:12px;color:var(--mut)}.sqc{padding:6px 10px;border-radius:8px;border:1px solid var(--line);font-size:13px;font-weight:700;color:#1b1b1b}.sqc.dk{color:#fff}
+/* hết màn 7 */
 .guide{background:var(--soft);border-radius:10px;padding:10px 12px;font-size:15px;margin:10px 0 0}
 .opsrow{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:4px;margin-bottom:8px}.opc{display:grid;grid-template-columns:1fr;justify-items:center;gap:2px;background:var(--bg);border-radius:8px;padding:4px 2px;font-size:12px}.opc.off{opacity:.45}.opc b{font-size:16px}.opc button{width:100%;min-height:34px;border-radius:6px;border:1px solid var(--line);background:var(--card);font-weight:800;font-size:16px}.opc button:disabled{opacity:.35}
 .kpi b.bad{color:var(--red)}
@@ -2641,20 +2655,20 @@ LV[7]=(()=>{
   for(let mask=0;mask<1<<good.length;mask++){const buy=good.filter((_,j)=>mask>>j&1).map(m=>m.id);if(cost(buy)>BUD)continue;const T=model(ok,buy).d;if(!best||T<best.T||T===best.T&&cost(buy)<best.c)best={T,buy,c:cost(buy)}}return best}
  const out=S=>Math.floor((SHIFT-NCH*S)/CT);
  return {model,getBest,ACT,IMP,
- goal:'<p>Đổi khuôn máy ép hiện mất <b>96 phút</b>, tính từ sp đạt cuối cùng của mã cũ tới sp đạt đầu tiên của mã mới, vì mọi việc đều làm lúc máy đứng. Bạn đi qua 4 vòng SMED: <b>quan sát</b> hiện trạng, <b>tách</b> việc ra trước, trong và sau khi dừng máy, <b>chuyển</b> việc trong thành việc ngoài, rồi <b>tinh gọn</b> phần còn lại. Bạn có <b>'+BUD+' điểm</b> ngân sách cho vòng 3 và 4. An toàn và chất lượng là điều kiện bắt buộc.</p>',
+ goal:'<p>Đổi khuôn máy ép hiện mất <b>96 phút</b>, tính từ sp đạt cuối cùng của mã cũ tới sp đạt đầu tiên của mã mới, vì mọi việc đều làm lúc máy đứng. Bạn đi qua 4 vòng SMED: <b>quan sát</b> hiện trạng, <b>tách</b> việc ra trước, trong và sau khi dừng máy, <b>chuyển</b> việc trong thành việc ngoài, rồi <b>tinh gọn</b> phần còn lại. Bạn có <b>'+BUD+' điểm</b> ngân sách cho vòng 3 và 4. An toàn và chất lượng là điều kiện bắt buộc. Có thêm 6 thử thách: hai người làm song song, sơ đồ đường đi, xem lại phim đổi khuôn, cỡ lô và EPEI, thứ tự đổi màu, chuẩn hóa và làm lại 10 lần.</p>',
  stars:['Đưa đúng cả 4 việc ngoài ra trước hoặc sau khi dừng máy','Xếp đúng cả 11 việc, không vi phạm an toàn hay chất lượng, chuyển đổi còn tối đa 45 phút','Đạt mức thấp nhất có thể trong '+BUD+' điểm, xếp đúng và không vi phạm'],
- know:'<p><b>SMED</b> (Single Minute Exchange of Die) do Shigeo Shingo phát triển, mục tiêu đổi khuôn dưới 10 phút.</p><p><b>Thời gian chuyển đổi</b> tính từ <b>sp đạt cuối cùng của mã cũ</b> tới <b>sp đạt đầu tiên của mã mới</b>. Máy đã chạy lại mà sp chưa đạt thì chuyển đổi vẫn chưa xong, nên chạy thử và đo kiểm cũng nằm trong đó.</p><ol><li><b>Tách</b>: việc nào làm được khi máy còn chạy (việc ngoài) thì đưa ra làm trước khi dừng hoặc sau khi chạy lại. Việc vẫn còn đó, chỉ đổi lúc làm.</li><li><b>Chuyển</b> việc trong thành việc ngoài bằng cách đổi điều kiện kỹ thuật, ví dụ gia nhiệt khuôn trước trong lò, gắn sẵn khớp nối lên khuôn.</li><li><b>Tinh gọn</b> phần còn lại: kẹp nhanh, chốt định vị, dưỡng kiểm, xe đẩy, bỏ căn chỉnh thử sai.</li></ol><p>Không bao giờ đổi an toàn hay chất lượng lấy vài phút: tháo, lắp, kẹp và căn chỉnh khuôn chỉ làm khi máy đã dừng hẳn.</p><p>Chuyển đổi nhanh cho phép đổi mã nhiều lần hơn, chạy lô nhỏ (màn 4) và san bằng sản xuất (màn 8).</p>',
+ know:'<p><b>SMED</b> (Single Minute Exchange of Die) do Shigeo Shingo phát triển, mục tiêu đổi khuôn dưới 10 phút.</p><p><b>Thời gian chuyển đổi</b> tính từ <b>sp đạt cuối cùng của mã cũ</b> tới <b>sp đạt đầu tiên của mã mới</b>. Máy đã chạy lại mà sp chưa đạt thì chuyển đổi vẫn chưa xong, nên chạy thử và đo kiểm cũng nằm trong đó.</p><ol><li><b>Tách</b>: việc nào làm được khi máy còn chạy (việc ngoài) thì đưa ra làm trước khi dừng hoặc sau khi chạy lại. Việc vẫn còn đó, chỉ đổi lúc làm.</li><li><b>Chuyển</b> việc trong thành việc ngoài bằng cách đổi điều kiện kỹ thuật, ví dụ gia nhiệt khuôn trước trong lò, gắn sẵn khớp nối lên khuôn.</li><li><b>Tinh gọn</b> phần còn lại: kẹp nhanh, chốt định vị, dưỡng kiểm, xe đẩy, bỏ căn chỉnh thử sai.</li></ol><p>Không bao giờ đổi an toàn hay chất lượng lấy vài phút: tháo, lắp, kẹp và căn chỉnh khuôn chỉ làm khi máy đã dừng hẳn.</p><p>Chuyển đổi nhanh cho phép đổi mã nhiều lần hơn, chạy lô nhỏ (màn 4) và san bằng sản xuất (màn 8).</p><p><b>Làm song song</b>: hai người chia việc như đội pit stop, mỗi người một phía máy. Thời gian máy dừng giảm nhưng công lao động không giảm, và cần quy tắc an toàn rõ.</p><p><b>Quay phim và sơ đồ đường đi</b>: quay một lần đổi khuôn bình thường, ghi từng việc và thời gian, vẽ đường đi của người làm. Tìm, chờ và làm lại là lãng phí cần bỏ trước tiên.</p><p><b>EPEI</b> (every part every interval): sau bao lâu thì mọi mã đều được làm một lượt. Thời gian dành cho chuyển đổi = thời gian có − thời gian chạy hàng. EPEI ngắn nhất ≈ (số mã × phút mỗi lần chuyển đổi) ÷ thời gian dành cho chuyển đổi mỗi ngày.</p><p><b>Chuyển đổi phụ thuộc thứ tự</b>: ví dụ đổi màu sáng sang tối nhanh hơn tối sang sáng, nên giữ một vòng màu cố định.</p><p><b>Chuẩn hóa</b>: phiếu chuẩn, thông số chuẩn, bảng bóng dụng cụ và bộ đồ soạn sẵn làm thời gian đổi khuôn ổn định. Nhiều nơi đặt mục tiêu mọi lần trong khoảng ±10% trung bình.</p><p class="note">Nguồn tham khảo: Shigeo Shingo, A Revolution in Manufacturing: The SMED System (1985); hướng dẫn SMED của Vorne và Kaizen Institute; bài tập SMED của AllAboutLean; hướng dẫn EPEI và phân tích video đổi khuôn của Fabrico; bài toán lập lịch có thời gian chuẩn bị phụ thuộc thứ tự (ví dụ xưởng in đổi mực).</p>',
  talk:['Lần đổi khuôn hoặc đổi mã gần nhất mất bao lâu, tính tới sp đạt đầu tiên? Có ai ghi lại từng bước chưa?','Việc nào hiện làm lúc máy dừng nhưng có thể chuẩn bị trước?','Nếu đổi khuôn nhanh gấp đôi, mình sẽ dùng thời gian tiết kiệm để làm thêm hàng hay để đổi mã nhiều lần hơn?'],
  mount(ctx){
   const d=ctx.data;if(d.v!==2){for(const k of Object.keys(d))delete d[k];d.v=2}
   d.r=d.r||1;d.q=d.q||{};d.bin=d.bin||{};d.buy=d.buy||[];
-  ctx.body.innerHTML='<div class="chips chtabs" id="smR" role="tablist"></div>'+
+  ctx.body.innerHTML='<div class="chips chtabs" id="smM" role="tablist" aria-label="Thử thách"></div><div id="smMain"><div class="chips chtabs" id="smR" role="tablist"></div>'+
    '<div class="box"><div class="kpis k3"><div class="kpi"><span>Thời gian chuyển đổi</span><b id="smT">96</b> <small>phút</small></div><div class="kpi"><span>Giảm so với 96 phút</span><b id="smD">0%</b></div><div class="kpi"><span>Tổng công lao động</span><b id="smL">96</b> <small>người-phút</small></div></div>'+
    '<div class="lab" style="margin-top:8px">Trước khi dừng máy (máy còn chạy mã cũ): <b id="smBb"></b></div><div class="hbar" id="smB1"></div>'+
    '<div class="lab">Trong lúc chuyển đổi (sp đạt cuối mã cũ → sp đạt đầu mã mới): <b id="smBd"></b></div><div class="hbar" id="smB2"></div>'+
    '<div class="lab">Sau khi chạy lại (máy chạy mã mới): <b id="smBa"></b></div><div class="hbar" id="smB3"></div>'+
    '<p class="note">Mỗi đoạn màu là một việc, dài theo số phút trên thang 96 phút. Việc đưa ra ngoài không biến mất, chỉ đổi lúc làm.</p></div>'+
-   '<div class="box"><div class="lab" id="smH"></div><div id="smX"></div><div class="btns" style="margin-top:10px" id="smBt"></div></div>';
+   '<div class="box"><div class="lab" id="smH"></div><div id="smX"></div><div class="btns" style="margin-top:10px" id="smBt"></div></div></div><div id="smZ" hidden></div>';
   const $=id=>ctx.body.querySelector('#'+id),T0=model(ACT.map(()=>'d'),[]);
   /* Cách xếp đang có hiệu lực: chưa tới vòng 2 thì mọi việc vẫn làm lúc máy dừng */
   const binEff=()=>ACT.map((a,i)=>d.r>=2&&d.bin[i]?d.bin[i]:'d'),buyEff=()=>d.buy.filter(id=>IMP.find(m=>m.id===id).r<=d.r);
@@ -2677,7 +2691,177 @@ LV[7]=(()=>{
      '<div class="acts">'+IMP.filter(m=>m.r===r).map(m=>{const on=d.buy.includes(m.id);return '<button class="impc'+(on?' on':'')+'" data-k="'+m.id+'" aria-pressed="'+on+'"'+(!on&&m.c>left?' disabled':'')+'><b>'+m.n+' · '+(m.c?m.c+' điểm':'không tốn điểm')+'</b><span>'+m.s+'</span></button>'}).join('')+'</div>'}
    $('smX').innerHTML=h;
    bt.innerHTML=(r>1?'<button class="btn" id="smPrev">Vòng trước</button>':'')+(r<4?'<button class="btn pri" id="smNext"'+(roundOk(r)?'':' disabled')+'>Sang vòng '+(r+1)+'</button>':'<button class="btn pri" id="smRun">Đổi khuôn và chấm điểm</button>')}
-  function all(){tabs();bars();round()}
+  /* ===== các thử thách mở rộng của màn 7, vẽ vào #smZ ===== */
+  d.x=d.x||{};d.mode=d.mode||'main';const Z=()=>$('smZ'),xs=id=>(d.x[id]=d.x[id]||{});d.xst=d.xst||{};
+  const MODES=[['main','4 vòng SMED'],['duo','Hai người'],['walk','Đường đi'],['film','Xem phim'],['epei','Cỡ lô và EPEI'],['seq','Thứ tự đổi màu'],['rep','Làm lại 10 lần']];
+  const setSt=(id,s)=>{if(s>(d.xst[id]||0)){d.xst[id]=s;modes()}ctx.save()};
+  const crit=a=>'<ul class="crit">'+a.map((x,k)=>'<li>'+'★'.repeat(k+1)+' '+x+'</li>').join('')+'</ul>';
+  const tbl=(head,rows)=>'<div class="scroll"><table class="tbl"><thead><tr>'+head.map(h=>'<th>'+h+'</th>').join('')+'</tr></thead><tbody>'+rows.map(r=>'<tr>'+r.map(c=>'<td>'+c+'</td>').join('')+'</tr>').join('')+'</tbody></table></div>';
+  const chipR=(attr,list,cur)=>list.map(([v,t])=>'<button class="chip" '+attr+'="'+v+'" aria-pressed="'+(String(cur)===String(v))+'">'+t+'</button>').join('');
+  function modes(){$('smM').innerHTML=MODES.map(([id,t])=>{const s=d.xst[id]||0;return '<button class="chip" data-zm="'+id+'" aria-pressed="'+(d.mode===id)+'">'+t+(id==='main'?'':' <span class="mini">'+'★'.repeat(s)+'<i>'+'★'.repeat(3-s)+'</i></span>')+'</button>'}).join('')}
+  const curT=()=>model(binEff(),buyEff()).d;
+  const P={};
+  /* ---------- 1. Hai người làm song song ---------- */
+  const DUO=[{id:'a',n:'Ngắt khí nén và nước làm mát',t:3,p:1,s:'S',pre:[]},{id:'b',n:'Tháo bu lông phía trước khuôn cũ',t:4,p:1,s:'T',pre:[]},{id:'c',n:'Tháo bu lông phía sau khuôn cũ',t:4,p:1,s:'S',pre:['a']},
+   {id:'d',n:'Nhấc khuôn cũ ra (cần 2 người)',t:4,p:2,s:'T',pre:['b','c']},{id:'e',n:'Đưa khuôn mới vào (cần 2 người)',t:5,p:2,s:'T',pre:['d']},{id:'f',n:'Vặn bu lông phía trước',t:4,p:1,s:'T',pre:['e']},
+   {id:'g',n:'Vặn bu lông phía sau',t:4,p:1,s:'S',pre:['e']},{id:'h',n:'Nối khí nén và nước làm mát',t:3,p:1,s:'S',pre:['g']},{id:'j',n:'Đặt thông số mới trên bảng điều khiển',t:3,p:1,s:'T',pre:['e']},
+   {id:'i',n:'Gia nhiệt khuôn (máy tự chạy)',t:15,p:0,s:'',pre:['f','h']},{id:'m',n:'Cất khuôn cũ về kho',t:6,p:1,s:'T',pre:['d']},{id:'k',n:'Chạy thử, đo sp đạt đầu tiên',t:6,p:1,s:'T',pre:['i','j']}];
+  const DUO1=DUO.filter(x=>x.p===1).map(x=>x.id);
+  function duoSched(as,solo){/* as: id → 1 hoặc 2; đổi phía máy (trước ↔ sau) mất 1 phút đi bộ */const end={},st={},free=[0,0,0],pos=['','T','T'],seg=[];
+   DUO.forEach(x=>{const pr=Math.max(0,...x.pre.map(q=>end[q]));let ppl=x.p===2?(solo?[1]:[1,2]):x.p===1?[solo?1:as[x.id]||1]:[],t=x.p===2&&solo?x.t*2:x.t;
+    let s=pr;ppl.forEach(p=>{s=Math.max(s,free[p]+(pos[p]!==x.s?1:0))});ppl.forEach(p=>{if(pos[p]!==x.s)seg.push({p,a:s-1,b:s,n:'đi sang phía '+(x.s==='T'?'trước':'sau'),w:1});free[p]=s+t;pos[p]=x.s;seg.push({p,a:s,b:s+t,n:x.n,id:x.id})});
+    if(!ppl.length)seg.push({p:0,a:s,b:s+t,n:x.n,id:x.id});st[x.id]=s;end[x.id]=s+t});
+   return {T:end.k,end,seg,idle:[1,2].map(p=>end.k-seg.filter(g=>g.p===p&&g.b<=end.k+1e-9).reduce((a,g)=>a+(g.b-g.a),0))}}
+  let duoBest=null;const duoOpt=()=>{if(duoBest)return duoBest;for(let m=0;m<1<<DUO1.length;m++){const as={};DUO1.forEach((id,j)=>as[id]=m>>j&1?2:1);const r=duoSched(as);if(!duoBest||r.T<duoBest.T)duoBest={T:r.T,as}}return duoBest};
+  P.duo={render(){const s=xs('duo');s.as=s.as||{};const r=duoSched(s.as),solo=duoSched({},true),B=duoOpt(),mx=Math.max(solo.T,r.T);
+    let h='<div class="box"><div class="lab">Hai người làm song song, như đội pit stop</div><p>Đây là phần việc trong (máy phải dừng) sau khi đã tách việc ngoài. Hai người cùng làm: chọn người cho từng việc. Nhấc và đưa khuôn cần cả hai người. Mỗi lần một người đi từ phía trước sang phía sau máy (hoặc ngược lại) mất 1 phút. Gia nhiệt máy tự chạy, nên người được rảnh tay.</p>'+
+     crit(['Hai người làm nhanh hơn một người','Chuyển đổi còn không quá '+(B.T+3)+' phút','Đạt mức nhanh nhất có thể: '+B.T+' phút'])+'</div>';
+    h+='<div class="box"><div class="kpis k3"><div class="kpi"><span>Hai người</span><b id="duT">'+r.T+'</b> <small>phút</small></div><div class="kpi"><span>Một người (dùng cẩu, việc 2 người lâu gấp đôi)</span><b>'+solo.T+'</b> <small>phút</small></div><div class="kpi"><span>Thời gian rảnh trong lúc dừng máy</span><b>'+r.idle[0]+' · '+r.idle[1]+'</b> <small>phút (người 1 · người 2)</small></div></div>'+
+     '<div class="gantt">'+[1,2,0].map(p=>'<div class="grow"><b>'+(p?'Người '+p:'Máy')+'</b><div class="gtrack">'+r.seg.filter(g=>g.p===p).map(g=>'<span class="gs'+(g.w?' gw':'')+(g.id==='m'?' gm':'')+'" style="left:'+(g.a/mx*100)+'%;width:'+((g.b-g.a)/mx*100)+'%" title="'+g.n+'">'+(g.b-g.a>=3&&g.id?g.id.toUpperCase():'')+'</span>').join('')+'<i class="gend" style="left:'+(r.T/mx*100)+'%"></i></div></div>').join('')+'</div>'+
+     '<p class="note">Vạch đỏ là lúc có sp đạt đầu tiên. Chữ trên thanh là mã việc ở bảng dưới, ô xám là đi bộ đổi phía.</p>'+
+     '<div class="duol">'+DUO.map(x=>'<div class="duor"><span><b>'+x.id.toUpperCase()+'</b> '+x.n+' · '+x.t+' ph'+(x.s?' · phía '+(x.s==='T'?'trước':'sau'):'')+'</span><span class="seg sm">'+(x.p===1?[1,2].map(p=>'<button data-zd="'+x.id+'" data-zp="'+p+'" aria-pressed="'+((s.as[x.id]||1)===p)+'">Người '+p+'</button>').join(''):'<span class="note">'+(x.p===2?'Cả hai người':'Không cần người')+'</span>')+'</span></div>').join('')+'</div>'+
+     '<div class="btns" style="margin-top:8px"><button class="btn pri" id="duGo">Chốt cách chia</button><button class="btn" id="duClr">Giao hết cho người 1</button></div></div>';
+    Z().innerHTML=h},
+   click(t){const s=xs('duo');const b=t.closest('[data-zd]');if(b){s.as[b.dataset.zd]=+b.dataset.zp;ctx.save();this.render();return true}
+    if(t.closest('#duClr')){s.as={};ctx.save();this.render();return true}
+    if(t.closest('#duGo')){const r=duoSched(s.as),solo=duoSched({},true),B=duoOpt(),st=r.T<=B.T?3:r.T<=B.T+3?2:r.T<solo.T?1:0;if(st)setSt('duo',st);
+     const L=['Một người làm hết mất '+solo.T+' phút. Hai người theo cách của bạn mất '+r.T+' phút. Nhanh nhất có thể là '+B.T+' phút.',
+      'Hai người không làm nhanh gấp đôi, vì có việc cần cả hai và có lúc người này phải chờ người kia. Cách chia tốt giữ mỗi người ở một phía máy để bớt đi bộ.',
+      (s.as.m===2||!s.as.m)&&r.T>B.T?'Cất khuôn cũ về kho là việc ngoài. Hãy giao nó cho người không phải chạy thử, để người đó làm trong lúc máy gia nhiệt.':'Cất khuôn cũ được làm trong lúc máy gia nhiệt, nên không kéo dài lúc dừng máy.',
+      'Tổng công lao động không giảm khi thêm người: chỉ thời gian máy dừng giảm. Làm song song cần phân công rõ và quy tắc an toàn, ví dụ ai báo khóa máy, ai được bật máy.'];
+     ctx.done(0,'<h3>Hai người: chuyển đổi '+r.T+' phút</h3><p class="stars">'+H.stars(st)+'</p>'+H.lesson(L));return true}}};
+  /* ---------- 2. Sơ đồ đường đi ---------- */
+  const SLOT=[{id:0,n:'Sát máy, bên trái',x:-3,y:0},{id:1,n:'Sát máy, bên phải',x:3,y:0},{id:2,n:'Lối đi giữa',x:0,y:12},{id:3,n:'Góc trái',x:-15,y:10},{id:4,n:'Góc phải',x:18,y:8},{id:5,n:'Cuối xưởng',x:0,y:30}];
+  const ITEM=[{k:'C',n:'Xe dụng cụ'},{k:'O',n:'Chỗ đặt khuôn cũ'},{k:'H',n:'Lò gia nhiệt khuôn mới'},{k:'R',n:'Kệ khuôn'}],VW=40,VC=5;
+  const dist=(a,b)=>Math.abs(a.x-b.x)+Math.abs(a.y-b.y),MC={x:0,y:0};
+  function walkT(L){/* L: k → id ô. Chỉ tính đi lại khi máy dừng: lấy dụng cụ, mang khuôn cũ ra, đi lấy khuôn mới đã gia nhiệt, mang khuôn mới vào */const p=k=>SLOT[L[k]];
+   const w=(2*dist(MC,p('C'))+dist(p('O'),p('H')))/VW,c=(dist(MC,p('O'))+dist(p('H'),MC))/VC;return {w,c,T:w+c,m:2*dist(MC,p('C'))+dist(p('O'),p('H'))+dist(MC,p('O'))+dist(p('H'),MC)}}
+  const WALK0={C:5,O:3,H:2,R:0};let walkB=null;
+  const walkOpt=()=>{if(walkB)return walkB;for(let a=0;a<6;a++)for(let b=0;b<6;b++)for(let c=0;c<6;c++)for(let e=0;e<6;e++){if(new Set([a,b,c,e]).size<4)continue;const L={C:a,O:b,H:c,R:e},r=walkT(L);if(!walkB||r.T<walkB.T-1e-9)walkB={...r,L}}return walkB};
+  P.walk={render(){const s=xs('walk');s.L=s.L||{...WALK0};s.pick=s.pick||'C';const r=walkT(s.L),r0=walkT(WALK0),B=walkOpt();
+    const sx=x=>200+x*9,sy=y=>30+y*8.5,p=k=>SLOT[s.L[k]];
+    const route=[[MC,p('C'),'w'],[p('C'),MC,'w'],[MC,p('O'),'c'],[p('O'),p('H'),'w'],[p('H'),MC,'c']];
+    let h='<div class="box"><div class="lab">Sơ đồ đường đi khi đổi khuôn</div><p>Lúc máy dừng, người đổi khuôn phải lấy dụng cụ, mang khuôn cũ ra chỗ đặt, đi lấy khuôn mới ở lò gia nhiệt rồi mang vào máy. Đi tay không '+VW+' m mỗi phút, mang khuôn bằng xe nâng tay '+VC+' m mỗi phút. Kệ khuôn chỉ dùng trước khi dừng máy. Chọn một đồ vật rồi chạm một ô để đặt nó.</p>'+
+     crit(['Đi lại lúc dừng máy ít hơn hiện trạng','Không quá 1,2 lần mức tốt nhất','Đạt mức tốt nhất có thể'])+'</div>';
+    h+='<div class="box"><div class="chips">'+ITEM.map(it=>'<button class="chip" data-zi="'+it.k+'" aria-pressed="'+(s.pick===it.k)+'">'+it.n+'</button>').join('')+'</div>'+
+     '<svg class="wmap" viewBox="0 0 400 300" role="img" aria-label="Sơ đồ xưởng và đường đi"><rect x="178" y="10" width="44" height="22" rx="4" class="wm"/><text x="200" y="25" class="wt">Máy ép</text>'+
+     route.map(([a,b,k])=>'<line x1="'+sx(a.x)+'" y1="'+sy(a.y)+'" x2="'+sx(b.x)+'" y2="'+sy(b.y)+'" class="wr '+k+'"/>').join('')+
+     SLOT.map(sl=>{const it=ITEM.find(i=>s.L[i.k]===sl.id);return '<g class="wsl'+(it?' on':'')+'" data-zs="'+sl.id+'" role="button" tabindex="0" aria-label="'+sl.n+(it?': '+it.n:', trống')+'"><rect x="'+(sx(sl.x)-26)+'" y="'+(sy(sl.y)-13)+'" width="52" height="26" rx="6"/><text x="'+sx(sl.x)+'" y="'+(sy(sl.y)+4)+'">'+(it?it.n.split(' ').slice(0,2).join(' '):sl.n.split(',')[0])+'</text></g>'}).join('')+'</svg>'+
+     '<p class="lleg"><i class="sb1"></i>đi tay không <i class="sb2"></i>mang khuôn</p>'+
+     '<div class="kpis k3"><div class="kpi"><span>Đi lại lúc dừng máy</span><b id="wkT">'+H.fmt(r.T,1)+'</b> <small>phút, '+r.m+' m</small></div><div class="kpi"><span>Hiện trạng</span><b>'+H.fmt(r0.T,1)+'</b> <small>phút</small></div><div class="kpi"><span>Mang khuôn chiếm</span><b>'+H.fmt(r.c,1)+'</b> <small>phút</small></div></div>'+
+     '<div class="btns"><button class="btn pri" id="wkGo">Chốt bố trí</button><button class="btn" id="wkReset">Về hiện trạng</button></div></div>';
+    Z().innerHTML=h},
+   click(t){const s=xs('walk');const i=t.closest('[data-zi]');if(i){s.pick=i.dataset.zi;this.render();return true}
+    const sl=t.closest('[data-zs]');if(sl){const id=+sl.dataset.zs,o=Object.keys(s.L).find(k=>s.L[k]===id);if(o&&o!==s.pick)s.L[o]=s.L[s.pick];s.L[s.pick]=id;ctx.save();this.render();return true}
+    if(t.closest('#wkReset')){s.L={...WALK0};ctx.save();this.render();return true}
+    if(t.closest('#wkGo')){const r=walkT(s.L),r0=walkT(WALK0),B=walkOpt(),st=r.T<=B.T+1e-9?3:r.T<=1.2*B.T?2:r.T<r0.T?1:0;if(st)setSt('walk',st);
+     const nm=k=>ITEM.find(i=>i.k===k).n,sn=id=>SLOT[id].n.toLowerCase();
+     ctx.done(0,'<h3>Đi lại lúc dừng máy: '+H.fmt(r.T,1)+' phút</h3><p class="stars">'+H.stars(st)+'</p>'+H.lesson(['Hiện trạng mất '+H.fmt(r0.T,1)+' phút đi lại lúc máy dừng. Bố trí của bạn: '+H.fmt(r.T,1)+' phút. Tốt nhất: '+H.fmt(B.T,1)+' phút, với '+ITEM.map(it=>nm(it.k).toLowerCase()+' ở '+sn(B.L[it.k])).join(', ')+'.',
+      'Mang khuôn chậm gấp '+VW/VC+' lần đi tay không, nên chỗ sát máy nên dành cho chỗ đặt khuôn cũ và lò gia nhiệt.','Kệ khuôn chỉ dùng trước khi dừng máy, nên đặt xa cũng không làm máy dừng lâu hơn.','Vẽ đường đi (sơ đồ spaghetti) trong một lần đổi khuôn thật là cách nhanh để thấy những đoạn đi lại thừa.']));return true}},
+   key(t){const sl=t.closest&&t.closest('[data-zs]');if(sl){sl.dispatchEvent(new MouseEvent('click',{bubbles:true}));return true}}};
+  /* ---------- 3. Xem lại phim đổi khuôn ---------- */
+  const FILM=[{n:'Dừng máy, ngắt điện, treo biển khóa',t:1,k:'in',at:'M'},{n:'Đi tìm cờ lê cỡ 19',t:4,k:'w',at:'B'},{n:'Tháo 16 bu lông khuôn cũ',t:8,k:'in',at:'M'},{n:'Chờ cầu trục đang bận ở máy khác',t:5,k:'w',at:'M'},
+   {n:'Nhấc khuôn cũ ra bằng cầu trục',t:4,k:'in',at:'M'},{n:'Mang khuôn cũ về kho',t:6,k:'out',at:'K'},{n:'Lấy khuôn mới trong kho, mang tới máy',t:6,k:'out',at:'K'},{n:'Đưa khuôn mới vào máy',t:5,k:'in',at:'M'},
+   {n:'Thiếu 2 bu lông, đi lấy thêm',t:3,k:'w',at:'B'},{n:'Vặn 16 bu lông',t:8,k:'in',at:'M'},{n:'Gia nhiệt khuôn trên máy',t:15,k:'in',at:'M'},{n:'Căn chỉnh khuôn',t:5,k:'in',at:'M'},
+   {n:'Chạy thử ra sp lỗi, căn chỉnh lại',t:8,k:'w',at:'M'},{n:'Đo sp đạt đầu tiên',t:3,k:'in',at:'M'},{n:'Điền phiếu, cất dụng cụ',t:4,k:'out',at:'B'}];
+  const FK={in:'Việc trong',out:'Việc ngoài',w:'Lãng phí'},FPOS={M:[200,70],K:[50,150],B:[350,150]};
+  let fTimer=null;
+  P.film={render(){const s=xs('film');s.i=s.i||0;s.lab=s.lab||{};const c=FILM[s.i],t0=FILM.slice(0,s.i).reduce((a,x)=>a+x.t,0),done=FILM.every((_,i)=>s.lab[i]),pos=FPOS[c.at];
+    let h='<div class="box"><div class="lab">Xem lại phim một lần đổi khuôn</div><p>Phân tích video là bước đầu của SMED: quay một lần đổi khuôn bình thường, rồi xem lại từng đoạn. Hãy gắn nhãn mỗi đoạn: <b>việc trong</b> (máy phải dừng mới làm được), <b>việc ngoài</b> (làm được khi máy còn chạy) hay <b>lãng phí</b> (tìm, chờ, làm lại, đáng ra không có).</p>'+
+     crit(['Gắn nhãn đủ 15 đoạn','Đúng ít nhất 12 đoạn','Đúng cả 15 đoạn'])+'</div>';
+    h+='<div class="box"><svg class="fscene" viewBox="0 0 400 200" role="img" aria-label="Cảnh đoạn '+(s.i+1)+': '+c.n+'"><rect x="160" y="40" width="80" height="50" rx="6" class="wm"/><text x="200" y="70" class="wt">Máy ép</text><rect x="10" y="130" width="80" height="44" rx="6" class="fk"/><text x="50" y="157" class="wt">Kho khuôn</text><rect x="310" y="130" width="80" height="44" rx="6" class="fk"/><text x="350" y="157" class="wt">Tủ dụng cụ</text>'+
+     '<circle cx="'+pos[0]+'" cy="'+(pos[1]+(c.at==='M'?42:-16))+'" r="11" class="fop"/><text x="200" y="196" class="fcap">'+H.fmt(t0)+' → '+H.fmt(t0+c.t)+' phút</text></svg>'+
+     '<div class="ftl">'+FILM.map((x,i)=>'<button class="fseg '+(s.lab[i]||'')+(i===s.i?' cur':'')+'" data-zf="'+i+'" style="flex:'+x.t+'" aria-label="Đoạn '+(i+1)+': '+x.n+'"></button>').join('')+'</div>'+
+     '<p style="margin:8px 0"><b>Đoạn '+(s.i+1)+'/15:</b> '+c.n+' · '+c.t+' phút</p><div class="chips">'+Object.entries(FK).map(([k,v])=>'<button class="chip" data-zl="'+k+'" aria-pressed="'+(s.lab[s.i]===k)+'">'+v+'</button>').join('')+'</div>'+
+     '<div class="btns" style="margin-top:8px"><button class="btn" id="fiPrev"'+(s.i?'':' disabled')+'>Đoạn trước</button><button class="btn" id="fiPlay">'+(fTimer?'Dừng phát':'Phát tự động')+'</button><button class="btn" id="fiNext"'+(s.i<14?'':' disabled')+'>Đoạn sau</button>'+(done?'<button class="btn pri" id="fiGo">Chấm điểm</button>':'')+'</div>'+
+     '<p class="lleg"><i class="lin"></i>việc trong <i class="lout"></i>việc ngoài <i class="lw"></i>lãng phí</p></div>';
+    Z().innerHTML=h},
+   stop(){if(fTimer){clearInterval(fTimer);fTimer=null}},
+   click(t){const s=xs('film');
+    const l=t.closest('[data-zl]');if(l){s.lab[s.i]=l.dataset.zl;if(s.i<14&&!fTimer)s.i++;ctx.save();this.render();return true}
+    const f=t.closest('[data-zf]');if(f){s.i=+f.dataset.zf;this.render();return true}
+    if(t.closest('#fiPrev')){s.i=Math.max(0,s.i-1);this.render();return true}
+    if(t.closest('#fiNext')){s.i=Math.min(14,s.i+1);this.render();return true}
+    if(t.closest('#fiPlay')){if(fTimer)this.stop();else fTimer=setInterval(()=>{if(d.mode!=='film'||!Z().isConnected){this.stop();return}if(s.i>=14){this.stop();this.render();return}s.i++;this.render()},1800);this.render();return true}
+    if(t.closest('#fiGo')){this.stop();const ok=FILM.filter((x,i)=>s.lab[i]===x.k).length,st=ok===15?3:ok>=12?2:1;setSt('film',st);const sum=k=>FILM.filter(x=>x.k===k).reduce((a,x)=>a+x.t,0);
+     const wrong=FILM.map((x,i)=>s.lab[i]!==x.k?'đoạn '+(i+1)+' ('+x.n.toLowerCase()+') là '+FK[x.k].toLowerCase():'').filter(Boolean);
+     ctx.done(0,'<h3>Đúng '+ok+'/15 đoạn</h3><p class="stars">'+H.stars(st)+'</p>'+H.lesson([(wrong.length?'Cần sửa: '+wrong.join('; ')+'.':'Bạn gắn nhãn đúng cả 15 đoạn.'),
+      'Phim dài 85 phút: việc trong '+sum('in')+' phút, việc ngoài '+sum('out')+' phút, lãng phí '+sum('w')+' phút. Chỉ cần bỏ lãng phí và đưa việc ngoài ra khi máy chạy, lần đổi khuôn còn '+sum('in')+' phút.',
+      'Tìm cờ lê, thiếu bu lông là chuẩn bị chưa tốt: một bộ dụng cụ và bu lông soạn sẵn theo phiếu sẽ bỏ được. Chờ cầu trục cần lịch dùng chung. Căn chỉnh lại sau khi chạy thử lỗi là dấu hiệu cần chốt định vị và thông số chuẩn.']));return true}}};
+  /* ---------- 4. Từ phút chuyển đổi ra cỡ lô và EPEI ---------- */
+  const EP={avail:960,dem:[400,240,120,40],ct:1,opts:[0.25,0.5,1,2,3,5],nm:['A','B','C','D']};
+  const epEval=(C,E)=>{const run=EP.dem.reduce((a,b)=>a+b,0)*EP.ct,co=EP.dem.length*C/E,ok=run+co<=EP.avail+1e-9,inv=EP.dem.reduce((a,b)=>a+b*E/2,0),lot=EP.dem.map(v=>v*E);return {run,co,ok,inv,lot,free:EP.avail-run-co}};
+  const epMin=C=>EP.opts.find(E=>epEval(C,E).ok);
+  P.epei={render(){const s=xs('epei');if(s.C==null)s.C=Math.round(curT());if(s.E==null)s.E=3;const e=epEval(s.C,s.E),e0=epEval(96,3),mn=epMin(s.C);
+    let h='<div class="box"><div class="lab">Từ phút chuyển đổi ra cỡ lô và EPEI</div><p>Máy ép làm 4 mã A, B, C, D. Mỗi ngày làm 2 ca, '+EP.avail+' phút. Nhu cầu mỗi ngày: '+EP.dem.map((v,i)=>EP.nm[i]+' '+v).join(', ')+' sp, mỗi sp 1 phút, nên '+e.run+' phút là chạy hàng. Phần còn lại dùng cho chuyển đổi. <b>EPEI</b> là sau bao lâu thì mọi mã đều được làm một lượt. EPEI ngắn hơn thì lô nhỏ hơn và tồn kho ít hơn, nhưng đổi mã nhiều lần hơn.</p>'+
+     crit(['Chọn kế hoạch làm được với thời gian chuyển đổi của bạn','Tồn kho trung bình không quá một nửa mức ban đầu (96 phút, EPEI 3 ngày)','EPEI ngắn nhất làm được với thời gian chuyển đổi đó, và không quá 1 ngày'])+'</div>';
+    h+='<div class="box"><label class="sl"><span>Thời gian mỗi lần chuyển đổi (mặc định lấy kết quả 4 vòng SMED của bạn)</span><b id="epCv">'+s.C+' phút</b><input type="range" id="epC" min="5" max="96" step="1" value="'+s.C+'" aria-label="Thời gian chuyển đổi"></label>'+
+     '<div class="rnrow"><span>EPEI: mỗi mã làm một lần sau</span><div class="chips">'+chipR('data-ze',EP.opts.map(E=>[E,(E<1?H.fmt(E*24,0)+' giờ':H.fmt(E,0)+' ngày')]),s.E)+'</div></div><div id="epO"></div>'+
+     '<div class="btns" style="margin-top:8px"><button class="btn pri" id="epGo">Chốt kế hoạch</button></div></div>';
+    Z().innerHTML=h;this.out()},
+   out(){const s=xs('epei'),e=epEval(s.C,s.E),mn=epMin(s.C),el=Z().querySelector('#epO');
+    el.innerHTML='<div class="lrow"><b>Ngày</b><div class="lbar"><i class="sb1" style="width:'+(e.run/EP.avail*100)+'%"></i><i class="'+(e.ok?'sb3':'sb2')+'" style="width:'+Math.min(100-e.run/EP.avail*100,e.co/EP.avail*100)+'%"></i></div><small>'+e.run+' chạy hàng + '+H.fmt(e.co,0)+' chuyển đổi / '+EP.avail+' phút</small></div>'+
+     '<p class="lleg"><i class="sb1"></i>chạy hàng <i class="sb3"></i>chuyển đổi</p>'+
+     (e.ok?'':'<p class="bad">Không đủ thời gian: chuyển đổi cần '+H.fmt(e.co,0)+' phút mỗi ngày, chỉ còn '+(EP.avail-e.run)+' phút.</p>')+
+     '<div class="kpis k3"><div class="kpi"><span>Cỡ lô mỗi lần</span><b>'+e.lot.map(v=>H.fmt(v,0)).join(' · ')+'</b> <small>sp (A · B · C · D)</small></div><div class="kpi"><span>Tồn kho trung bình</span><b id="epInv">'+H.fmt(e.inv,0)+'</b> <small>sp</small></div><div class="kpi"><span>EPEI ngắn nhất làm được</span><b>'+(mn==null?'không có':mn<1?H.fmt(mn*24,0)+' giờ':H.fmt(mn,0)+' ngày')+'</b></div></div>'+
+     (e.ok&&e.free>0?'<p class="note">Còn dư '+H.fmt(e.free,0)+' phút mỗi ngày. Bạn có thể dùng để làm thêm '+H.fmt(e.free/EP.ct,0)+' sp nếu bán được, hoặc rút EPEI ngắn hơn.</p>':'')},
+   click(t){const s=xs('epei');const b=t.closest('[data-ze]');if(b){s.E=+b.dataset.ze;ctx.save();this.render();return true}
+    if(t.closest('#epGo')){const e=epEval(s.C,s.E),e0=epEval(96,3),mn=epMin(s.C),st=!e.ok?0:s.E===mn&&s.E<=1?3:e.inv<=e0.inv/2?2:1;if(st)setSt('epei',st);
+     ctx.done(0,'<h3>'+(e.ok?'EPEI '+(s.E<1?H.fmt(s.E*24,0)+' giờ':H.fmt(s.E,0)+' ngày')+', tồn kho '+H.fmt(e.inv,0)+' sp':'Kế hoạch chưa làm được')+'</h3><p class="stars">'+H.stars(st)+'</p>'+H.lesson(['Với 96 phút mỗi lần chuyển đổi, 4 mã cần 384 phút cho một vòng, mà mỗi ngày chỉ còn 160 phút, nên EPEI ngắn nhất là 3 ngày và tồn kho trung bình 1.200 sp.',
+      'Với '+s.C+' phút, EPEI ngắn nhất là '+(mn==null?'không có':mn<1?H.fmt(mn*24,0)+' giờ':H.fmt(mn,0)+' ngày')+'. Tồn kho tỷ lệ thuận với EPEI: EPEI giảm một nửa thì tồn kho giảm một nửa.',
+      'Phút tiết kiệm nhờ SMED có hai cách dùng: làm thêm hàng (nếu bán được) hoặc đổi mã thường hơn để lô nhỏ, ít tồn kho, khách chờ ít hơn. Hãy chọn theo nhu cầu thực, không chọn theo thói quen.']));return true}},
+   input(t){if(t.id==='epC'){const s=xs('epei');s.C=+t.value;Z().querySelector('#epCv').textContent=s.C+' phút';this.out();ctx.save();return true}}};
+  /* ---------- 5. Thứ tự đổi màu ---------- */
+  const COLR=[{n:'Trắng',c:'#f4f4f0'},{n:'Vàng',c:'#f2c94c'},{n:'Cam',c:'#e8833a'},{n:'Đỏ',c:'#c9302c'},{n:'Xanh lá',c:'#3c8d4f'},{n:'Đen',c:'#22262b'}];
+  /* phút đổi từ màu i sang màu j: sáng sang tối nhanh, tối sang sáng phải vệ sinh kỹ */
+  const LV_=[0,1,2,3,3,5],SQ=(i,j)=>i===j?0:LV_[j]>=LV_[i]?6+2*(LV_[j]-LV_[i])+(i===4||j===4?4:0):18+7*(LV_[i]-LV_[j])+(i===4||j===4?4:0);
+  const seqT=o=>o.reduce((a,c,k)=>a+SQ(k?o[k-1]:0,c),0)+SQ(o[o.length-1],0);
+  let seqB=null;const seqOpt=()=>{if(seqB)return seqB;const rest=[1,2,3,4,5],perm=(a,l=[])=>{if(!a.length){const T=seqT(l);if(!seqB||T<seqB.T)seqB={T,o:l.slice()};return}a.forEach((x,i)=>perm(a.slice(0,i).concat(a.slice(i+1)),l.concat(x)))};perm(rest);
+   let worst=0;(function pw(a,l){if(!a.length){worst=Math.max(worst,seqT(l));return}a.forEach((x,i)=>pw(a.slice(0,i).concat(a.slice(i+1)),l.concat(x)))})(rest,[]);seqB.worst=worst;return seqB};
+  P.seq={render(){const s=xs('seq');s.o=s.o||[];const B=seqOpt(),full=s.o.length===5;
+    let h='<div class="box"><div class="lab">Thứ tự đổi màu</div><p>Máy sơn đang ở màu Trắng. Mỗi tuần phải làm đủ 5 màu còn lại rồi quay về Trắng. Thời gian đổi màu phụ thuộc thứ tự: từ màu sáng sang tối chỉ cần đẩy sơn cũ ra, còn từ tối sang sáng phải vệ sinh kỹ. Xanh lá không cùng dải màu nên đổi sang hay đổi ra đều thêm 4 phút. Chạm các màu theo thứ tự bạn muốn làm.</p>'+
+     crit(['Xếp đủ 5 màu','Không quá 1,1 lần mức ít nhất','Đạt tổng ít phút nhất'])+
+     tbl(['Từ \\ sang'].concat(COLR.map(c=>c.n)),COLR.map((a,i)=>[a.n].concat(COLR.map((_,j)=>i===j?'–':SQ(i,j)))))+'</div>';
+    h+='<div class="box"><div class="lab">Thứ tự của bạn</div><div class="sqrow"><span class="sqc" style="background:'+COLR[0].c+'">Trắng</span>'+s.o.map((c,k)=>'<i>'+SQ(k?s.o[k-1]:0,c)+'′</i><span class="sqc'+(c>=3?' dk':'')+'" style="background:'+COLR[c].c+'">'+COLR[c].n+'</span>').join('')+(full?'<i>'+SQ(s.o[4],0)+'′</i><span class="sqc" style="background:'+COLR[0].c+'">Trắng</span>':'')+'</div>'+
+     '<div class="chips" style="margin-top:8px">'+COLR.slice(1).map((c,k)=>s.o.includes(k+1)?'':'<button class="chip" data-zc="'+(k+1)+'">'+c.n+'</button>').join('')+'</div>'+
+     '<div class="kpis k3"><div class="kpi"><span>Tổng phút đổi màu mỗi tuần</span><b id="sqT">'+(full?seqT(s.o):'–')+'</b> <small>phút</small></div><div class="kpi"><span>Thứ tự tệ nhất</span><b>'+B.worst+'</b> <small>phút</small></div><div class="kpi"><span>Đã xếp</span><b>'+s.o.length+'/5</b></div></div>'+
+     '<div class="btns"><button class="btn" id="sqUndo"'+(s.o.length?'':' disabled')+'>Bỏ màu cuối</button>'+(full?'<button class="btn pri" id="sqGo">Chốt thứ tự</button>':'')+'</div></div>';
+    Z().innerHTML=h},
+   click(t){const s=xs('seq');const c=t.closest('[data-zc]');if(c&&s.o.length<5){s.o.push(+c.dataset.zc);ctx.save();this.render();return true}
+    if(t.closest('#sqUndo')){s.o.pop();ctx.save();this.render();return true}
+    if(t.closest('#sqGo')){const T=seqT(s.o),B=seqOpt(),st=T<=B.T?3:T<=1.1*B.T?2:1;setSt('seq',st);
+     ctx.done(0,'<h3>Đổi màu mất '+T+' phút mỗi tuần</h3><p class="stars">'+H.stars(st)+'</p>'+H.lesson(['Thứ tự ít phút nhất: Trắng → '+B.o.map(i=>COLR[i].n).join(' → ')+' → Trắng, '+B.T+' phút. Thứ tự tệ nhất mất '+B.worst+' phút.',
+      'Đi từ sáng sang tối, chỉ một lần quay về sáng ở cuối vòng. Xanh lá nên đặt ở chỗ ít tốn thêm nhất.','Đây là chuyển đổi phụ thuộc thứ tự: cùng một máy, cùng một đội, chỉ đổi thứ tự cũng bớt được phút. Khi lập lịch san bằng (màn 8), hãy giữ một vòng màu cố định.']));return true}}};
+  /* ---------- 6. Chuẩn hóa và làm lại 10 lần ---------- */
+  const CM=[{k:'chk',n:'Phiếu chuẩn và thông số chuẩn',d:'Bỏ làm sai thứ tự và chỉnh lại thông số'},{k:'shd',n:'Bảng bóng dụng cụ',d:'Bỏ thiếu dụng cụ'},{k:'kit',n:'Bộ bu lông và đồ gá soạn sẵn',d:'Bỏ đi tìm bu lông'},{k:'trn',n:'Luyện tập theo phiếu',d:'Dao động thường giảm từ ±3 còn ±1 phút'}];
+  const PRB=[{n:'thiếu dụng cụ',p:.3,t:8,by:'shd'},{n:'đi tìm bu lông',p:.25,t:5,by:'kit'},{n:'làm sai thứ tự',p:.2,t:7,by:'chk'},{n:'chỉnh lại thông số',p:.3,t:6,by:'chk'}];
+  function repRun(on,seed){const R=H.rng(seed*53+7),out=[];for(let k=0;k<10;k++){let u=0;for(let q=0;q<6;q++)u+=R();let t=30+(on.trn?1:3)*(u-3)*1.4142;const why=[];PRB.forEach(p=>{const hit=R()<p.p;if(hit&&!on[p.by]){t+=p.t;why.push(p.n)}});out.push({t:Math.round(t*10)/10,why})}return out}
+  P.rep={render(){const s=xs('rep');s.on=s.on||{};s.k=s.k||0;
+    let h='<div class="box"><div class="lab">Chuẩn hóa và làm lại 10 lần</div><p>Sau SMED, một lần đổi khuôn chuẩn mất khoảng 30 phút. Nhưng mỗi lần làm thật lại khác nhau vì thiếu dụng cụ, đi tìm bu lông, làm sai thứ tự hay phải chỉnh lại thông số. Chọn biện pháp rồi cho đội đổi khuôn 10 lần. Mục tiêu nhiều nơi đặt ra là mọi lần đều trong khoảng ±10% thời gian trung bình.</p>'+
+     crit(['Chạy 10 lần đổi khuôn','Trung bình giảm ít nhất 20% so với khi không có biện pháp nào','Cả 10 lần trong khoảng ±10% trung bình'])+
+     '<div class="chips">'+CM.map(c=>'<button class="chip" data-zk="'+c.k+'" aria-pressed="'+!!s.on[c.k]+'" title="'+c.d+'">'+c.n+'</button>').join('')+'</div><p class="note">'+CM.map(c=>c.n+': '+c.d.toLowerCase()).join('. ')+'.</p>'+
+     '<div class="btns"><button class="btn pri" id="rpGo">Đổi khuôn 10 lần</button></div></div>';
+    if(s.last){const v=s.last.r.map(x=>x.t),m=v.reduce((a,b)=>a+b,0)/10,mr=v.slice(1).reduce((a,x,i)=>a+Math.abs(x-v[i]),0)/9,ucl=m+2.66*mr,lcl=Math.max(0,m-2.66*mr),dev=Math.max(...v.map(x=>Math.abs(x-m)))/m;
+     h+='<div class="box"><div class="lab">Biểu đồ kiểm soát thời gian đổi khuôn (10 lần gần nhất)</div><canvas id="rpC" aria-label="Biểu đồ kiểm soát"></canvas>'+
+      '<div class="kpis k3"><div class="kpi"><span>Trung bình</span><b id="rpM">'+H.fmt(m,1)+'</b> <small>phút</small></div><div class="kpi"><span>Lệch xa nhất</span><b>±'+Math.round(dev*100)+'%</b></div><div class="kpi"><span>Giới hạn kiểm soát</span><b>'+H.fmt(lcl,1)+' – '+H.fmt(ucl,1)+'</b> <small>phút</small></div></div>'+
+      tbl(['Lần','Phút','Lý do chậm'],s.last.r.map((x,i)=>[i+1,H.fmt(x.t,1),x.why.join(', ')||'–']))+'</div>'}
+    if(s.hist&&s.hist.length)h+='<div class="box"><div class="lab">Các đợt đã chạy</div>'+tbl(['Đợt','Biện pháp','Trung bình','Lệch xa nhất'],s.hist.map((x,i)=>[i+1,x.on||'không có',H.fmt(x.m,1)+' phút','±'+Math.round(x.dev*100)+'%']))+'</div>';
+    Z().innerHTML=h;
+    if(s.last){const v=s.last.r.map(x=>x.t),m=v.reduce((a,b)=>a+b,0)/10,mr=v.slice(1).reduce((a,x,i)=>a+Math.abs(x-v[i]),0)/9;
+     H.line(Z().querySelector('#rpC'),180,[{h:v,c:'--blue',label:'Phút'},{h:v.map(()=>m+2.66*mr),c:'--red',dash:[5,4],label:'UCL'},{h:v.map(()=>m),c:'--mut',dash:[2,3],label:'TB'},{h:v.map(()=>Math.max(0,m-2.66*mr)),c:'--red',dash:[5,4],label:'LCL'}],{xmax:9,xlab:[[0,'1'],[4,'5'],[9,'10']]})}},
+   click(t){const s=xs('rep');const k=t.closest('[data-zk]');if(k){s.on[k.dataset.zk]=!s.on[k.dataset.zk];ctx.save();this.render();return true}
+    if(t.closest('#rpGo')){s.k++;const r=repRun(s.on,s.k),v=r.map(x=>x.t),m=v.reduce((a,b)=>a+b,0)/10,dev=Math.max(...v.map(x=>Math.abs(x-m)))/m;
+     let b=0;for(let q=1;q<=50;q++)b+=repRun({},q).reduce((a,x)=>a+x.t,0)/10;b/=50;
+     s.last={r};s.hist=(s.hist||[]).concat({on:CM.filter(c=>s.on[c.k]).map(c=>c.n.toLowerCase()).join(', '),m,dev}).slice(-8);
+     const st=dev<=.1?3:m<=.8*b?2:1;setSt('rep',st);this.render();
+     ctx.done(0,'<h3>10 lần đổi khuôn: trung bình '+H.fmt(m,1)+' phút, lệch xa nhất ±'+Math.round(dev*100)+'%</h3><p class="stars">'+H.stars(st)+'</p>'+H.lesson(['Không có biện pháp nào thì trung bình khoảng '+H.fmt(b,1)+' phút và rất dao động (trung bình 50 đợt).',
+      'Thời gian đổi khuôn dao động nhiều là dấu hiệu còn nhiều chỗ cải tiến. Mỗi biện pháp bỏ một nguyên nhân chậm: phiếu chuẩn bỏ làm sai thứ tự, bảng bóng bỏ thiếu dụng cụ, bộ soạn sẵn bỏ đi tìm.',
+      'Biểu đồ kiểm soát cho thấy một lần chậm là do nguyên nhân đặc biệt (nằm ngoài giới hạn) hay chỉ là dao động thường. Chỉ tìm nguyên nhân cho những điểm nằm ngoài giới hạn.']));return true}}};
+  Z().addEventListener('click',e=>{const p=P[d.mode];if(p&&p.click&&p.click(e.target))e.stopPropagation()});
+  Z().addEventListener('input',e=>{const p=P[d.mode];if(p&&p.input)p.input(e.target)});
+  Z().addEventListener('keydown',e=>{const p=P[d.mode];if((e.key==='Enter'||e.key===' ')&&p&&p.key&&p.key(e.target)){e.preventDefault();e.stopPropagation()}});
+  $('smM').addEventListener('click',e=>{const m=e.target.closest('[data-zm]');if(!m)return;e.stopPropagation();if(P.film)P.film.stop();d.mode=m.dataset.zm;ctx.hideDebrief();ctx.save();all()});
+  function all(){modes();if(d.mode!=='main'){$('smMain').hidden=true;Z().hidden=false;P[d.mode].render();return}$('smMain').hidden=false;Z().hidden=true;tabs();bars();round()}
   function final(){const bin=binEff(),buy=d.buy.slice(),M=model(bin,buy),B=getBest(),T=M.d;
    const wrong=ACT.map((a,i)=>bin[i]!==a.ok?i:-1).filter(i=>i>=0),ext4=ACT.every((a,i)=>a.ok==='d'||bin[i]===a.ok);
    const vS=ACT.some((a,i)=>a.risk==='s'&&bin[i]!=='d')||buy.includes('T1'),vQ=ACT.some((a,i)=>a.risk==='q'&&bin[i]!=='d')||buy.includes('T2'),viol=vS||vQ;
