@@ -240,7 +240,7 @@ button.slot{border:0;width:100%;cursor:pointer}.slot.sel{outline:3px solid var(-
 @media(max-width:480px){.wrow{grid-template-columns:minmax(0,1fr) 44px}.wrow .wt{grid-column:1/-1;grid-row:2}}
 .seg.s3 button{font-size:13px}
 /* màn 11: VSM */
-.vsm{min-width:max-content;padding:6px 0}
+.vsm{min-width:max-content;padding:6px 0}.vshint{display:none;margin-top:4px}@media(max-width:1199px){.vshint{display:block}}@media(max-width:420px){.seg button{font-size:12px;padding:0 2px;line-height:1.2}.seg.sm2 button{font-size:12.5px}}
 .vrow{display:flex;align-items:center}
 .vend{width:84px;flex:none;text-align:center;font-size:13px;font-weight:700;padding:10px 4px;border:2px solid var(--ink);border-radius:10px 10px 4px 4px}
 .vinv{width:62px;flex:none;display:flex;flex-direction:column;align-items:center;font-size:12px;color:var(--mut);text-align:center;line-height:1.25}
@@ -2148,7 +2148,7 @@ function makeVSM(){
  mount(ctx){
   const d=ctx.data;if(d.v!==2){for(const k of Object.keys(d))delete d[k];d.v=2}
   d.sc=d.sc||'S1';d.st=d.st||{};
-  ctx.body.innerHTML='<div class="chips chtabs" id="vsT" role="tablist"></div><div class="box"><div class="lab">Sơ đồ chuỗi giá trị <span id="vsS" class="note"></span></div><div class="scroll"><div class="vsm" id="vsM"></div></div>'+
+  ctx.body.innerHTML='<div class="chips chtabs" id="vsT" role="tablist"></div><div class="box"><div class="lab">Sơ đồ chuỗi giá trị <span id="vsS" class="note"></span></div><div class="scroll"><div class="vsm" id="vsM"></div></div><p class="note vshint">Kéo ngang để xem hết sơ đồ.</p>'+
    '<div class="kpis k3"><div class="kpi"><span>Lead time sản xuất</span><b id="vsL">?</b> <small>ngày</small></div><div class="kpi"><span>Thời gian gia công</span><b>'+VA+'</b> <small>giây</small></div><div class="kpi"><span>Tỷ lệ thời gian gia công</span><b id="vsV">?</b></div></div></div>'+
    '<div class="box" id="vsQ"></div><div class="box" id="vsK"></div><div id="vsR"></div>';
   const $=id=>ctx.body.querySelector('#'+id);
@@ -2324,7 +2324,7 @@ function makeDOE(rngF){
    if(!locked)$('dRun').onclick=()=>{d.runs=D.experiment(d.seed,d.r,d.n,d.rand);d.fc=null;ctx.save();all()}}
   function effects(A){if(!A){$('dE').innerHTML='Chạy thí nghiệm để tính đủ 7 hiệu ứng.';$('dE').classList.add('note');$('dI').innerHTML='Chạy thí nghiệm để xem.';$('dI').classList.add('note');return}
    const tc=D.tcrit(A.df),mx=Math.max(...A.eff.map(e=>Math.abs(e.e)),1),ord=A.eff.slice().sort((a,b)=>Math.abs(b.e)-Math.abs(a.e));$('dE').classList.remove('note');
-   $('dE').innerHTML='<div class="scroll"><table class="tbl"><thead><tr><th>Số hạng</th><th>Hiệu ứng (cm)</th><th>Hệ số</th>'+(A.df?'<th>t</th><th>Có ý nghĩa ở mức 5%?</th>':'')+'</tr></thead><tbody>'+ord.map(e=>'<tr><td>'+TN[e.nm]+'</td><td><b>'+sd(e.e,1)+'</b></td><td>'+sd(e.coef,1)+'</td>'+(A.df?'<td>'+H.fmt(e.t,2)+'</td><td>'+(Math.abs(e.t)>tc?'Có':'Không')+'</td>':'')+'</tr>').join('')+'</tbody></table></div>'+
+   $('dE').innerHTML='<div class="scroll"><table class="tbl"><thead><tr><th>Số hạng</th><th>Hiệu ứng (cm)</th><th>Hệ số</th>'+(A.df?'<th>t</th><th>Có ý nghĩa ở mức 5%?</th>':'')+'</tr></thead><tbody>'+ord.map(e=>'<tr><td>'+TN[e.nm]+'</td><td><b>'+sd(e.e,1)+'</b></td><td>'+sd(e.coef,1)+'</td>'+(A.df?'<td>'+H.fmt(e.t,2).replace('-','−')+'</td><td>'+(Math.abs(e.t)>tc?'Có':'Không')+'</td>':'')+'</tr>').join('')+'</tbody></table></div>'+
     '<div class="ctk" style="margin-top:10px">'+ord.map(e=>'<div class="row wide"><span>'+e.nm+'</span><div class="t"><div class="f" style="width:'+(Math.abs(e.e)/mx*100)+'%;background:var('+(e.e>=0?'--blue':'--red')+')"></div>'+(A.df?'<i class="tk" style="left:'+Math.min(100,tc*A.eff[0].se/mx*100)+'%"></i>':'')+'</div><span class="v">'+sd(e.e,0)+'</span></div>').join('')+'</div>'+
     '<p class="note">Hiệu ứng = 2 × hệ số với biến mã hóa ±1. '+(A.df?'Bậc tự do sai số '+A.df+', độ lệch chuẩn sai số '+H.fmt(A.s,1)+' cm, t tới hạn '+H.fmt(tc,2)+'. Vạch đỏ là ngưỡng có ý nghĩa.':'Bậc tự do sai số bằng 0: 8 lô dùng hết cho 7 hiệu ứng và trung bình, nên không ước lượng được sai số, không có t hay p. Chỉ sàng lọc được theo độ lớn hiệu ứng.')+'</p>';
    const at=(a,b)=>{const ix=CORN.map((c,j)=>c[0]===a&&c[1]===b?j:-1).filter(j=>j>=0);return ix.reduce((s,j)=>s+A.m[j],0)/ix.length};
