@@ -430,7 +430,7 @@ button.tid{border:0;cursor:pointer;padding:0}.task.sel{background:var(--soft);bo
 .duol{margin-top:8px}.duor{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:6px 0;border-bottom:1px solid var(--line);font-size:14px;flex-wrap:wrap}
 .wmap{width:100%;max-width:560px;display:block;margin:8px auto}.wm{fill:var(--soft);stroke:var(--blue);stroke-width:2}.wt{font-size:11px;text-anchor:middle;fill:var(--ink);font-weight:700}
 .wr{stroke-width:2.5;fill:none}.wr.w{stroke:var(--blue)}.wr.c{stroke:var(--red);stroke-dasharray:6 4}
-.wsl{cursor:pointer}.wsl rect{fill:var(--card);stroke:var(--line);stroke-width:1.5;stroke-dasharray:4 3}.wsl.on rect{fill:light-dark(#fff3c4,#3a3218);stroke:var(--ink);stroke-dasharray:none}.wsl text{font-size:9.5px;text-anchor:middle;fill:var(--ink)}
+.wsl{cursor:pointer}.wsl rect{fill:var(--card);stroke:var(--line);stroke-width:1.5;stroke-dasharray:4 3}.wsl.on rect{fill:light-dark(#fff3c4,#3a3218);stroke:var(--ink);stroke-dasharray:none}.wsl text{font-size:12px;text-anchor:middle;fill:var(--ink)}
 .fscene{width:100%;max-width:520px;display:block;margin:0 auto}.fk{fill:var(--bg);stroke:var(--line)}.fop{fill:var(--yel);stroke:var(--ink);stroke-width:2;transition:cx .5s,cy .5s}.fcap{font-size:12px;text-anchor:middle;fill:var(--mut)}
 .ftl{display:flex;gap:2px;margin-top:8px}.fseg{height:22px;min-width:6px;border:1px solid var(--line);background:var(--bg);border-radius:3px;padding:0;cursor:pointer}.fseg.cur{outline:3px solid var(--ink);outline-offset:1px}
 .fseg.in,.lleg i.lin{background:var(--blue)}.fseg.out,.lleg i.lout{background:var(--yel)}.fseg.w,.lleg i.lw{background:var(--red)}
@@ -2731,22 +2731,22 @@ LV[7]=(()=>{
       'Tổng công lao động không giảm khi thêm người: chỉ thời gian máy dừng giảm. Làm song song cần phân công rõ và quy tắc an toàn, ví dụ ai báo khóa máy, ai được bật máy.'];
      ctx.done(0,'<h3>Hai người: chuyển đổi '+r.T+' phút</h3><p class="stars">'+H.stars(st)+'</p>'+H.lesson(L));return true}}};
   /* ---------- 2. Sơ đồ đường đi ---------- */
-  const SLOT=[{id:0,n:'Sát máy, bên trái',x:-3,y:0},{id:1,n:'Sát máy, bên phải',x:3,y:0},{id:2,n:'Lối đi giữa',x:0,y:12},{id:3,n:'Góc trái',x:-15,y:10},{id:4,n:'Góc phải',x:18,y:8},{id:5,n:'Cuối xưởng',x:0,y:30}];
-  const ITEM=[{k:'C',n:'Xe dụng cụ'},{k:'O',n:'Chỗ đặt khuôn cũ'},{k:'H',n:'Lò gia nhiệt khuôn mới'},{k:'R',n:'Kệ khuôn'}],VW=40,VC=5;
+  const SLOT=[{id:0,n:'Sát máy, bên trái',x:-3,y:0,px:125,py:72},{id:1,n:'Sát máy, bên phải',x:3,y:0,px:275,py:72},{id:2,n:'Lối đi giữa',x:0,y:12,px:200,py:160},{id:3,n:'Góc trái',x:-15,y:10,px:50,py:150},{id:4,n:'Góc phải',x:18,y:8,px:350,py:135},{id:5,n:'Cuối xưởng',x:0,y:30,px:200,py:280}];
+  const ITEM=[{k:'C',n:'Xe dụng cụ',s:'Xe dụng cụ'},{k:'O',n:'Chỗ đặt khuôn cũ',s:'Khuôn cũ'},{k:'H',n:'Lò gia nhiệt khuôn mới',s:'Lò gia nhiệt'},{k:'R',n:'Kệ khuôn',s:'Kệ khuôn'}],VW=40,VC=5;
   const dist=(a,b)=>Math.abs(a.x-b.x)+Math.abs(a.y-b.y),MC={x:0,y:0};
   function walkT(L){/* L: k → id ô. Chỉ tính đi lại khi máy dừng: lấy dụng cụ, mang khuôn cũ ra, đi lấy khuôn mới đã gia nhiệt, mang khuôn mới vào */const p=k=>SLOT[L[k]];
    const w=(2*dist(MC,p('C'))+dist(p('O'),p('H')))/VW,c=(dist(MC,p('O'))+dist(p('H'),MC))/VC;return {w,c,T:w+c,m:2*dist(MC,p('C'))+dist(p('O'),p('H'))+dist(MC,p('O'))+dist(p('H'),MC)}}
   const WALK0={C:5,O:3,H:2,R:0};let walkB=null;
   const walkOpt=()=>{if(walkB)return walkB;for(let a=0;a<6;a++)for(let b=0;b<6;b++)for(let c=0;c<6;c++)for(let e=0;e<6;e++){if(new Set([a,b,c,e]).size<4)continue;const L={C:a,O:b,H:c,R:e},r=walkT(L);if(!walkB||r.T<walkB.T-1e-9)walkB={...r,L}}return walkB};
   P.walk={render(){const s=xs('walk');s.L=s.L||{...WALK0};s.pick=s.pick||'C';const r=walkT(s.L),r0=walkT(WALK0),B=walkOpt();
-    const sx=x=>200+x*9,sy=y=>30+y*8.5,p=k=>SLOT[s.L[k]];
+    const sx=q=>q===MC?200:q.px,sy=q=>q===MC?44:q.py,p=k=>SLOT[s.L[k]];
     const route=[[MC,p('C'),'w'],[p('C'),MC,'w'],[MC,p('O'),'c'],[p('O'),p('H'),'w'],[p('H'),MC,'c']];
     let h='<div class="box"><div class="lab">Sơ đồ đường đi khi đổi khuôn</div><p>Lúc máy dừng, người đổi khuôn phải lấy dụng cụ, mang khuôn cũ ra chỗ đặt, đi lấy khuôn mới ở lò gia nhiệt rồi mang vào máy. Đi tay không '+VW+' m mỗi phút, mang khuôn bằng xe nâng tay '+VC+' m mỗi phút. Kệ khuôn chỉ dùng trước khi dừng máy. Chọn một đồ vật rồi chạm một ô để đặt nó.</p>'+
      crit(['Đi lại lúc dừng máy ít hơn hiện trạng','Không quá 1,2 lần mức tốt nhất','Đạt mức tốt nhất có thể'])+'</div>';
     h+='<div class="box"><div class="chips">'+ITEM.map(it=>'<button class="chip" data-zi="'+it.k+'" aria-pressed="'+(s.pick===it.k)+'">'+it.n+'</button>').join('')+'</div>'+
-     '<svg class="wmap" viewBox="0 0 400 300" role="img" aria-label="Sơ đồ xưởng và đường đi"><rect x="178" y="10" width="44" height="22" rx="4" class="wm"/><text x="200" y="25" class="wt">Máy ép</text>'+
-     route.map(([a,b,k])=>'<line x1="'+sx(a.x)+'" y1="'+sy(a.y)+'" x2="'+sx(b.x)+'" y2="'+sy(b.y)+'" class="wr '+k+'"/>').join('')+
-     SLOT.map(sl=>{const it=ITEM.find(i=>s.L[i.k]===sl.id);return '<g class="wsl'+(it?' on':'')+'" data-zs="'+sl.id+'" role="button" tabindex="0" aria-label="'+sl.n+(it?': '+it.n:', trống')+'"><rect x="'+(sx(sl.x)-26)+'" y="'+(sy(sl.y)-13)+'" width="52" height="26" rx="6"/><text x="'+sx(sl.x)+'" y="'+(sy(sl.y)+4)+'">'+(it?it.n.split(' ').slice(0,2).join(' '):sl.n.split(',')[0])+'</text></g>'}).join('')+'</svg>'+
+     '<svg class="wmap" viewBox="0 0 400 305" role="img" aria-label="Sơ đồ xưởng và đường đi">'+
+     route.map(([a,b,k])=>'<line x1="'+sx(a)+'" y1="'+sy(a)+'" x2="'+sx(b)+'" y2="'+sy(b)+'" class="wr '+k+'"/>').join('')+'<rect x="160" y="8" width="80" height="36" rx="4" class="wm"/><text x="200" y="31" class="wt">Máy ép</text>'+
+     SLOT.map(sl=>{const it=ITEM.find(i=>s.L[i.k]===sl.id);return '<g class="wsl'+(it?' on':'')+'" data-zs="'+sl.id+'" role="button" tabindex="0" aria-label="'+sl.n+(it?': '+it.n:', trống')+'"><rect x="'+(sl.px-42)+'" y="'+(sl.py-15)+'" width="84" height="30" rx="6"/><text x="'+sl.px+'" y="'+(sl.py+4)+'">'+(it?it.s:sl.n.replace('Sát máy, bên ','Sát máy ').replace('Lối đi giữa','Lối giữa'))+'</text></g>'}).join('')+'</svg>'+
      '<p class="lleg"><i class="sb1"></i>đi tay không <i class="sb2"></i>mang khuôn</p>'+
      '<div class="kpis k3"><div class="kpi"><span>Đi lại lúc dừng máy</span><b id="wkT">'+H.fmt(r.T,1)+'</b> <small>phút, '+r.m+' m</small></div><div class="kpi"><span>Hiện trạng</span><b>'+H.fmt(r0.T,1)+'</b> <small>phút</small></div><div class="kpi"><span>Mang khuôn chiếm</span><b>'+H.fmt(r.c,1)+'</b> <small>phút</small></div></div>'+
      '<div class="btns"><button class="btn pri" id="wkGo">Chốt bố trí</button><button class="btn" id="wkReset">Về hiện trạng</button></div></div>';
