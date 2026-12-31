@@ -291,7 +291,7 @@ button.slot{border:0;width:100%;cursor:pointer}.slot.sel{outline:3px solid var(-
 .pd .seg{margin-top:6px}.pd b{font-size:15px}
 .pdv{margin-top:10px;padding:10px 12px;border-radius:10px;background:var(--soft)}.pdv ul{margin:4px 0 0;padding-left:20px}.pdv.good{outline:2px solid var(--blue)}
 .var{margin:10px 0}.vat{display:flex;justify-content:space-between;gap:10px;font-size:15px;flex-wrap:wrap}
-.vab{display:flex;height:24px;border-radius:7px;overflow:hidden;background:var(--line);margin-top:4px}.vab i{display:block;height:100%}
+.vab{display:flex;height:24px;border-radius:7px;overflow:hidden;margin-top:4px}.vab i{display:block;height:100%}
 .exp{display:grid;gap:8px;margin:6px 0 12px}.exp label{display:flex;flex-direction:column;gap:4px;font-size:14px;font-weight:700;max-width:320px}
 .exp input{min-height:44px;border:1px solid var(--line);border-radius:10px;padding:0 10px;font:inherit;background:var(--card);color:var(--ink)}
 /* hết màn 1 · phân tích thêm */
@@ -834,23 +834,25 @@ LV[1]=(()=>{
    el.innerHTML=h}
   /* ---- biểu đồ dòng tích lũy, tỷ lệ thời gian có giá trị, góc nhìn tiền ---- */
   const fresh2=z=>z&&z.seed===d.seed&&z.cfd;
-  function cfdSvg(z,top,nm){const W=460,Hh=250,L=44,Rr=12,T=12,B=34,c=z.cfd,n=c.length-1,px=i=>L+(W-L-Rr)*i/Math.max(1,n),py=v=>T+(Hh-T-B)*(1-v/top);
+  function cfdSvg(z,top,nm,zm){const W=460,Hh=250,L=44,Rr=12,T=12,B=34,all=z.cfd,N=all.length-1,mid=Math.round(N/2),hw=Math.min(15,Math.floor(N/2)),i0=zm?mid-hw:0,c=zm?all.slice(mid-hw,mid+hw+1):all,n=c.length-1;
+   let lo=0;if(zm){lo=Math.max(0,Math.min(...c.map(r=>r[4]))-3);top=Math.max(...c.map(r=>r[0]))+3}
+   const px=i=>L+(W-L-Rr)*i/Math.max(1,n),py=v=>T+(Hh-T-B)*(1-(v-lo)/(top-lo));
    const cols=['color-mix(in srgb,var(--blue) 18%,var(--card))','color-mix(in srgb,var(--blue) 34%,var(--card))','color-mix(in srgb,var(--push) 45%,var(--card))','color-mix(in srgb,var(--blue) 52%,var(--card))'];
    let s='<svg viewBox="0 0 '+W+' '+Hh+'" role="img" aria-label="Biểu đồ dòng tích lũy của '+nm+'">';
-   const st=top>400?100:top>150?50:top>60?20:10;for(let v=0;v<=top;v+=st)s+='<line x1="'+L+'" x2="'+(W-Rr)+'" y1="'+py(v)+'" y2="'+py(v)+'" style="stroke:var(--line)"/><text x="'+(L-6)+'" y="'+(py(v)+4)+'" text-anchor="end" style="fill:var(--mut);font-size:12px">'+v+'</text>';
+   const rg=top-lo,st=rg>400?100:rg>150?50:rg>60?20:rg>25?10:5;for(let v=Math.ceil(lo/st)*st;v<=top;v+=st)s+='<line x1="'+L+'" x2="'+(W-Rr)+'" y1="'+py(v)+'" y2="'+py(v)+'" style="stroke:var(--line)"/><text x="'+(L-6)+'" y="'+(py(v)+4)+'" text-anchor="end" style="fill:var(--mut);font-size:12px">'+v+'</text>';
    for(let k=0;k<4;k++){const up=c.map((r,i)=>px(i).toFixed(1)+','+py(r[k]).toFixed(1)),dn=c.map((r,i)=>px(i).toFixed(1)+','+py(r[k+1]).toFixed(1)).reverse();s+='<polygon points="'+up.concat(dn).join(' ')+'" style="fill:'+cols[k]+'"/>'}
    s+='<polyline points="'+c.map((r,i)=>px(i).toFixed(1)+','+py(r[0]).toFixed(1)).join(' ')+'" style="fill:none;stroke:var(--push);stroke-width:2.5"/><polyline points="'+c.map((r,i)=>px(i).toFixed(1)+','+py(r[4]).toFixed(1)).join(' ')+'" style="fill:none;stroke:var(--blue);stroke-width:2.5"/>';
-   const m=Math.round(n/2),A=c[m][0],Dn=c[m][4];let j=m;while(j<=n&&c[j][4]<A)j++;
-   s+='<line x1="'+px(m)+'" x2="'+px(m)+'" y1="'+py(A)+'" y2="'+py(Dn)+'" style="stroke:var(--ink);stroke-width:2"/><text x="'+(px(m)-6)+'" y="'+((py(A)+py(Dn))/2+4)+'" text-anchor="end" style="fill:var(--ink);font-size:12px;font-weight:700">WIP '+(A-Dn)+' sp</text>';
-   if(j<=n&&j>m)s+='<line x1="'+px(m)+'" x2="'+px(j)+'" y1="'+py(A)+'" y2="'+py(A)+'" style="stroke:var(--ink);stroke-width:2;stroke-dasharray:5 3"/><text x="'+((px(m)+px(j))/2)+'" y="'+(py(A)-6)+'" text-anchor="middle" style="fill:var(--ink);font-size:12px;font-weight:700">'+Math.round((j-m)*2)+' phút</text>';
-   const xl=z.T<FLOW.T?[[0,'07:00'],[n/2,'07:30'],[n,'08:00']]:[[0,'07h'],[n/4,'09h'],[n/2,'11h'],[3*n/4,'13h'],[n,'15h']];xl.forEach(([i,t])=>{s+='<text x="'+px(i)+'" y="'+(Hh-14)+'" text-anchor="middle" style="fill:var(--mut);font-size:12px">'+t+'</text>'});
+   const lab='paint-order:stroke;stroke:var(--card);stroke-width:4px;stroke-linejoin:round;',m=Math.round(n/2),A=c[m][0],Dn=c[m][4];let j=m;while(j<=n&&c[j][4]<A)j++;
+   s+='<line x1="'+px(m)+'" x2="'+px(m)+'" y1="'+py(A)+'" y2="'+py(Dn)+'" style="stroke:var(--ink);stroke-width:2"/><text x="'+(px(m)-6)+'" y="'+((py(A)+py(Dn))/2+4)+'" text-anchor="end" style="'+lab+'fill:var(--ink);font-size:13px;font-weight:700">WIP '+(A-Dn)+' sp</text>';
+   if(j<=n&&j>m)s+='<line x1="'+px(m)+'" x2="'+px(j)+'" y1="'+py(A)+'" y2="'+py(A)+'" style="stroke:var(--ink);stroke-width:2;stroke-dasharray:5 3"/><text x="'+((px(m)+px(j))/2)+'" y="'+(py(A)-6)+'" text-anchor="middle" style="'+lab+'fill:var(--ink);font-size:13px;font-weight:700">'+Math.round((j-m)*2)+' phút</text>';
+   const clk=i=>{const mm=(i0+i)*2;return String(7+Math.floor(mm/60)).padStart(2,'0')+':'+String(mm%60).padStart(2,'0')},xl=zm?[0,n/2,n].map(i=>[i,clk(i)]):z.T<FLOW.T?[[0,'07:00'],[n/2,'07:30'],[n,'08:00']]:[[0,'07h'],[n/4,'09h'],[n/2,'11h'],[3*n/4,'13h'],[n,'15h']];xl.forEach(([i,t])=>{s+='<text x="'+px(i)+'" y="'+(Hh-14)+'" text-anchor="middle" style="fill:var(--mut);font-size:12px">'+t+'</text>'});
    return s+'</svg>'}
   function anal(){const C=ch(),r=d.res[d.ch]||{},b=fresh2(r.push)?r.push:null,p=fresh2(r.pull)?r.pull:null,A=$('fA'),V=$('fV'),Mo=$('fMo');if(!A)return;
    const nmP=C.man?'Tự tay thả':C.pushOnly?'Đẩy có điều khiển':'Kéo',runs=[b&&['Đẩy',b],p&&[nmP,p]].filter(Boolean);
    if(!runs.length){[A,V,Mo].forEach(e=>e.classList.add('hidden'));return}
    A.classList.remove('hidden');const top=Math.max(10,...runs.map(([,z])=>z.cfd[z.cfd.length-1][0]));const ts=Math.ceil(top/(top>400?100:top>150?50:20))*(top>400?100:top>150?50:20);
-   A.innerHTML='<div class="lab">Biểu đồ dòng tích lũy (CFD)</div><p class="note">Đường cam là số sp đã thả vào chuyền, đường xanh là số sp đã xong. Mỗi dải màu là hàng đang nằm ở một công đoạn, dải cam là Sơn. Khoảng cách dọc giữa hai đường là WIP, khoảng ngang là thời gian một sp đi hết chuyền.</p>'+
-    '<div class="two">'+runs.map(([nm,z])=>'<div class="dplot"><b>'+nm+'</b>'+cfdSvg(z,ts,nm)+'</div>').join('')+'</div><div class="wleg"><span><i class="sq" style="background:color-mix(in srgb,var(--blue) 18%,var(--card))"></i>Cắt</span><span><i class="sq" style="background:color-mix(in srgb,var(--blue) 34%,var(--card))"></i>Gia công</span><span><i class="sq" style="background:color-mix(in srgb,var(--push) 45%,var(--card))"></i>Sơn</span><span><i class="sq" style="background:color-mix(in srgb,var(--blue) 52%,var(--card))"></i>Đóng gói</span></div>'+
+   const zm=d.cfdZ!==false;A.innerHTML='<div class="lab">Biểu đồ dòng tích lũy (CFD)</div><div class="seg sm2" id="fZ"><button data-z="1" aria-pressed="'+zm+'">Phóng to 1 giờ giữa ca</button><button data-z="0" aria-pressed="'+!zm+'">Cả ca</button></div><p class="note">Đường cam là số sp đã thả vào chuyền, đường xanh là số sp đã xong. Mỗi dải màu là hàng đang nằm ở một công đoạn, dải cam là Sơn. Khoảng cách dọc giữa hai đường là WIP, khoảng ngang là thời gian một sp đi hết chuyền.</p>'+
+    '<div class="two">'+runs.map(([nm,z])=>'<div class="dplot"><b>'+nm+'</b>'+cfdSvg(z,ts,nm,zm)+'</div>').join('')+'</div><div class="wleg"><span><i class="sq" style="background:color-mix(in srgb,var(--blue) 18%,var(--card))"></i>Cắt</span><span><i class="sq" style="background:color-mix(in srgb,var(--blue) 34%,var(--card))"></i>Gia công</span><span><i class="sq" style="background:color-mix(in srgb,var(--push) 45%,var(--card))"></i>Sơn</span><span><i class="sq" style="background:color-mix(in srgb,var(--blue) 52%,var(--card))"></i>Đóng gói</span></div>'+
     '<p class="note">Định luật Little đọc thẳng trên hình: '+runs.map(([nm,z])=>nm+' có WIP trung bình '+H.fmt(z.wipAvg)+' sp, làm '+H.fmt(z.th)+' sp/giờ, nên lead time ≈ '+H.fmt(z.wipAvg/z.th*60)+' phút').join('; ')+'.</p>';
    const vr=runs.filter(([,z])=>z.va);if(vr.length){V.classList.remove('hidden');
     const mx=Math.max(...vr.map(([,z])=>z.va.lt)),seg=(w,c,t)=>w>0?'<i style="width:'+(w/mx*100).toFixed(2)+'%;background:'+c+'" title="'+t+'"></i>':'';
@@ -914,6 +916,7 @@ LV[1]=(()=>{
    if(t.closest('#fNew')){d.seed=1+Math.floor(Math.random()*9000);ctx.save();seed();ctx.hideDebrief();fresh();draw();robBox();return}
    const pq=t.closest('[data-pq]');if(pq){const pk=d.ch+'_'+d.mode;d.pred=d.pred||{};const P=d.pred[pk]=d.pred[pk]||{};P[pq.dataset.pq]=+pq.dataset.pv;ctx.save();predBox();return}
    if(t.closest('#fRel')||t.closest('#fRel5')){if(!S||S.c.mode!=='man'||S.fin)return;if(S.t===0&&!running)play();const n=t.closest('#fRel5')?5:1;if(S.t<S.T)for(let k=0;k<n;k++)S.c.rt.push(S.t);if(!running){S.step();draw()}else relNote();return}
+   const zb=t.closest('#fZ [data-z]');if(zb){d.cfdZ=zb.dataset.z==='1';ctx.save();anal();return}
    if(t.closest('#fCsv')){csv();return}
    if(t.closest('#fCopy')){copySum();return}
    if(t.closest('#fPlay'))play();else if(t.closest('#fFF'))ff();else if(t.closest('#fRs')){fresh();draw()}});
