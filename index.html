@@ -343,10 +343,10 @@ body.inlv .bar{position:sticky;top:0;z-index:30;background:var(--bg);padding:10p
 /* luật chơi gọn */
 .mission{padding:0;border:0;background:none}
 .mission details.rules{margin:12px 0 14px}
-.rules summary{display:flex;align-items:center;gap:10px;min-height:32px;list-style:none}
-.rules summary::-webkit-details-marker{display:none}
-.rules summary::before{content:'';width:9px;height:9px;border-right:2px solid var(--mut);border-bottom:2px solid var(--mut);transform:rotate(-45deg);transition:transform .15s;flex:none;margin-right:2px}
-.rules[open] summary::before{transform:rotate(45deg)}
+.rules summary,#lxK>summary{display:flex;align-items:center;gap:10px;min-height:32px;list-style:none}
+.rules summary::-webkit-details-marker,#lxK>summary::-webkit-details-marker{display:none}
+.rules summary::before,#lxK>summary::before{content:'';width:9px;height:9px;border-right:2px solid var(--mut);border-bottom:2px solid var(--mut);transform:rotate(-45deg);transition:transform .15s;flex:none;margin-right:2px}
+.rules[open] summary::before,#lxK[open]>summary::before{transform:rotate(45deg)}
 .rules summary .rs{font-weight:500;color:var(--mut);font-size:14px}
 .rules .rbody{margin-top:10px}
 .rules .rbody p{margin:0 0 8px}
@@ -2481,7 +2481,7 @@ function celebrate(n,prev,s){
  const msg=s===3?'Hoàn thành màn '+n+'!':'Bạn đạt '+s+' sao ở màn '+n;
  const sub=s===3?'Đủ 3 sao. Thử màn tiếp theo nhé.':'Đọc tổng kết để biết cách lên '+(s+1)+' sao.';
  t.innerHTML='<span class="ts">'+[0,1,2].map(i=>i<s?'<u>★</u>':'<i>★</i>').join('')+'</span><div><b>'+msg+'</b><span>'+sub+'</span></div>';
- document.body.appendChild(t);toastT=setTimeout(()=>{t.remove()},4200);t.addEventListener('click',()=>t.remove());
+ document.body.appendChild(t);toastT=setTimeout(()=>{t.remove()},6500);t.addEventListener('click',()=>t.remove());
 }
 let cur=null;
 function navHtml(n){return (n>1?'<button class="btn" data-go="man-'+(n-1)+'">← Màn '+(n-1)+'</button>':'<span></span>')+(n<LEVELS.length?'<button class="btn pri" data-go="man-'+(n+1)+'">Màn '+(n+1)+': '+LEVELS[n].t+' →</button>':'<button class="btn" data-go="">Về danh sách màn</button>')}
