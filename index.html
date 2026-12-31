@@ -2356,9 +2356,9 @@ const makeM=H=>{
  const nf=(x,d=1)=>H.fmt(x,d).replace('-','−'),cm=(x,d=0)=>nf(x,d)+' cm';
  const dev=x=>{const r=Math.round(x);return (r>0?'+':r<0?'−':'±')+Math.abs(r)+' cm'};
  const sig=x=>{const a=Math.abs(x);const d=a===0?0:Math.max(0,Math.min(5,3-Math.floor(Math.log10(a))));return fx(a,d)};
- const sg=x=>(x<0?'− ':'+ ')+sig(x);
+ const sg=x=>(x<0?'−\u00a0':'+\u00a0')+sig(x);
  const pv=p=>isNaN(p)?'*':fx(p,3),tv=t=>isNaN(t)?'*':fx(t,2);
- const eqText=(m,noCt)=>'Khoảng cách = '+(m.b0<0?'−':'')+sig(m.b0)+' '+sg(m.b1)+' Lực '+sg(m.b2)+' Góc '+sg(m.b3)+' Lực*Góc'+(m.hasC&&!noCt?' '+sg(m.ct)+' Ct Pt':'');
+ const eqText=(m,noCt)=>'Khoảng cách = '+(m.b0<0?'−':'')+sig(m.b0)+' '+sg(m.b1)+' Lực '+sg(m.b2)+' Góc '+sg(m.b3)+' Lực*Góc'+(m.hasC&&!noCt?' '+sg(m.ct)+'\u00a0Ct\u00a0Pt':'');
  /* --- sân bắn --- */
  const GY=330,PX=0.98,PVT=[90,GY-62],AL=72,PHC=200,X0=PVT[0];
  const tip=ph=>[PVT[0]+AL*Math.cos(ph*Math.PI/180),PVT[1]-AL*Math.sin(ph*Math.PI/180)];
