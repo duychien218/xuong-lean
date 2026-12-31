@@ -2466,11 +2466,11 @@ function renderMenu(){
  const nextNo=lastOk||firstOpen;
  for(const L of LEVELS){
   if(L.tier!==tier){if(tier)h+='</div>';tier=L.tier;h+='<div class="tier">'+tier+'</div><div class="grid">'}
-  const sn=state.stars[L.no]||0,wip=sn<3&&state.lv[L.no]&&typeof state.lv[L.no]==='object'&&Object.keys(state.lv[L.no]).length>0,nx=L.no===nextNo;
+  const sn=state.stars[L.no]||0,wip=sn<3&&!!(state.ui&&state.ui.acted&&state.ui.acted[L.no]),nx=L.no===nextNo;
   h+='<button class="lv on'+(sn===3?' done':'')+(nx?' next':'')+'" data-go="man-'+L.no+'"><span class="no">Màn '+L.no+(sn===3?' · <span class="st">Đã xong</span>':nx?' · <span class="st">Nên chơi tiếp</span>':wip?' · <span class="st">Đang chơi dở</span>':'')+'</span><h3>'+L.t+'</h3><p>'+L.d+'</p><span class="foot"><span class="stars" aria-label="'+sn+' trên 3 sao">'+starStr(sn)+'</span><span class="go">'+(sn===3?'Chơi lại':wip||sn?'Chơi tiếp':'Chơi')+'</span></span></button>';
  }
  const tot=Object.values(state.stars).reduce((a,b)=>a+(b||0),0);
- const NL=nextNo?LEVELS[nextNo-1]:null,anyPlayed=tot>0||Object.keys(state.lv||{}).some(k=>state.lv[k]&&Object.keys(state.lv[k]).length);
+ const NL=nextNo?LEVELS[nextNo-1]:null,anyPlayed=tot>0||!!(state.ui&&state.ui.acted&&Object.keys(state.ui.acted).length);
  $('menu').innerHTML='<div class="progbar"><p class="prog">Bạn đã có <b>'+tot+'</b> trên '+LEVELS.length*3+' sao. Có thể chơi các màn theo bất kỳ thứ tự nào.</p><span class="pbtrack"><span style="width:'+(tot/LEVELS.length/3*100)+'%"></span></span>'+(NL?'<div class="cont"><button class="btn pri" data-go="man-'+NL.no+'">'+(anyPlayed?'Chơi tiếp':'Bắt đầu')+': Màn '+NL.no+' · '+NL.t+' →</button></div>':'')+'</div>'+h+'</div><div class="resetbox"><button class="btn" id="rst">Xóa tiến độ và chơi lại từ đầu</button></div>';
 }
 let toastT=null;
@@ -2489,7 +2489,7 @@ function mountLevel(n){
  const L=LVX[n],M=LEVELS[n-1],D=$('lxD');
  $('lxT').textContent='Màn '+n+' · '+M.t;$('lxS').innerHTML=starStr(state.stars[n]||0);
  if(!state.ui||typeof state.ui!=='object')state.ui={};if(!state.ui.rules)state.ui.rules={};state.last=n;save();
- const played=(state.stars[n]||0)>0||(state.lv[n]&&typeof state.lv[n]==='object'&&Object.keys(state.lv[n]).length>0);
+ if(!state.ui.acted)state.ui.acted={};const played=(state.stars[n]||0)>0||!!state.ui.acted[n];
  const ro=n in state.ui.rules?!!state.ui.rules[n]:!played;
  $('lxM').innerHTML='<details class="rules"'+(ro?' open':'')+'><summary>Luật chơi và điều kiện sao <span class="rs">'+(ro?'':'bấm để xem')+'</span></summary><div class="rbody">'+L.goal+'<ul class="starlist">'+L.stars.map((t,i)=>'<li><b>'+'★'.repeat(i+1)+'</b>'+t+'</li>').join('')+'</ul></div></details>';
  const RD=$('lxM').querySelector('details');RD.addEventListener('toggle',()=>{state.ui.rules[n]=RD.open;RD.querySelector('.rs').textContent=RD.open?'':'bấm để xem';save()});
@@ -2497,6 +2497,7 @@ function mountLevel(n){
  D.classList.add('hidden');D.innerHTML='';$('lxN').innerHTML=navHtml(n);
  const data=state.lv[n]&&typeof state.lv[n]==='object'?state.lv[n]:(state.lv[n]={});
  const ob=$('lxB'),nb=ob.cloneNode(false);ob.replaceWith(nb);
+ const act=e=>{if(state.ui.acted[n])return;const b=e.target.closest('button,input,select,[data-fc]');if(b&&!b.closest('.chtabs')){state.ui.acted[n]=1;save()}};nb.addEventListener('click',act);nb.addEventListener('change',act);
  const ctx={body:nb,data,save,
   done(s,html){const prev=state.stars[n]||0;if(s>prev)state.stars[n]=s;save();$('lxS').innerHTML=starStr(state.stars[n]||0);if(s>prev)celebrate(n,prev,s);
    if(html!=null){const was=D.classList.contains('hidden');D.innerHTML=html;D.classList.remove('hidden');if(was){D.classList.remove('flash');void D.offsetWidth;D.classList.add('flash')}
