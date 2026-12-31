@@ -2358,7 +2358,7 @@ const makeM=H=>{
  const sig=x=>{const a=Math.abs(x);const d=a===0?0:Math.max(0,Math.min(5,3-Math.floor(Math.log10(a))));return fx(a,d)};
  const sg=x=>(x<0?'− ':'+ ')+sig(x);
  const pv=p=>isNaN(p)?'*':fx(p,3),tv=t=>isNaN(t)?'*':fx(t,2);
- const eqText=m=>'Khoảng cách = '+(m.b0<0?'−':'')+sig(m.b0)+' '+sg(m.b1)+' Lực '+sg(m.b2)+' Góc '+sg(m.b3)+' Lực*Góc'+(m.hasC?' '+sg(m.ct)+' Ct Pt':'');
+ const eqText=(m,noCt)=>'Khoảng cách = '+(m.b0<0?'−':'')+sig(m.b0)+' '+sg(m.b1)+' Lực '+sg(m.b2)+' Góc '+sg(m.b3)+' Lực*Góc'+(m.hasC&&!noCt?' '+sg(m.ct)+' Ct Pt':'');
  /* --- sân bắn --- */
  const GY=330,PX=0.98,PVT=[90,GY-62],AL=72,PHC=200,X0=PVT[0];
  const tip=ph=>[PVT[0]+AL*Math.cos(ph*Math.PI/180),PVT[1]-AL*Math.sin(ph*Math.PI/180)];
@@ -2532,11 +2532,11 @@ const makeM=H=>{
    let s='<div class="box"><div class="lab">Bước 4 · Thùng đặt ngẫu nhiên · lượt '+Math.min(NT,tg.i+1)+' / '+NT+' · trúng '+hits+'</div>';
    if(!over){const T=tg.T[tg.i],c=calc(m,T),lim=d.hm==='A'?[AMIN,AMAX]:[FMIN,FMAX],hv=d.hm==='A'?d.hold.A:d.hold.F;
     s+='<p>Thùng đang ở <b>'+T+' cm</b>. Dùng phương trình để tính, rồi bấm <b>Bắn</b> ở trên. Mỗi thùng chỉ được bắn một lần.</p>'+
-     '<div class="eq">'+eqText(m)+'</div>'+
+     '<div class="eq">'+eqText(m,1)+'</div>'+(m.hasC?'<p class="note">Đã bỏ số hạng Ct Pt vì ở điểm góc Ct Pt = 0.</p>':'')+
      '<div class="seg sm" id="dHm" style="margin-top:10px"><button data-hm="A" aria-pressed="'+(d.hm==='A')+'">Giữ góc, tính lực</button><button data-hm="F" aria-pressed="'+(d.hm==='F')+'">Giữ lực, tính góc</button></div>'+
      '<label class="sl" style="margin-top:8px"><span>'+(d.hm==='A'?'Góc giữ cố định':'Lực giữ cố định')+'</span><b>'+nf(hv,1)+(d.hm==='A'?'°':' %')+'</b><input type="range" id="dHv" min="'+lim[0]+'" max="'+lim[1]+'" step="0.5" value="'+hv+'" aria-label="'+(d.hm==='A'?'Góc giữ cố định':'Lực giữ cố định')+'"></label>'+
      '<p class="calc" id="dCalc">'+c.txt+'</p>'+(c.w?'<p class="warn">'+c.w+'</p>':'')+
-     '<div class="btns">'+(tg.shot?'<button class="btn pri" id="dNT">'+(tg.i+1<NT?'Thùng tiếp theo':'Xem kết quả')+'</button>':'<button class="btn" id="dPut"'+(c.ok?'':' disabled')+'>Đưa '+(d.hm==='A'?'lực':'góc')+' vừa tính vào máy</button>')+'</div>'+
+     '<div class="btns">'+(tg.shot?'<button class="btn pri" id="dNT">'+(tg.i+1<NT?'Thùng tiếp theo':'Xem kết quả')+'</button>':'<button class="btn" id="dPut"'+(c.ok?'':' disabled')+'>Đưa '+(d.hm==='A'?'lực':'góc')+' vừa tính vào máy</button><button class="btn pri" id="dFire2">Bắn vào thùng '+(tg.i+1)+'</button>')+'</div>'+
      '<div class="dplot" style="max-width:520px;margin-top:10px">'+contour(m,des,{T,pt:{F:c.F,A:c.A}})+'<p class="note">Đường cam là mọi cặp lực và góc mà phương trình dự đoán rơi đúng '+T+' cm. Chấm vàng là cặp bạn vừa tính.</p></div>'}
    else s+='<p>Bạn trúng <b>'+hits+' / '+NT+'</b> thùng.'+(hits>=4?' Phương trình làm được việc.':hits>=3?' Khá tốt.':' Xem lại phương trình: có độ cong hay ngoại suy không?')+'</p><div class="btns"><button class="btn pri" id="dNS">Chơi 5 thùng mới</button></div>';
    if(tg.res.length)s+='<div class="scroll" style="margin-top:10px"><table class="tbl"><thead><tr><th>Thùng</th><th class="num">Vị trí</th><th class="num">Lực</th><th class="num">Góc</th><th class="num">Rơi ở</th><th class="num">Lệch</th><th></th></tr></thead><tbody>'+tg.res.map((r,i)=>'<tr><td>'+(i+1)+'</td><td class="num">'+r.T+' cm</td><td class="num">'+nf(r.F,1)+' %</td><td class="num">'+nf(r.A,1)+'°</td><td class="num">'+cm(r.d)+'</td><td class="num">'+dev(r.d-r.T)+'</td><td>'+(r.hit?'Trúng':'Trượt')+'</td></tr>').join('')+'</tbody></table></div>';
@@ -2563,12 +2563,13 @@ const makeM=H=>{
    const ap=$('dApply');if(ap)ap.onclick=()=>{if(M.checkDes(d.ed).length)return;d.des={...d.ed};d.runs=M.runsOf(d.des,d.seed+d.set*13);d.tg=null;d.hold={A:(d.des.al+d.des.ah)/2,F:(d.des.fl+d.des.fh)/2};['q1','q2','q3'].forEach(k=>delete d[k]);ctx.save();ctx.hideDebrief();panel()};
    const ud=$('dUndo');if(ud)ud.onclick=()=>{d.ed={...d.des};ctx.save();panel()};
    const nx=$('dNext');if(nx)nx.onclick=runNext;const nx2=$('dNext2');if(nx2)nx2.onclick=runNext;
-   function runNext(){const r=d.runs.find(x=>x.d==null);if(!r)return;d.F=r.F;d.A=r.A;sliders();r.d=fire(r.F,r.A);d.last={F:r.F,A:r.A,d:r.d};ctx.save();result(d.last,curT(),r);animate(d.last);afterRun();panel()}
-   const al=$('dAll');if(al)al.onclick=()=>{let r,lr;while((r=d.runs.find(x=>x.d==null))){r.d=fire(r.F,r.A);d.last={F:r.F,A:r.A,d:r.d};lr=r}d.F=d.last.F;d.A=d.last.A;sliders();ctx.save();result(d.last,curT(),lr);phase='shot';draw();afterRun();panel()};
+   function runNext(){const r=d.runs.find(x=>x.d==null);if(!r)return;d.F=r.F;d.A=r.A;sliders();r.d=fire(r.F,r.A);d.last={F:r.F,A:r.A,d:r.d,run:r.run};ctx.save();result(d.last,curT(),r);animate(d.last);afterRun();panel()}
+   const al=$('dAll');if(al)al.onclick=()=>{let r,lr;while((r=d.runs.find(x=>x.d==null))){r.d=fire(r.F,r.A);d.last={F:r.F,A:r.A,d:r.d,run:r.run};lr=r}d.F=d.last.F;d.A=d.last.A;sliders();ctx.save();result(d.last,curT(),lr);phase='shot';draw();afterRun();panel()};
    ['q1','q2','q3'].forEach(k=>{const m=fit();if(m)bindQuiz(P,ctx,k,quizzes(m,d.des,d.runs)[+k[1]-1],()=>stars())});
    const hm=$('dHm');if(hm)hm.onclick=e=>{const b=e.target.closest('[data-hm]');if(b){d.hm=b.dataset.hm;ctx.save();panel()}};
    const hv=$('dHv');if(hv){hv.oninput=()=>{d.hold[d.hm]=+hv.value;const m=fit(),c=calc(m,d.tg.T[d.tg.i]);hv.previousElementSibling.textContent=nf(+hv.value,1)+(d.hm==='A'?'°':' %');$('dCalc').innerHTML=c.txt};hv.onchange=()=>{ctx.save();panel()}}
    const pu=$('dPut');if(pu)pu.onclick=()=>{const m=fit(),c=calc(m,d.tg.T[d.tg.i]);if(!c.ok)return;d.F=Math.round(c.F*2)/2;d.A=Math.round(c.A*2)/2;d.tg.calc={F:c.F,A:c.A};phase='aim';sliders();draw();ctx.save();$('dRes').innerHTML='Đã chỉnh máy: lực '+nf(d.F,1)+' %, góc '+nf(d.A,1)+'°. Phương trình dự đoán rơi ở '+cm(m.pred(d.F,d.A),1)+'. Bấm Bắn vào thùng.'};
+   const f2=$('dFire2');if(f2)f2.onclick=()=>{const b=$('dF');if(b&&b.scrollIntoView){const r=b.getBoundingClientRect();if(r.top<60||r.bottom>innerHeight)b.closest('.box').scrollIntoView({behavior:H.smooth(),block:'start'})}shoot()};
    const nt=$('dNT');if(nt)nt.onclick=()=>{d.tg.i++;d.tg.shot=null;d.tg.calc=null;phase='aim';ctx.save();draw();result(null);panel()};
    const ns=$('dNS');if(ns)ns.onclick=()=>{newSet();phase='aim';ctx.save();draw();result(null);panel()}}
   function afterRun(){if(d.runs.every(r=>r.d!=null))stars()}
@@ -2576,7 +2577,7 @@ const makeM=H=>{
   $('dS').onclick=e=>{const b=e.target.closest('[data-st]');if(b&&!b.disabled)go(+b.dataset.st)};
   const onS=(el,k)=>{el.oninput=()=>{d[k]=+el.value;sliders();phase='aim';draw()};el.onchange=()=>ctx.save()};onS($('dFr'),'F');onS($('dAr'),'A');
   $('dFire').onclick=shoot;
-  sliders();draw();result(d.step===4?null:d.last,FIX);panel();if(fit())stars();
+  sliders();draw();result(d.step===4?null:d.last,FIX,d.last&&d.last.run?d.last:null);panel();if(fit())stars();
   return ()=>cancelAnimationFrame(raf)}
  }})();
 
