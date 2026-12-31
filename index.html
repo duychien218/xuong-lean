@@ -453,6 +453,10 @@ button.tid{border:0;cursor:pointer;padding:0}.task.sel{background:var(--soft);bo
 .rcb.on{border-color:var(--blue);background:var(--soft)}.rcb .rt{height:10px;background:var(--line);border-radius:5px;overflow:hidden}.rcb .rt i{display:block;height:100%;background:var(--blue)}.rcb .rv{font-size:12px;color:var(--mut);white-space:nowrap}
 @media (max-width:560px){.rcb{grid-template-columns:1fr auto}.rcb .rt{grid-column:1/-1;grid-row:2}}
 /* hết màn 9 */
+/* màn 10 · nhật ký, dừng ngắn, chu kỳ, TEEP, so sánh, họp đầu ca */
+.olog select{font:inherit;font-size:13px;padding:6px;border:1.5px solid var(--line);border-radius:6px;background:var(--card);color:var(--ink);max-width:14em}
+.olog td{vertical-align:middle}#oZ .tog{display:flex;gap:8px;align-items:flex-start;margin:6px 0;font-size:15px}
+/* hết màn 10 */
 .guide{background:var(--soft);border-radius:10px;padding:10px 12px;font-size:15px;margin:10px 0 0}
 .opsrow{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:4px;margin-bottom:8px}.opc{display:grid;grid-template-columns:1fr;justify-items:center;gap:2px;background:var(--bg);border-radius:8px;padding:4px 2px;font-size:12px}.opc.off{opacity:.45}.opc b{font-size:16px}.opc button{width:100%;min-height:34px;border-radius:6px;border:1px solid var(--line);background:var(--card);font-weight:800;font-size:16px}.opc button:disabled{opacity:.35}
 .kpi b.bad{color:var(--red)}
@@ -3542,19 +3546,145 @@ function makeOEE(){
  const RN=['Đo OEE','Phân loại và Pareto','Điều tra nguyên nhân','Chọn cải tiến'];
  const raw=M=>{const r=O.oee(M,[]);return {run:r.run,total:Math.round(r.total),rs:Math.round(M.m[4]/O.ICT),rp:Math.round(M.m[5]/O.ICT),good:Math.round(r.goodN)}};
  const rec=(o,o0,b)=>b>o0?Math.max(0,Math.min(1,(o-o0)/(b-o0))):1;
+ /* ===== thư viện các thử thách mở rộng màn 10 ===== */
+ const L6=['Hỏng máy, dừng không kế hoạch','Chuyển đổi, cài đặt, vệ sinh','Dừng ngắn','Chạy chậm','Phế phẩm trong sản xuất','Phế phẩm lúc khởi động'],L6F=['A','A','P','P','Q','Q'];
+ /* 1. Nhật ký máy: 12 dòng, mỗi dòng một tổn thất. m: phút (hoặc phút quy đổi) */
+ const LOG=[{t:'07:05',n:'Đổi khuôn từ mã A sang mã B',m:24,c:1},{t:'07:29',n:'18 sp đầu sau đổi khuôn bị co ngót, loại bỏ',m:9,c:5},{t:'08:10',n:'Kẹt phôi ở máng cấp, công nhân gỡ trong 50 giây',m:0.8,c:2},
+  {t:'08:42',n:'Hỏng bơm thủy lực, bảo trì thay bơm',m:35,c:0},{t:'09:30',n:'Khuôn nóng, giảm tốc còn 36 giây mỗi sp trong 90 phút',m:15,c:3},{t:'10:15',n:'Cảm biến báo sai, dừng 40 giây rồi chạy lại',m:0.7,c:2},
+  {t:'10:40',n:'Hết hạt nhựa, chờ xe nâng mang tới 12 phút',m:12,c:0},{t:'11:20',n:'Vệ sinh mặt khuôn theo quy định giữa ca',m:10,c:1},{t:'13:05',n:'8 sp nứt chân đế giữa ca',m:4,c:4},
+  {t:'13:50',n:'Người đứng máy đi họp đột xuất, máy chờ 6 phút',m:6,c:0},{t:'14:20',n:'Kẹt phôi lặp lại 9 lần, mỗi lần dưới 1 phút',m:7,c:2},{t:'14:45',n:'Chỉnh lại thông số áp lực, chạy thử 6 sp hỏng',m:3,c:5}];
+ function logOEE(cls){const P=450;let a=0,p=0,q=0;LOG.forEach((e,i)=>{const f=L6F[cls[i]??e.c];if(f==='A')a+=e.m;else if(f==='P')p+=e.m;else q+=e.m});const run=P-a,net=run-p,good=net-q;return {A:run/P,P:net/run,Q:good/net,O:good/P}}
+ /* 2. Dừng ngắn bị bỏ sót: sổ tay chỉ ghi dừng từ 5 phút; bộ đếm ghi mọi lần dừng */
+ const MS={plan:450,co:30,brk:[25,15,10],micro:{n:70,avg:0.9},slow:12,q:14};
+ function msView(auto){const mic=MS.micro.n*MS.micro.avg,bk=MS.brk.reduce((a,b)=>a+b,0),seen=auto?mic:0;
+  const down=MS.co+bk+seen,run=MS.plan-down,net=MS.plan-MS.co-bk-mic-MS.slow,good=net-MS.q;
+  return {A:run/MS.plan,P:net/run,Q:good/net,O:good/MS.plan,par:[['Hỏng máy',bk],['Chuyển đổi',MS.co],['Dừng ngắn',seen],['Chạy chậm',MS.slow+(mic-seen)],['Phế phẩm',MS.q]]}}
+ const MSP=[{k:'pump',n:'Thay bơm, bảo trì phòng ngừa (hỏng máy)'},{k:'chute',n:'Sửa máng cấp phôi hay kẹt (dừng ngắn)'},{k:'speed',n:'Tăng tốc độ máy (chạy chậm)'}],MST=[{k:'0',n:'Không cần ghi lý do'},{k:'2',n:'Dừng từ 2 phút phải ghi mã lý do'},{k:'10',n:'Dừng từ 10 phút phải ghi mã lý do'}];
+ /* 3. Chu kỳ chuẩn: 360 phút chạy, 568 sp */
+ const ICTO=[{s:30,n:'30 giây: chu kỳ thiết kế của máy'},{s:32,n:'32 giây: nhanh nhất từng đạt'},{s:38,n:'38 giây: trung bình tháng trước'},{s:40,n:'40 giây: chu kỳ trong kế hoạch sản xuất'}],ICR={run:360,cnt:568,good:556,plan:450};
+ const ictView=s=>{const P=ICR.cnt*s/60/ICR.run,A=ICR.run/ICR.plan,Q=ICR.good/ICR.cnt;return {A,P,Q,O:A*P*Q}};
+ const ICTQ={q:'Với chu kỳ thiết kế 30 giây, tổn thất tốc độ (chạy chậm và dừng ngắn) trong 360 phút chạy là bao nhiêu phút?',a:[38,76,90,12],ok:1};
+ /* 4. OEE và TEEP trong một tuần */
+ const TP={cal:10080,sched:5760,items:[{n:'Nghỉ ăn ca',m:360,ok:'x'},{n:'Không có đơn (ca đêm, chủ nhật)',m:4320,ok:'x'},{n:'Bảo trì định kỳ theo kế hoạch',m:240,ok:'x'},{n:'Đổi khuôn',m:300,ok:'i'},{n:'Chờ vật tư',m:180,ok:'i'},{n:'Vệ sinh khuôn giữa ca',m:120,ok:'i'}],other:{bk:300,perf:400,q:150}};
+ /* tính rõ: thời gian hữu ích cố định, chỉ mẫu số OEE đổi theo cách phân loại */
+ const TPV=(()=>{const lossAll=TP.items.slice(2).reduce((a,x)=>a+x.m,0)+TP.other.bk+TP.other.perf+TP.other.q+TP.items[0].m;return {good:TP.sched-lossAll}})();
+ function tpView(cls){let ex=0;TP.items.forEach((it,i)=>{if(i===1)return;if((cls[i]||'i')==='x')ex+=it.m});const planT=TP.sched-ex+((cls[1]||'x')==='i'?TP.items[1].m:0);return {planT,O:TPV.good/planT,T:TPV.good/TP.cal}}
+ /* 5. So sánh hai nhà máy */
+ const PL={A:{rep:{A:0.9,P:0.97,Q:0.94},fix:[{k:'co',n:'Tính đổi khuôn vào thời gian kế hoạch (nhà máy A đang coi là dừng có kế hoạch)',d:{A:0.78}},{k:'ict',n:'Dùng chu kỳ thiết kế 30 giây thay cho 40 giây',d:{P:0.80}},{k:'rw',n:'Không tính hàng sửa lại là hàng tốt ngay lần đầu',d:{Q:0.90}}]},B:{A:0.86,P:0.88,Q:0.94}};
+ function plView(on){const r={...PL.A.rep};PL.A.fix.forEach(f=>{if(on[f.k])Object.assign(r,f.d)});r.O=r.A*r.P*r.Q;return r}
+ /* 6. Họp đầu ca 10 ngày */
+ const DM0=[40,30,35,30,12,10],DMN=['Hỏng máy','Chuyển đổi','Dừng ngắn','Chạy chậm','Phế phẩm khởi động','Phế phẩm sản xuất'];
+ function dmRun(picks){let m=DM0.slice();const o=[];for(let d=0;d<10;d++){const p=picks[d];m=m.map((x,i)=>i===p?x*0.7:Math.min(DM0[i]*1.2,x*1.03));const tot=m.reduce((a,b)=>a+b,0);o.push((450-tot)/450)}return {o,m}}
+ const dmGreedy=()=>{const picks=[];let m=DM0.slice();for(let d=0;d<10;d++){let b=0;m.forEach((x,i)=>{if(x>m[b])b=i});picks.push(b);m=m.map((x,i)=>i===b?x*0.7:Math.min(DM0[i]*1.2,x*1.03))}return picks};
  return {O,RS,rec,raw,
- goal:'<p>Máy ép chạy ca 480 phút, nghỉ 30 phút, còn 450 phút kế hoạch. Chu kỳ chuẩn là 30 giây mỗi sp. Bạn đi qua 4 vòng: <b>đo</b> OEE từ dữ liệu ca, <b>phân loại</b> sáu tổn thất lớn và xem Pareto, <b>điều tra</b> nguyên nhân, rồi <b>chọn cải tiến</b> trong ngân sách '+O.BUD+' điểm. Có 4 máy cùng OEE 64,4% nhưng tổn thất nằm ở chỗ khác nhau, nên mỗi máy cần một chiến lược riêng.</p>',
+ goal:'<p>Máy ép chạy ca 480 phút, nghỉ 30 phút, còn 450 phút kế hoạch. Chu kỳ chuẩn là 30 giây mỗi sp. Bạn đi qua 4 vòng: <b>đo</b> OEE từ dữ liệu ca, <b>phân loại</b> sáu tổn thất lớn và xem Pareto, <b>điều tra</b> nguyên nhân, rồi <b>chọn cải tiến</b> trong ngân sách '+O.BUD+' điểm. Có 4 máy cùng OEE 64,4% nhưng tổn thất nằm ở chỗ khác nhau, nên mỗi máy cần một chiến lược riêng.</p><p>Có thêm 6 thử thách: phân loại từ nhật ký máy, dừng ngắn bị bỏ sót, chọn chu kỳ chuẩn, OEE và TEEP, so sánh hai nhà máy, họp đầu ca theo số liệu.</p>',
  stars:['Xếp đúng ít nhất 5 trên 6 tổn thất','Xếp đúng cả 6 và điểm hồi phục ít nhất 70%','Xếp đúng cả 6 và điểm hồi phục ít nhất 95%'],
- know:'<p><b>OEE</b> = Sẵn sàng × Hiệu suất × Chất lượng.</p><ul><li><b>Sẵn sàng</b> = Thời gian chạy ÷ Thời gian kế hoạch. Mất do hỏng máy và chuyển đổi.</li><li><b>Hiệu suất</b> = (Tổng số sp × Chu kỳ chuẩn) ÷ Thời gian chạy. Mất do dừng ngắn và chạy chậm. Dừng ngắn là máy có dừng thật, chỉ vài giây tới vài phút như kẹt phôi hay cảm biến bị che. Việc xếp nó vào Hiệu suất là theo quy ước đo của nhà máy, nên cần một ngưỡng rõ ràng để không tính trùng với hỏng máy.</li><li><b>Chất lượng</b> = Sp tốt ÷ Tổng số sp. Mất do phế phẩm khi khởi động và trong sản xuất. Phút phế phẩm là thời gian tương đương: số sp lỗi × chu kỳ chuẩn.</li></ul><p><b>Thời gian sản xuất hữu ích</b> = thời gian kế hoạch trừ mọi tổn thất. Nó bằng số sp tốt × chu kỳ chuẩn.</p><p>85% hay được nhắc như mức tham chiếu cho máy sản xuất hàng loạt, nhưng mục tiêu nên dựa trên tổn thất và tiềm năng của chính máy đó. OEE là công cụ để nhìn thấy tổn thất, không phải mục tiêu cuối cùng: máy chạy OEE cao mà làm ra hàng vượt nhu cầu thì vẫn là lãng phí.</p><p><b>Điểm hồi phục</b> = (OEE của bạn − OEE ban đầu) ÷ (OEE tốt nhất trong ngân sách khi điều tra đúng chỗ − OEE ban đầu).</p>',
+ know:'<p><b>OEE</b> = Sẵn sàng × Hiệu suất × Chất lượng.</p><ul><li><b>Sẵn sàng</b> = Thời gian chạy ÷ Thời gian kế hoạch. Mất do hỏng máy và chuyển đổi.</li><li><b>Hiệu suất</b> = (Tổng số sp × Chu kỳ chuẩn) ÷ Thời gian chạy. Mất do dừng ngắn và chạy chậm. Dừng ngắn là máy có dừng thật, chỉ vài giây tới vài phút như kẹt phôi hay cảm biến bị che. Việc xếp nó vào Hiệu suất là theo quy ước đo của nhà máy, nên cần một ngưỡng rõ ràng để không tính trùng với hỏng máy.</li><li><b>Chất lượng</b> = Sp tốt ÷ Tổng số sp. Mất do phế phẩm khi khởi động và trong sản xuất. Phút phế phẩm là thời gian tương đương: số sp lỗi × chu kỳ chuẩn.</li></ul><p><b>Thời gian sản xuất hữu ích</b> = thời gian kế hoạch trừ mọi tổn thất. Nó bằng số sp tốt × chu kỳ chuẩn.</p><p>85% hay được nhắc như mức tham chiếu cho máy sản xuất hàng loạt, nhưng mục tiêu nên dựa trên tổn thất và tiềm năng của chính máy đó. OEE là công cụ để nhìn thấy tổn thất, không phải mục tiêu cuối cùng: máy chạy OEE cao mà làm ra hàng vượt nhu cầu thì vẫn là lãng phí.</p><p><b>Điểm hồi phục</b> = (OEE của bạn − OEE ban đầu) ÷ (OEE tốt nhất trong ngân sách khi điều tra đúng chỗ − OEE ban đầu).</p><p><b>Những lỗi hay gặp khi tính OEE</b>: coi đổi khuôn, chờ vật tư là dừng có kế hoạch; lấy tốc độ trung bình làm chu kỳ chuẩn; không ghi được dừng ngắn; so OEE giữa các máy, nhà máy khác nhau; chỉ nhìn con số tổng; theo dõi mà không hành động.</p><p><b>TEEP</b> = OEE × tỷ lệ thời gian kế hoạch trên toàn bộ thời gian lịch. TEEP cho biết còn bao nhiêu năng lực nếu chạy thêm ca, và không bị ảnh hưởng bởi cách xếp loại dừng có kế hoạch.</p><p class="note"><b>Nguồn tham khảo:</b> Vorne (oee.com), bài về sáu tổn thất lớn và cách xử lý; Evocon, 8 lỗi tính OEE hay gặp; IBM, bài so sánh OEE và TEEP; M. Bengtsson (2020), Using a game-based learning approach in teaching overall equipment effectiveness, Journal of Quality in Maintenance Engineering; S. Nakajima, Introduction to TPM (1988).</p>',
  talk:['OEE của máy quan trọng nhất ở xưởng mình là bao nhiêu? Đo từ số sp hay từ sổ ghi dừng máy?','Trong sáu tổn thất lớn, tổn thất nào lớn nhất ở máy đó? Đã điều tra nguyên nhân chưa?','Dừng ngắn dưới bao nhiêu phút thì xưởng mình xếp vào Hiệu suất?'],
  mount(ctx){
   const d=ctx.data;if(d.v!==2){for(const k of Object.keys(d))delete d[k];d.v=2}
   d.mc=d.mc||'D';d.s=d.s||{};d.rate=!!d.rate;
   const S=()=>d.s[d.mc]||(d.s[d.mc]={r:1,q:{},cls:{},inv:[],buy:[]}),M=()=>O.MACH.find(m=>m.id===d.mc);
-  ctx.body.innerHTML='<div class="chips" id="oM"></div><div class="chips chtabs" id="oR" role="tablist" style="margin-top:8px"></div>'+
+  ctx.body.innerHTML='<div class="chips chtabs" id="oZM" role="tablist" aria-label="Thử thách"></div><div id="oMain"><div class="chips" id="oM"></div><div class="chips chtabs" id="oR" role="tablist" style="margin-top:8px"></div>'+
    '<div class="box" id="oWb"><div class="lab">Thời gian của ca: từ 480 phút tới thời gian sản xuất hữu ích</div><div id="oW" class="wf"></div><div class="kpis k4"><div class="kpi"><span>Sẵn sàng</span><b id="oA">–</b></div><div class="kpi"><span>Hiệu suất</span><b id="oP">–</b></div><div class="kpi"><span>Chất lượng</span><b id="oQ">–</b></div><div class="kpi big"><span>OEE</span><b id="oO">–</b></div></div><div class="formula" id="oF"></div></div>'+
-   '<div class="box"><div class="lab" id="oH"></div><div id="oL"></div><div class="btns" id="oBt" style="margin-top:10px"></div></div>';
+   '<div class="box"><div class="lab" id="oH"></div><div id="oL"></div><div class="btns" id="oBt" style="margin-top:10px"></div></div></div><div id="oZ" hidden></div>';
   const $=id=>ctx.body.querySelector('#'+id);
+  /* ===== các thử thách mở rộng của màn 10, vẽ vào #oZ ===== */
+  d.zm=d.zm||'main';d.zx=d.zx||{};d.zst=d.zst||{};const Z=()=>$('oZ'),xs=id=>(d.zx[id]=d.zx[id]||{});
+  const MODES=[['main','4 vòng OEE'],['log','Nhật ký máy'],['ms','Dừng ngắn bị bỏ sót'],['ict','Chu kỳ chuẩn'],['tp','OEE và TEEP'],['pl','So sánh nhà máy'],['dm','Họp đầu ca']];
+  const setSt=(id,s)=>{if(s>(d.zst[id]||0)){d.zst[id]=s;zmodes()}ctx.save()};
+  const crit=a=>'<ul class="crit">'+a.map((x,k)=>'<li>'+'★'.repeat(k+1)+' '+x+'</li>').join('')+'</ul>';
+  const kp=(l,v,u)=>'<div class="kpi"><span>'+l+'</span><b>'+v+'</b>'+(u?' <small>'+u+'</small>':'')+'</div>';
+  const k4=r=>'<div class="kpis k4">'+kp('Sẵn sàng',pct(r.A))+kp('Hiệu suất','<span'+(r.P>1+1e-9?' class="bad"':'')+'>'+pct(r.P)+'</span>')+kp('Chất lượng',pct(r.Q))+kp('OEE',pct(r.O))+'</div>';
+  const fin=(h,st,items)=>ctx.done(0,'<h3>'+h+'</h3><p class="stars">'+H.stars(st)+'</p>'+H.lesson(items));
+  const ch=(attr,val,cur,txt)=>'<button class="chip" '+attr+'="'+val+'" aria-pressed="'+(String(cur)===String(val))+'">'+txt+'</button>';
+  function zmodes(){$('oZM').innerHTML=MODES.map(([id,t])=>{const s=d.zst[id]||0;return '<button class="chip" data-oz="'+id+'" aria-pressed="'+(d.zm===id)+'">'+t+(id==='main'?'':' <span class="mini">'+'★'.repeat(s)+'<i>'+'★'.repeat(3-s)+'</i></span>')+'</button>'}).join('')}
+  const P10={};
+  /* 1. Nhật ký máy */
+  P10.log={render(){const s=xs('log');s.c=s.c||{};const n=Object.keys(s.c).length,all=n===LOG.length,r=all?logOEE(s.c):null;
+    Z().innerHTML='<div class="box"><div class="lab">Phân loại từ nhật ký máy</div><p>Đây là nhật ký một ca của máy ép (450 phút kế hoạch, chu kỳ chuẩn 30 giây). Hãy xếp mỗi dòng vào một trong sáu tổn thất. Quy ước: dừng từ 2 phút trở lên mà không phải chuyển đổi thì tính là hỏng máy hoặc dừng không kế hoạch; dừng ngắn hơn, người đứng máy tự xử lý được thì là dừng ngắn. Chờ vật tư, chờ người cũng là dừng không kế hoạch.</p>'+
+     crit(['Xếp đúng ít nhất 8 trên 12 dòng','Xếp đúng ít nhất 10','Xếp đúng cả 12'])+'</div>'+
+     '<div class="box"><div class="note scroll"><table class="tbl olog"><thead><tr><th>Giờ</th><th>Ghi chép</th><th>Phút</th><th>Tổn thất</th></tr></thead><tbody>'+LOG.map((e,i)=>'<tr><td>'+e.t+'</td><td>'+e.n+'</td><td>'+H.fmt(e.m,1)+'</td><td><select data-ol="'+i+'" aria-label="Tổn thất của dòng '+e.t+'"><option value="">Chọn</option>'+L6.map((x,j)=>'<option value="'+j+'"'+(s.c[i]===j?' selected':'')+'>'+x+'</option>').join('')+'</select></td></tr>').join('')+'</tbody></table></div>'+
+     '<p class="note">Đã xếp '+n+'/'+LOG.length+' dòng.</p>'+(r?k4(r):'')+'<div class="btns"><button class="btn pri" id="lgGo"'+(all?'':' disabled')+'>Chốt phân loại</button></div></div>'},
+   change(t){const s=xs('log');if(t.dataset.ol==null)return;const i=+t.dataset.ol;if(t.value==='')delete s.c[i];else s.c[i]=+t.value;ctx.save();this.render()},
+   click(t){if(!t.closest('#lgGo'))return false;const s=xs('log'),ok=LOG.filter((e,i)=>s.c[i]===e.c).length,me=logOEE(s.c),tr=logOEE({}),st=ok>=12?3:ok>=10?2:ok>=8?1:0;if(st)setSt('log',st);
+    const wrong=LOG.map((e,i)=>s.c[i]!==e.c?e.t+' '+e.n.toLowerCase()+': '+L6[e.c].toLowerCase():null).filter(Boolean);
+    fin('Xếp đúng '+ok+'/12 dòng',st,[(wrong.length?'Cần sửa: '+wrong.join('; ')+'.':'Bạn xếp đúng cả 12 dòng.'),'OEE theo cách bạn xếp: '+pct(me.O)+' (sẵn sàng '+pct(me.A)+', hiệu suất '+pct(me.P)+', chất lượng '+pct(me.Q)+'). Đúng quy ước: '+pct(tr.O)+' ('+pct(tr.A)+' × '+pct(tr.P)+' × '+pct(tr.Q)+').',
+     'Tổng OEE chỉ đổi khi bạn xếp nhầm, nhưng ba thành phần thì đổi rất nhiều. Xếp nhầm chờ vật tư thành dừng ngắn sẽ làm đội bảo trì đi sửa máy thay vì sửa khâu cấp liệu. Vì vậy cần quy ước rõ ngưỡng phút và bắt buộc ghi mã lý do.']);return true}};
+  /* 2. Dừng ngắn bị bỏ sót */
+  P10.ms={render(){const s=xs('ms');s.auto=!!s.auto;const r=msView(s.auto),mx=Math.max(...r.par.map(x=>x[1]));
+    Z().innerHTML='<div class="box"><div class="lab">Dừng ngắn bị bỏ sót</div><p>Tổ trưởng ghi sổ tay mọi lần dừng từ 5 phút. Phòng kỹ thuật vừa lắp bộ đếm tự động trên máy, ghi mọi lần dừng dù chỉ vài giây. Xem số liệu theo từng nguồn, rồi chọn dự án cải tiến cho tháng này và quy định ghi mã lý do.</p>'+
+     crit(['Xem số liệu bộ đếm trước khi chọn dự án','Chọn đúng dự án cho tổn thất lớn nhất','Chọn đúng quy định ghi mã lý do'])+'</div>'+
+     '<div class="box"><div class="chips">'+ch('data-oa','0',s.auto?1:0,'Sổ tay (dừng từ 5 phút)')+ch('data-oa','1',s.auto?1:0,'Bộ đếm tự động')+'</div>'+k4(r)+
+     '<div class="bars">'+r.par.map(([n,m])=>'<div class="rcb"><span class="rn">'+n+'</span><span class="rt"><i style="width:'+(mx?m/mx*100:0)+'%"></i></span><span class="rv">'+H.fmt(m,0)+' phút</span></div>').join('')+'</div>'+
+     '<div class="lab" style="margin-top:12px">Dự án cải tiến tháng này</div><div class="chips">'+MSP.map(x=>ch('data-op1',x.k,s.p,x.n)).join('')+'</div>'+
+     '<div class="lab" style="margin-top:12px">Quy định ghi mã lý do</div><div class="chips">'+MST.map(x=>ch('data-ot',x.k,s.t,x.n)).join('')+'</div>'+
+     '<div class="btns"><button class="btn pri" id="msGo"'+(s.p&&s.t?'':' disabled')+'>Chốt</button></div></div>'},
+   click(t){const s=xs('ms');const a=t.closest('[data-oa]');if(a){s.auto=a.dataset.oa==='1';if(s.auto)s.seen=1;ctx.save();this.render();return true}
+    const p=t.closest('[data-op1]');if(p){s.p=p.dataset.op1;ctx.save();this.render();return true}const q=t.closest('[data-ot]');if(q){s.t=q.dataset.ot;ctx.save();this.render();return true}
+    if(!t.closest('#msGo'))return false;const st=!s.seen?0:s.p!=='chute'?1:s.t==='2'?3:2;if(st)setSt('ms',st);const a0=msView(false),a1=msView(true);
+    fin(s.p==='chute'?'Chọn đúng: sửa máng cấp phôi':'Dự án chưa nhắm đúng tổn thất lớn nhất',st,[(s.seen?'':'Bạn chọn khi chưa xem số liệu bộ đếm. ')+'Theo sổ tay, chạy chậm là lớn nhất ('+H.fmt(a0.par[3][1],0)+' phút) và dừng ngắn bằng 0. Theo bộ đếm, 70 lần dừng dưới 1 phút cộng lại '+H.fmt(a1.par[2][1],0)+' phút, lớn nhất trong ca; chạy chậm thật chỉ '+a1.par[3][1]+' phút.',
+     'OEE không đổi ('+pct(a0.O)+' cả hai cách), nhưng sổ tay đẩy dừng ngắn vào hiệu suất, làm sẵn sàng trông cao ('+pct(a0.A)+' so với '+pct(a1.A)+'). Tăng tốc máy sẽ không giải quyết được kẹt phôi.',
+     'Nên bắt buộc ghi mã lý do cho mọi lần dừng từ 2 phút (gợi ý của Vorne), còn dừng ngắn hơn thì để bộ đếm tự ghi. Ngưỡng 10 phút bỏ sót quá nhiều, không ghi gì thì không biết sửa đâu.']);return true}};
+  /* 3. Chu kỳ chuẩn */
+  P10.ict={render(){const s=xs('ict');s.s=s.s||40;const r=ictView(s.s);
+    Z().innerHTML='<div class="box"><div class="lab">Chọn chu kỳ chuẩn để tính hiệu suất</div><p>Ca vừa rồi máy chạy 360 phút, làm 568 sp, 556 sp đạt. Công thức hiệu suất = số sp × chu kỳ chuẩn ÷ thời gian chạy. Cùng một ca, chọn chu kỳ chuẩn khác nhau sẽ cho OEE khác nhau.</p>'+
+     crit(['Hiệu suất không vượt 100%','Dùng chu kỳ thiết kế của máy','Trả lời đúng câu hỏi về tổn thất tốc độ'])+'</div>'+
+     '<div class="box"><div class="chips">'+ICTO.map(x=>ch('data-oi',x.s,s.s,x.n)).join('')+'</div>'+k4(r)+(r.P>1?'<p class="bad">Hiệu suất trên 100%: chu kỳ chuẩn đang chậm hơn khả năng thật của máy.</p>':'')+
+     '<p style="margin-top:10px"><b>'+ICTQ.q+'</b></p><div class="chips">'+ICTQ.a.map((v,j)=>ch('data-oq',j,s.q,v+' phút')).join('')+'</div>'+
+     '<div class="btns"><button class="btn pri" id="ictGo"'+(s.q!=null?'':' disabled')+'>Chốt</button></div></div>'},
+   click(t){const s=xs('ict');const a=t.closest('[data-oi]');if(a){s.s=+a.dataset.oi;ctx.save();this.render();return true}const q=t.closest('[data-oq]');if(q){s.q=+q.dataset.oq;ctx.save();this.render();return true}
+    if(!t.closest('#ictGo'))return false;const r=ictView(s.s),st=r.P>1+1e-9?0:s.s!==30?1:s.q===ICTQ.ok?3:2;if(st)setSt('ict',st);
+    fin('Chu kỳ '+s.s+' giây: OEE '+pct(r.O),st,['Với 30 giây, OEE là '+pct(ictView(30).O)+'. Với 38 giây (trung bình tháng trước), hiệu suất gần 100% và OEE '+pct(ictView(38).O)+': trông rất tốt nhưng không còn chỗ để cải tiến tốc độ. Với 40 giây, hiệu suất vượt 100%, dấu hiệu chu kỳ chuẩn sai.',
+     '568 sp × 30 giây = 284 phút làm hàng lý tưởng trong 360 phút chạy, nên tổn thất tốc độ là 76 phút.'+(s.q===ICTQ.ok?' Bạn trả lời đúng.':''),
+     'Nên dùng chu kỳ thiết kế hoặc nhanh nhất từng đạt ổn định. Lấy tốc độ trung bình làm chuẩn là một trong những lỗi tính OEE hay gặp nhất.']);return true}};
+  /* 4. OEE và TEEP */
+  P10.tp={render(){const s=xs('tp');s.c=s.c||{};const all=TP.items.every((_,i)=>s.c[i]),r=tpView(s.c);
+    Z().innerHTML='<div class="box"><div class="lab">OEE và TEEP trong một tuần</div><p>Một tuần có 10.080 phút. Nhà máy xếp 2 ca × 6 ngày = 5.760 phút. Với mỗi khoản dưới đây, chọn <b>loại khỏi thời gian kế hoạch</b> (không tính vào OEE) hay <b>tính là tổn thất</b>. TEEP chia cho cả 10.080 phút nên không đổi dù bạn xếp thế nào.</p>'+
+     crit(['Xếp đúng ít nhất 4 trên 6 khoản','Xếp đúng ít nhất 5','Xếp đúng cả 6'])+'</div>'+
+     '<div class="box">'+TP.items.map((it,i)=>'<div class="pkq"><b>'+it.n+'</b> · '+H.fmt(it.m,0)+' phút<div class="chips">'+ch('data-op'+i,'x',s.c[i],'Loại khỏi kế hoạch')+ch('data-op'+i,'i',s.c[i],'Tính là tổn thất')+'</div></div>').join('')+
+     '<div class="kpis">'+kp('Thời gian kế hoạch',H.fmt(r.planT,0),'phút')+kp('OEE',all?pct(r.O):'–')+kp('TEEP',pct(r.T))+'</div>'+
+     '<div class="btns"><button class="btn pri" id="tpGo"'+(all?'':' disabled')+'>Chốt</button></div></div>'},
+   click(t){const s=xs('tp');for(let i=0;i<TP.items.length;i++){const b=t.closest('[data-op'+i+']');if(b){s.c[i]=b.getAttribute('data-op'+i);ctx.save();this.render();return true}}
+    if(!t.closest('#tpGo'))return false;const ok=TP.items.filter((it,i)=>s.c[i]===it.ok).length,r=tpView(s.c),tr=tpView(Object.fromEntries(TP.items.map((it,i)=>[i,it.ok]))),st=ok>=6?3:ok>=5?2:ok>=4?1:0;if(st)setSt('tp',st);
+    const wr=TP.items.filter((it,i)=>s.c[i]!==it.ok).map(it=>it.n+': '+(it.ok==='x'?'loại khỏi kế hoạch':'tính là tổn thất'));
+    fin('Xếp đúng '+ok+'/6 khoản, OEE '+pct(r.O),st,[(wr.length?'Cần sửa: '+wr.join('; ')+'.':'Bạn xếp đúng cả 6 khoản.'),'Xếp đúng thì OEE là '+pct(tr.O)+'. Nếu coi cả đổi khuôn, chờ vật tư, vệ sinh là dừng có kế hoạch, OEE nhảy lên '+pct(tpView({0:'x',1:'x',2:'x',3:'x',4:'x',5:'x'}).O)+' mà máy không tốt hơn chút nào. TEEP vẫn là '+pct(r.T)+'.',
+     'Chỉ loại khỏi kế hoạch những lúc không định chạy máy: nghỉ ăn, không có đơn, bảo trì định kỳ đã lên lịch. Đổi khuôn và vệ sinh là tổn thất chuyển đổi, chờ vật tư là dừng không kế hoạch: đó chính là chỗ cần cải tiến.']);return true}};
+  /* 5. So sánh hai nhà máy */
+  P10.pl={render(){const s=xs('pl');s.on=s.on||{};const a=plView(s.on),b={...PL.B,O:PL.B.A*PL.B.P*PL.B.Q},row=(n,r)=>'<tr><td>'+n+'</td><td>'+pct(r.A)+'</td><td>'+pct(r.P)+'</td><td>'+pct(r.Q)+'</td><td><b>'+pct(r.O)+'</b></td></tr>',allOn=PL.A.fix.every(f=>s.on[f.k]);
+    Z().innerHTML='<div class="box"><div class="lab">So sánh hai nhà máy cho đúng</div><p>Nhà máy A báo OEE 82%, nhà máy B báo 71%, cùng loại máy ép. Ban giám đốc muốn B học theo A. Trước khi kết luận, hãy đưa hai bên về cùng một cách tính. B đã tính đúng chuẩn.</p>'+
+     crit(['Đưa cả 3 điểm của A về chuẩn','Chọn đúng nhà máy làm tốt hơn','Chọn đúng việc A cần làm trước'])+'</div>'+
+     '<div class="box">'+PL.A.fix.map(f=>'<label class="tog"><input type="checkbox" data-ox="'+f.k+'"'+(s.on[f.k]?' checked':'')+'> '+f.n+'</label>').join('')+
+     '<table class="tbl"><thead><tr><th>Nhà máy</th><th>Sẵn sàng</th><th>Hiệu suất</th><th>Chất lượng</th><th>OEE</th></tr></thead><tbody>'+row('A',a)+row('B',b)+'</tbody></table>'+
+     '<p style="margin-top:10px"><b>Nhà máy nào thật sự làm tốt hơn?</b></p><div class="chips">'+ch('data-ow','A',s.w,'Nhà máy A')+ch('data-ow','B',s.w,'Nhà máy B')+'</div>'+
+     '<p><b>Nhà máy A nên cải tiến gì trước?</b></p><div class="chips">'+ch('data-of','A',s.f,'Sẵn sàng (hỏng máy, đổi khuôn)')+ch('data-of','P',s.f,'Hiệu suất (tốc độ, dừng ngắn)')+ch('data-of','Q',s.f,'Chất lượng (phế phẩm, sửa lại)')+'</div>'+
+     '<div class="btns"><button class="btn pri" id="plGo"'+(s.w&&s.f?'':' disabled')+'>Chốt</button></div></div>'},
+   change(t){const s=xs('pl');if(t.dataset.ox){s.on[t.dataset.ox]=t.checked;ctx.save();this.render()}},
+   click(t){const s=xs('pl');if(t.closest('[data-ox]'))return true;const w=t.closest('[data-ow]');if(w){s.w=w.dataset.ow;ctx.save();this.render();return true}const f=t.closest('[data-of]');if(f){s.f=f.dataset.of;ctx.save();this.render();return true}
+    if(!t.closest('#plGo'))return false;const allOn=PL.A.fix.every(x=>s.on[x.k]),st=!allOn?0:s.w!=='B'?1:s.f==='A'?3:2;if(st)setSt('pl',st);const a=plView({co:1,ict:1,rw:1});
+    fin('Nhà máy A theo cùng chuẩn: OEE '+pct(a.O),st,[(allOn?'':'Bạn chưa đưa đủ 3 điểm của A về chuẩn. ')+'A báo 82% vì coi đổi khuôn là dừng có kế hoạch, dùng chu kỳ 40 giây và tính hàng sửa lại là hàng tốt. Cùng cách tính với B, A chỉ còn '+pct(a.O)+', thấp hơn B (71,1%).',
+     'Sau khi chuẩn hóa, sẵn sàng của A thấp nhất ('+pct(a.A)+'), nên A nên bắt đầu từ hỏng máy và đổi khuôn.',
+     'Chỉ so OEE giữa các máy, nhà máy cùng loại sản phẩm, cùng cách tính. Và luôn nhìn riêng sẵn sàng, hiệu suất, chất lượng: con số tổng không cho biết phải sửa ở đâu.']);return true}};
+  /* 6. Họp đầu ca 10 ngày */
+  const DMB=0.79044;
+  P10.dm={render(){const s=xs('dm');s.p=s.p||[];const r=dmRun(s.p.concat(Array(10-s.p.length).fill(-1))),k=s.p.length,cur=k?dmRun(s.p).m:DM0;
+    Z().innerHTML='<div class="box"><div class="lab">Họp 10 phút đầu ca theo số liệu</div><p>Mỗi sáng nhóm xem số phút tổn thất hôm qua và chọn <b>một</b> tổn thất để xử lý trong ngày (giảm 30% phút của tổn thất đó). Các tổn thất không ai đụng tới tăng dần 3% mỗi ngày, tới tối đa 1,2 lần ban đầu. Chạy 10 ngày. OEE ban đầu '+pct((450-DM0.reduce((a,b)=>a+b,0))/450)+'.</p>'+
+     crit(['OEE ngày 10 ít nhất 70%','Ít nhất 78%','Đạt mức cao nhất có thể: '+H.fmt(DMB*100,1)+'%'])+'</div>'+
+     '<div class="box"><div class="lab">Ngày '+Math.min(k+1,10)+(k<10?': chọn tổn thất để xử lý':': đã xong 10 ngày')+'</div><div class="bars">'+DMN.map((n,i)=>'<button class="rcb" data-od="'+i+'"'+(k>=10?' disabled':'')+'><span class="rn">'+n+'</span><span class="rt"><i style="width:'+(cur[i]/48*100)+'%"></i></span><span class="rv">'+H.fmt(cur[i],1)+' phút</span></button>').join('')+'</div>'+
+     '<canvas id="dmC" aria-label="OEE theo ngày"></canvas><div class="kpis">'+kp('Ngày đã chạy',k,'/ 10')+kp('OEE hôm qua',k?pct(dmRun(s.p).o[k-1]):pct((450-DM0.reduce((a,b)=>a+b,0))/450))+'</div>'+
+     '<div class="btns">'+(k>=10?'<button class="btn pri" id="dmGo">Xem kết quả</button>':'')+'<button class="btn" id="dmUndo"'+(k?'':' disabled')+'>Lùi một ngày</button><button class="btn" id="dmNew">Làm lại</button></div></div>';
+    const o=k?dmRun(s.p).o:[];const none=dmRun(Array(10).fill(-1)).o;H.line(Z().querySelector('#dmC'),170,[{h:none,c:'--idle',dash:[4,3],label:'Chỉ theo dõi'}].concat(k?[{h:o,c:'--blue',label:'Bạn'}]:[]).map(x=>({...x,h:x.h.map(v=>v*100)})),{xmax:9,ymin:55,ymax:85,xlab:[[0,'N1'],[4,'N5'],[9,'N10']]})},
+   click(t){const s=xs('dm');const b=t.closest('[data-od]');if(b&&!b.disabled){if(s.p.length<10){s.p.push(+b.dataset.od);ctx.save()}this.render();if(s.p.length===10)this.end();return true}
+    if(t.closest('#dmUndo')){s.p.pop();ctx.hideDebrief();ctx.save();this.render();return true}if(t.closest('#dmNew')){s.p=[];ctx.hideDebrief();ctx.save();this.render();return true}
+    if(t.closest('#dmGo')){this.end();return true}return false},
+   end(){const s=xs('dm'),r=dmRun(s.p),v=r.o[9],g=dmRun(dmGreedy()).o[9],st=v>=DMB-1e-4?3:v>=0.78?2:v>=0.70?1:0;if(st)setSt('dm',st);
+    fin('OEE ngày 10: '+pct(v),st,['Chỉ theo dõi mà không làm gì, OEE tụt từ 64,1% xuống 58,1% vì tổn thất cứ tăng dần. Mỗi ngày chọn tổn thất lớn nhất được '+pct(g)+'.',
+     'Cao nhất là '+H.fmt(DMB*100,1)+'%: xử lý dứt điểm hỏng máy 3 ngày liền, rồi chuyển đổi, dừng ngắn, chạy chậm, mỗi việc 2 tới 3 ngày, thay vì nhảy qua lại.',
+     'Họp đầu ca ngắn chỉ có giá trị khi kết thúc bằng một việc cụ thể, có người làm trong ngày. Theo dõi số liệu mà không hành động là một lỗi phổ biến khi triển khai OEE.']);ctx.save()}};
+  Z().addEventListener('click',e=>{const p=P10[d.zm];if(p&&p.click&&p.click(e.target))e.stopPropagation()});
+  Z().addEventListener('change',e=>{const p=P10[d.zm];if(p&&p.change){p.change(e.target);e.stopPropagation()}});
+  $('oZM').addEventListener('click',e=>{const m=e.target.closest('[data-oz]');if(!m)return;e.stopPropagation();d.zm=m.dataset.oz;ctx.hideDebrief();ctx.save();zall()});
+  function zall(){zmodes();if(d.zm!=='main'){$('oMain').hidden=true;Z().hidden=false;P10[d.zm].render();return}$('oMain').hidden=false;Z().hidden=true}
   const used=()=>O.cost(S().buy,S().inv),left=()=>O.BUD-used();
   const roundOk=r=>r===1?['A','P','Q','O'].every(k=>S().q[k]!=null):r===2?O.LN.every((_,i)=>S().cls[i]):true;
   function top(){$('oM').innerHTML=O.MACH.map(m=>'<button class="chip" data-mc="'+m.id+'" aria-pressed="'+(m.id===d.mc)+'">'+m.n+'</button>').join('');
@@ -3618,7 +3748,7 @@ function makeOEE(){
    if(tg.closest('#oNext')&&roundOk(s.r)){s.r++;ctx.save();all();return}
    if(tg.closest('#oPrev')){s.r--;ctx.hideDebrief();ctx.save();all();return}
    if(tg.closest('#oRun')){final();return}if(tg.closest('#oNew')){delete d.s[d.mc];ctx.hideDebrief();ctx.save();all();return}});
-  all();
+  all();zall();
  }};
 })();
 
