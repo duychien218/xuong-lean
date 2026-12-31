@@ -397,7 +397,7 @@ button.tid{border:0;cursor:pointer;padding:0}.task.sel{background:var(--soft);bo
 .lrows{margin:10px 0}.lrow{display:grid;grid-template-columns:36px 1fr minmax(120px,auto);gap:8px;align-items:center;margin:5px 0;font-size:13px}.lrow small{color:var(--mut)}
 .lbar{display:flex;height:16px;border-radius:4px;overflow:hidden;background:var(--bg)}.lbar i,.lleg i{display:block;height:100%}
 .sb1{background:var(--blue)}.sb2{background:var(--red)}.sb3{background:var(--yel)}
-.lleg{display:flex;flex-wrap:wrap;gap:4px 14px;font-size:13px;color:var(--mut);margin:4px 0}.lleg i{display:inline-block;width:12px;height:12px;border-radius:3px;margin-right:5px;vertical-align:-1px}
+.lleg{font-size:13px;color:var(--mut);margin:4px 0;line-height:1.8}.lleg i{display:inline-block;width:12px;height:12px;border-radius:3px;margin:0 5px 0 14px;vertical-align:-1px}.lleg i:first-child{margin-left:0}
 .atbl td{vertical-align:middle}.atbl tr.me td{background:var(--soft)}.atbl .btn{min-height:40px;padding:0 12px;font-size:14px}
 .atbl svg .mb{fill:var(--blue)}.atbl svg .mo{fill:var(--red)}.atbl svg .mt{stroke:var(--red);stroke-dasharray:3 2;stroke-width:1.2}
 .cons{list-style:none;padding:0;margin:0}.cons li{margin:6px 0;font-size:15px}.cons li b{display:inline-block;width:20px}.cons li.ok b{color:var(--blue)}.cons li.bad{color:var(--red)}
@@ -406,6 +406,7 @@ button.tid{border:0;cursor:pointer;padding:0}.task.sel{background:var(--soft);bo
 .ob{min-width:48px;min-height:40px;padding:0 8px;border-radius:8px;border:1px solid var(--line);background:var(--bg);font-variant-numeric:tabular-nums;font-size:14px}
 .ob.x{text-decoration:line-through;color:var(--mut);background:transparent;border-style:dashed}.ob.add{background:var(--card);color:var(--blue);font-weight:700}
 #lbRun,#lbAuto{margin-top:12px}
+@media (max-width:600px){.tst2 th:nth-child(3),.tst2 td:nth-child(3){display:none}.ob{min-width:44px;padding:0 6px}.rnrow>span{min-width:0;width:100%}.lrow{grid-template-columns:30px 1fr}.lrow small{grid-column:2}}
 /* hết màn 5 · kéo thả */
 .guide{background:var(--soft);border-radius:10px;padding:10px 12px;font-size:15px;margin:10px 0 0}
 .opsrow{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:4px;margin-bottom:8px}.opc{display:grid;grid-template-columns:1fr;justify-items:center;gap:2px;background:var(--bg);border-radius:8px;padding:4px 2px;font-size:12px}.opc.off{opacity:.45}.opc b{font-size:16px}.opc button{width:100%;min-height:34px;border-radius:6px;border:1px solid var(--line);background:var(--card);font-weight:800;font-size:16px}.opc button:disabled{opacity:.35}
@@ -2114,10 +2115,10 @@ LV[5]=(()=>{
    const mr=Math.max(...Object.values(rows)),W=Math.max(320,cols*70),Hh=mr*58+10,cx=c=>30+c*(W-60)/Math.max(1,cols-1),cy=(c,k)=>{const n=rows[c];return Hh/2+(k-(n-1)/2)*58};
    const pre=new Set(),suc=new Set();if(sel){const up=id=>{const x=t.find(q=>q[0]===id);if(!x)return;x[3].forEach(p=>{pre.add(p);up(p)})};up(sel);const dn=id=>t.forEach(x=>{if(x[3].includes(id)){suc.add(x[0]);dn(x[0])}});dn(sel)}
    let e='';t.forEach(x=>x[3].forEach(p=>{const [c1,k1]=pos[p],[c2,k2]=pos[x[0]];e+='<line x1="'+cx(c1)+'" y1="'+cy(c1,k1)+'" x2="'+(cx(c2)-17)+'" y2="'+cy(c2,k2)+'" class="arr'+(sel&&(x[0]===sel&&pre.has(p)||p===sel||pre.has(x[0])&&pre.has(p)||suc.has(x[0])&&(suc.has(p)||p===sel))?' hl':'')+'" marker-end="url(#lbAr)"/>'}));
-   const nodes=t.map(x=>{const [c,k]=pos[x[0]],s=cur().a[x[0]],cls=x[0]===sel?' sel':pre.has(x[0])?' pre':suc.has(x[0])?' suc':'';return '<g class="pn'+cls+'" data-g="'+x[0]+'" tabindex="0" role="button" aria-label="'+x[1]+'"><circle cx="'+cx(c)+'" cy="'+cy(c,k)+'" r="17" fill="'+COL[x[0]]+'"/><text x="'+cx(c)+'" y="'+(cy(c,k)+4)+'" class="pt">'+x[0]+'</text><text x="'+cx(c)+'" y="'+(cy(c,k)+30)+'" class="ps">'+H.fmt(x[2])+'s'+(s?' · T'+s:'')+'</text></g>'}).join('');
+   const nodes=t.map(x=>{const [c,k]=pos[x[0]],s=cur().a[x[0]],cls=x[0]===sel?' sel':pre.has(x[0])?' pre':suc.has(x[0])?' suc':'';return '<g class="pn'+cls+'" data-g="'+x[0]+'" tabindex="0" role="button" aria-label="'+x[1]+'"><circle cx="'+cx(c)+'" cy="'+cy(c,k)+'" r="17" fill="'+COL[x[0]]+'"/><text x="'+cx(c)+'" y="'+(cy(c,k)+4)+'" class="pt">'+x[0]+'</text><text x="'+cx(c)+'" y="'+(cy(c,k)+30)+'" class="ps">'+(x[2]?H.fmt(x[2])+'s':'?')+(s?' · T'+s:'')+'</text></g>'}).join('');
    $('lbG').innerHTML='<svg viewBox="0 0 '+W+' '+(Hh+16)+'" width="100%" style="max-width:'+W+'px"><defs><marker id="lbAr" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0L10,5L0,10z" fill="context-stroke"/></marker></defs>'+e+nodes+'</svg>'+
     (sel?'<p class="note">'+t.find(x=>x[0]===sel)[1]+': phải làm sau '+(pre.size?[...pre].join(', '):'không thao tác nào')+'; các thao tác phải làm sau nó: '+(suc.size?[...suc].join(', '):'không có')+'.</p>':'')}
-  function taskList(){const t=tasks();$('lbT').innerHTML=t.map(([id,n,tm,p])=>'<div class="task'+(id===sel?' sel':'')+'"><button class="tid" data-g="'+id+'" style="background:'+COL[id]+'" aria-label="Xem thứ tự của '+n+'">'+id+'</button><span class="tn">'+n+' · <b>'+H.fmt(tm)+'s</b><small>'+(p.length?'sau '+p.join(', '):'làm đầu tiên')+'</small></span><span class="tst" role="group" aria-label="Trạm cho '+n+'">'+
+  function taskList(){const t=tasks();$('lbT').innerHTML=t.map(([id,n,tm,p])=>'<div class="task'+(id===sel?' sel':'')+'"><button class="tid" data-g="'+id+'" style="background:'+COL[id]+'" aria-label="Xem thứ tự của '+n+'">'+id+'</button><span class="tn">'+n+' · <b>'+(tm?H.fmt(tm)+'s':'chưa bấm giờ')+'</b><small>'+(p.length?'sau '+p.join(', '):'làm đầu tiên')+'</small></span><span class="tst" role="group" aria-label="Trạm cho '+n+'">'+
    Array.from({length:MAXS},(_,k)=>'<button data-t="'+id+'" data-s="'+(k+1)+'" aria-pressed="'+(cur().a[id]===k+1)+'">'+(k+1)+'</button>').join('')+'</span></div>').join('')}
   function update(){
    const C=ch(),c=cur(),t=tasks(),tk=takt(),r=evalA(c.a,canPar()?c.par:{},tk,t,C.cons);
@@ -2141,6 +2142,7 @@ LV[5]=(()=>{
    $('lbMsg').innerHTML=(r.miss?'<p>Còn '+r.miss+' thao tác chưa giao.</p>':'')+r.errs.concat(r.over).map(x=>'<p class="bad">'+x+'</p>').join('')+(r.gaps?'<p class="bad">Có trạm trống ở giữa chuyền. Hãy dồn các trạm cho liền nhau.</p>':'');
    const sv=x=>x?x.people+' người ở '+x.stations+' trạm (một cách giao: '+Object.entries(x.assign).map(([k,v])=>k+'→T'+v).join(', ')+(Object.keys(x.par).length?'; trạm song song: '+Object.keys(x.par).map(k=>'T'+k).join(', '):'')+')':'không có cách giao nào, vì có thao tác dài hơn takt';
    $('lbSv').innerHTML=C.free?'<div class="btns" style="margin-top:8px"><button class="btn" id="lbSolve">Máy tìm số người ít nhất</button></div>'+(solved&&solved.key===JSON.stringify(d.fr)?'<p class="note">Lý thuyết cần '+r.minHead+' người. Mỗi trạm 1 người: '+sv(solved.r0)+'. Cho phép tới 2 trạm song song: '+sv(solved.r2)+'.'+(solved.r0&&solved.r0.people>r.minHead?' Ở nhu cầu này, số người làm được cao hơn lý thuyết vì các thao tác không chia nhỏ được.':'')+'</p>':''):'';
+   if(wait){$('lbMin').textContent='–';$('lbF').textContent='Chưa có thời gian chuẩn, nên chưa tính được số người tối thiểu theo lý thuyết.'}
    graph(r);runBox(r,t,tk);autoBox(r,t,tk);if(C.cons)consBox();if(C.season)extra();ctx.save();
    const fe=C.id==='main'?5:null,s=C.season?muaStar():C.study?tsStar(r):C.star(r,fe);if(!C.free&&s>(d.st[C.id]||0)){d.st[C.id]=s;ctx.save();tabs()}
    const key=JSON.stringify([d.ch,c.a,c.par,kz(),d.fr,r.ok,C.season?mu().se:0,t.map(x=>x[2])]);if(key===last)return;last=key;
