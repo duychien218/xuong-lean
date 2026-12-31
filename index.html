@@ -401,7 +401,7 @@ button.tid{border:0;cursor:pointer;padding:0}.task.sel{background:var(--soft);bo
 .atbl td{vertical-align:middle}.atbl tr.me td{background:var(--soft)}.atbl .btn{min-height:40px;padding:0 12px;font-size:14px}
 .atbl svg .mb{fill:var(--blue)}.atbl svg .mo{fill:var(--red)}.atbl svg .mt{stroke:var(--red);stroke-dasharray:3 2;stroke-width:1.2}
 .cons{list-style:none;padding:0;margin:0}.cons li{margin:6px 0;font-size:15px}.cons li b{display:inline-block;width:20px}.cons li.ok b{color:var(--blue)}.cons li.bad{color:var(--red)}
-#lbSea tr.me td{background:var(--soft)}
+#lbSea tr.me td{background:var(--soft)}.chip .smu{font-weight:500;font-size:13px;color:var(--mut);margin-left:4px}.chip[aria-pressed=true] .smu{color:#fff}
 .tst2 td{vertical-align:middle;white-space:normal}.obs{display:flex;flex-wrap:wrap;gap:4px}
 .ob{min-width:48px;min-height:40px;padding:0 8px;border-radius:8px;border:1px solid var(--line);background:var(--bg);font-variant-numeric:tabular-nums;font-size:14px}
 .ob.x{text-decoration:line-through;color:var(--mut);background:transparent;border-style:dashed}.ob.add{background:var(--card);color:var(--blue);font-weight:700}
@@ -1983,7 +1983,7 @@ LV[5]=(()=>{
    crit:['Cân bằng hợp lệ ở takt 48 giây','Dùng 8 người, ít nhất có thể khi chưa cải tiến','Dùng 7 người, bằng số tối thiểu theo lý thuyết, trong '+BUDGET+' điểm cải tiến'],
    star:r=>!r.ok?0:r.head<=7?3:r.head<=8?2:1},
   {id:'mua',t:'Nhu cầu theo mùa',season:true,
-   story:'Nhu cầu đổi theo mùa: thấp điểm 360, bình thường 480, cao điểm 600 và trước Tết 720 sp mỗi ca. Mỗi mức nhu cầu có takt khác, nên số người và cách chia cũng khác. Hãy chia lại cho từng mùa. Ở mùa này bạn được dùng tới 2 trạm song song, vì trước Tết có thao tác dài hơn takt.',
+   story:'Nhu cầu đổi theo mùa: thấp điểm 360, bình thường 480, cao điểm 600 và trước Tết 720 sp mỗi ca. Mỗi mức nhu cầu có takt khác, nên số người và cách chia cũng khác. Hãy chia lại cho từng mùa. Trong thử thách này bạn được dùng tới 2 trạm song song, vì trước Tết có thao tác dài hơn takt.',
    crit:['Cân bằng hợp lệ cho 2 mùa','Cân bằng hợp lệ cho cả 4 mùa','Cả 4 mùa đều dùng số người ít nhất có thể: 4, 5, 7 và 8 người'],star:null},
   {id:'rb',t:'Nhiều ràng buộc',dem:480,dt:0,cons:CONS,
    story:'Chuyền thật còn có ràng buộc ngoài thứ tự lắp. Lắp lồng sau và lắp cánh dùng chung một đồ gá. Đi dây điện và lắp mô tơ ở hai phía chuyền, cần hai kỹ năng khác nhau. Kiểm tra, đóng gói cần bàn kiểm và người QC riêng. Takt vẫn là 60 giây, mỗi trạm 1 người.',
@@ -2094,7 +2094,7 @@ LV[5]=(()=>{
    if(C.id==='d600'){const u=pts();h='<div class="box"><div class="lab">Điểm cải tiến: đã dùng '+u+'/'+BUDGET+'</div><div class="kzs">'+KZ.map(z=>{const on=kz().includes(z.id),can=on||u+z.p<=BUDGET;return '<button class="kz" data-kz="'+z.id+'" aria-pressed="'+on+'"'+(can?'':' disabled')+'><b>'+z.t+' · '+z.p+' điểm</b><span>'+z.d+'</span></button>'}).join('')+'</div></div>'}
    if(C.free){h='<div class="box"><div class="lab">Nhu cầu và thời gian hữu dụng</div><label class="sl"><span>Nhu cầu mỗi ca</span><b id="lbDv"></b><input type="range" id="lbD" min="300" max="720" step="30" aria-label="Nhu cầu mỗi ca"></label><label class="sl"><span>Thời gian không sản xuất đã hoạch định</span><b id="lbWv"></b><input type="range" id="lbW" min="0" max="60" step="5" aria-label="Thời gian không sản xuất"></label><p class="note" id="lbWn"></p></div>'}
    if(C.season){const m=mu(),L=muaRes();
-    h='<div class="box"><div class="lab">Chọn mùa để chia lại</div><div class="chips">'+L.map(x=>'<button class="chip" data-se="'+x.se+'" aria-pressed="'+(m.se===x.se)+'">'+SEAN[x.se]+' · '+x.se+' sp <span class="mini">'+(x.r.ok?x.r.head+' người':'chưa xong')+'</span></button>').join('')+'</div>'+
+    h='<div class="box"><div class="lab">Chọn mùa để chia lại</div><div class="chips">'+L.map(x=>'<button class="chip" data-se="'+x.se+'" aria-pressed="'+(m.se===x.se)+'">'+SEAN[x.se]+' · '+x.se+' sp <span class="smu">'+(x.r.ok?x.r.head+' người':'chưa xong')+'</span></button>').join('')+'</div>'+
      '<div class="scroll"><table class="tbl" id="lbSea"><tr><th>Mùa</th><th>Nhu cầu</th><th>Takt</th><th>Lý thuyết</th><th>Bạn dùng</th></tr>'+L.map(x=>'<tr'+(x.se===m.se?' class="me"':'')+'><td>'+SEAN[x.se]+'</td><td>'+x.se+' sp/ca</td><td>'+H.fmt(SHIFT/x.se)+' giây</td><td>'+x.r.minHead+' người</td><td>'+(x.r.ok?x.r.head+' người':'chưa xong')+'</td></tr>').join('')+'</table></div>';
     const cp=SEAS.filter(se=>se!==m.se&&m.s[se]&&Object.values(m.s[se].a).some(Boolean));
     if(cp.length)h+='<div class="rnrow"><span>Chép cách chia từ mùa khác rồi sửa tiếp</span><div class="chips">'+cp.map(se=>'<button class="chip" data-cp="'+se+'">'+SEAN[se]+'</button>').join('')+'</div></div>';
