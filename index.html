@@ -287,6 +287,36 @@ button.slot{border:0;width:100%;cursor:pointer}.slot.sel{outline:3px solid var(-
 .seedrow{display:flex;align-items:center;gap:10px;margin-top:8px;font-size:14px;color:var(--mut);flex-wrap:wrap}
 #fC{height:200px;margin:6px 0}
 .tbl tr.hl td{font-weight:700;background:var(--soft)}
+/* màn 3 · thêm */
+.s5rd{display:flex;flex-wrap:wrap;gap:6px;margin:8px 0}.s5rd span{font-size:13px;padding:4px 10px;border-radius:99px;border:1px solid var(--line);color:var(--mut)}.s5rd span.on{border-color:var(--blue);color:var(--blue);font-weight:700}.s5rd span.ok{background:var(--soft);color:var(--ink)}
+.s5board.std .shelf{border-left:6px solid var(--c)}.s5board.std .tool{border-left:5px solid var(--c);border-style:solid}.sw{display:inline-block;width:12px;height:12px;border-radius:3px;background:var(--c);margin-right:6px;vertical-align:-1px}
+.s5hint{display:inline-flex;align-items:center;font-size:13px;font-weight:700;padding:2px 8px;border-radius:99px;background:var(--soft);margin-left:6px}
+.s5bars{display:grid;gap:6px;margin:10px 0}.s5bb{display:grid;grid-template-columns:70px 1fr 90px;gap:8px;align-items:center;font-size:14px}.s5bb .t{background:var(--soft);border-radius:5px;height:14px;overflow:hidden}.s5bb i{display:block;height:100%;background:var(--blue)}.s5bb b{text-align:right}
+.s5map{display:grid;gap:10px}.s5cell{border:2px solid var(--ink);border-radius:12px;padding:8px}.s5cellh{font-weight:800;font-size:13px;margin-bottom:6px}
+.s5row2{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,240px),1fr));gap:8px}.s5row3{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,180px),1fr));gap:8px}
+.s5zone,.s5tray{border:1.5px dashed var(--line);border-radius:10px;padding:8px;background:var(--card);display:flex;flex-direction:column;gap:4px;min-height:96px}
+.s5zone.zA{background:light-dark(#eef4ff,#1c2536)}.s5zone.zR{border-color:var(--red)}.s5zone.zX{background:light-dark(#f4f1ec,#26221c)}.s5zone.over{border:2px solid var(--red)}.s5zone.dz,.s5tray.dz{outline:3px solid var(--blue)}
+.s5tray{background:var(--soft)}.s5zh{display:flex;justify-content:space-between;gap:8px;font-size:14px}.s5zh span{color:var(--mut);font-size:13px}
+.s5zi{display:flex;flex-wrap:wrap;gap:6px}.s5chip{display:flex;flex-direction:column;align-items:flex-start;text-align:left;gap:1px;min-height:44px;padding:5px 9px;border-radius:8px;border:1px solid var(--line);background:var(--card);color:var(--ink);font:inherit;cursor:grab;max-width:220px}
+.s5chip b{font-size:13px}.s5chip small{font-size:11px;color:var(--mut);line-height:1.25}.s5chip.sel{border:2px solid var(--blue);box-shadow:0 0 0 3px light-dark(#d7e5ff,#1d3460)}
+.s5put{margin-top:auto;min-height:36px;border-radius:8px;border:1px solid var(--blue);background:transparent;color:var(--blue);font:inherit;font-size:13px;font-weight:700;cursor:pointer}.s5put:disabled{border-color:var(--line);color:var(--mut);cursor:default}
+.s5sps{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,260px),1fr));gap:10px}.s5sp{width:100%;max-width:420px;display:block}
+.sp-cellbg{fill:var(--soft);stroke:var(--line)}.sp-path{stroke:var(--push);opacity:.75;stroke-linecap:round}.sp-pt{fill:var(--push)}.sp-op{fill:var(--blue)}.sp-big{font-size:15px;font-weight:800;fill:var(--ink)}.sp-s{font-size:11px;fill:var(--mut)}.sp-t{font-size:13px;font-weight:700;fill:var(--ink)}
+.s5aud{display:grid;gap:8px}.s5ar{display:grid;grid-template-columns:1fr auto;gap:10px;align-items:center}.s5ar small{display:block}.s5sc button{min-width:40px}
+@media (max-width:560px){.s5ar{grid-template-columns:1fr}}
+.s5audo{display:grid;grid-template-columns:minmax(0,300px) 1fr;gap:12px;margin-top:10px;align-items:start}@media (max-width:640px){.s5audo{grid-template-columns:1fr}}.s5rad{width:100%;max-width:300px}
+.rd-ring{fill:none;stroke:var(--line)}.rd-base{fill:var(--idle);fill-opacity:.35;stroke:var(--idle)}.rd-m{fill:var(--blue);fill-opacity:.2;stroke:var(--blue);stroke-width:2.5}.rd-self{fill:none;stroke:var(--push);stroke-width:2.5;stroke-dasharray:6 4}
+.spgrid{display:grid;grid-template-columns:2fr 1fr;gap:12px;margin-top:10px}@media (max-width:720px){.spgrid{grid-template-columns:1fr}.spgrid>#spStdBox{order:-1}.spot.sm{max-width:300px}}
+.spot{width:100%;display:block;border-radius:10px;border:1px solid var(--line);cursor:crosshair;touch-action:manipulation}.spot.sm{cursor:default}
+.sp-wall{fill:light-dark(#f3efe6,#2a261f)}.sp-floor{fill:light-dark(#d9d4c8,#37322a)}.sp-walk{stroke:#e8b400;stroke-width:6;stroke-dasharray:22 12}
+.sp-board{fill:light-dark(#fff,#3a3a3a);stroke:var(--ink);stroke-width:1.5}.sp-shadow{fill:light-dark(#e6e6e6,#555);stroke:var(--ink);stroke-dasharray:4 3}.sp-tool{fill:#6b7684;stroke:#3b4450}
+.sp-bin{fill:#3b7be0;opacity:.85}.sp-lbl{fill:#fff}.sp-gauge{fill:#fff;stroke:var(--ink);stroke-width:2}.sp-gg,.sp-gy,.sp-gr{fill:none;stroke-width:7}.sp-gg{stroke:#3f9e55}.sp-gy{stroke:#e0a800}.sp-gr{stroke:#d64545}.sp-needle{stroke:#111;stroke-width:3;stroke-linecap:round}.sp-dot{fill:#333}
+.sp-extf{fill:none;stroke:#d64545;stroke-width:3}.sp-ext{fill:#d64545}.sp-bench{fill:#8a6a45}.sp-part{fill:#c9b28a;stroke:#7a6440}.sp-cup{fill:#fff;stroke:#6a4a2a;stroke-width:2}.sp-cupp{fill:none;stroke:#6a4a2a;stroke-width:2}
+.sp-fix{fill:#9aa3ad;stroke:#4b535c;stroke-width:2}.sp-bolt{fill:#d0d4d8;stroke:#333}.sp-mark{stroke:#d64545;stroke-width:2.5}.sp-mark0{stroke:#d64545;stroke-width:2.5}.sp-sock{fill:#555}.sp-cable{fill:none;stroke:#222;stroke-width:4}.sp-spark{stroke:#ff8a00;stroke-width:2.5}
+.sp-oil{fill:#1e1a14;opacity:.85;stroke:#1e1a14;stroke-width:3}.sp-box{fill:#c49a5c;stroke:#7a5a30}.sp-boxl{stroke:#7a5a30;stroke-width:2}
+.sp-hit{fill:none;stroke:#2e9e4f;stroke-width:4}.sp-rev{fill:none;stroke:#d64545;stroke-width:4;stroke-dasharray:6 4}.sp-x{stroke:#d64545;stroke-width:4;stroke-linecap:round}
+.chk{display:inline-flex;align-items:center;gap:6px;font-size:14px;min-height:44px}.chk input{width:20px;height:20px}
+/* hết màn 3 · thêm */
 /* màn 2 · phân tích thêm */
 .tin{width:5.5em;min-height:36px;border:1px solid var(--line);border-radius:8px;padding:0 6px;font:inherit;background:var(--card);color:var(--ink)}
 .kbd{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,210px),1fr));gap:10px}.kbc{border:1px solid var(--line);border-radius:10px;padding:8px}
@@ -1289,6 +1319,8 @@ function make5S(){
  const CKN={dau:'Rò dầu ở đồ gá',oc:'Ốc lỏng trên đồ gá',day:'Dây điện súng vặn vít'};
  const EV=[{id:'E1',n:'Rò dầu ở đồ gá',ck:'dau',s:4,f:9,loss:480},{id:'E2',n:'Ốc lỏng làm lệch đồ gá',ck:'oc',s:13,f:16,loss:240},{id:'E3',n:'Dây điện súng vặn vít bị sờn',ck:'day',s:17,f:23,loss:240,safety:true},{id:'E4',n:'Phoi kẹt cảm biến',ck:null,s:25,f:28,loss:180}];
  const FIX=15;
+ /* vị trí rải rác của từng món khi chưa làm 5S (mét tính từ chỗ đứng), và khoảng cách tới từng khu sau 5S */
+ const POS=[2.5,3.5,4,1.5,5,3,4.5,2,5.5,3,6,4,3.5,5,2.5,4,1.5,3],DIST={A:0.6,B:2.5,C:40,R:60};
  /* kiểu đúng của từng món theo tần suất: dựa vào thứ tự, tối đa 6 món tầm tay, 6 món trong ô */
  function ideal(){const z={};const use=IT.map((x,i)=>[x,i]).filter(([x])=>x.k==='use').sort((a,b)=>b[0].f-a[0].f);let a=0,b=0;
   IT.forEach((x,i)=>{if(x.k==='safe'){z[i]='B';b++}else if(x.k==='keep')z[i]='R';else if(x.k==='junk')z[i]='X'});
@@ -1304,22 +1336,22 @@ function make5S(){
   const cost=std.reduce((a,id)=>a+STD.find(s=>s.id===id).c,0);
   const evs=EV.map(e=>({...e,det:null,hit:false}));
   const cl=base?'none':des.cl,ck=base?[]:des.ck,au=base?'none':des.au;
-  for(let day=1;day<=DAYS;day++){if(au==='daily')d=0;
-   const nw=day>=NEWDAY;let rt=0,rs=0;
+  const ND=des.days||DAYS;for(let day=1;day<=ND;day++){if(au==='daily')d=0;
+   const nw=day>=NEWDAY;let rt=0,rs=0,mt=0;
    let reb=0;IT.forEach((x,i)=>{if(!x.f)return;let q=z[i],s;if(q==='X'){if(day===1)reb+=120;q='C'}
     if(q==='M'){s=(8+0.3*clutter)*(nw?1.5:1)}
     else if(q==='A'||q==='B'){let b=has('LBL')?1.5:4;if(q==='A'&&has('SHD'))b=0.5;s=b+0.3*clutter+(9.5-b)*d;
      if(nw&&!has('OPL'))s*=!has('LBL')&&!(q==='A'&&has('SHD'))?1.5:1.2}
     else s=SRCH[q];
-    rt+=x.f*WALK[q];rs+=x.f*s});
-   let clean=0,aud=0,lost=reb;const isW=WK.includes(day),cday=cl==='daily'||cl==='weekly'&&isW;
+    rt+=x.f*WALK[q];rs+=x.f*s;mt+=x.f*2*(q==='M'?POS[i]:DIST[q])});
+   let clean=0,aud=0,lost=reb;const isW=day%6===0,cday=cl==='daily'||cl==='weekly'&&isW;
    if(cday){clean=(cl==='daily'?10:40)+ck.length*(has('CHK')?1:2)}
-   if(au==='daily')aud=5;if(au==='weekly'&&isW)aud=30;
+   if(au==='daily')aud=5;if(au==='weekly'&&isW)aud=30;if(au==='biweekly'&&day%12===0)aud=30;if(au==='monthly'&&day%24===0)aud=30;
    const log=[];
    evs.forEach(e=>{if(e.det||e.hit)return;if(cday&&day>=e.s&&day<e.f){const ok=e.ck==null||ck.includes(e.ck)&&(!nw||has('CHK'));if(ok){e.det=day;lost+=FIX;log.push(e.n+': phát hiện sớm khi vệ sinh')}}
     if(day===e.f&&!e.det){e.hit=true;lost+=e.loss;log.push(e.n+': hỏng, dừng '+e.loss+' phút'+(e.safety?', suýt tai nạn điện':''))}});
-   out.push({day,ret:(rt+rs)/60,walk:rt/60,srch:rs/60,clean,aud,lost,d,log,tot:(rt+rs)/60+clean+aud+lost});
-   const rate=0.12*(has('PHO')?0.5:1)*(has('SHD')?0.6:1);d=Math.min(1,d+rate);if(au==='weekly'&&isW)d=0}
+   out.push({day,m:mt,ret:(rt+rs)/60,walk:rt/60,srch:rs/60,clean,aud,lost,d,log,tot:(rt+rs)/60+clean+aud+lost});
+   const rate=0.12*(has('PHO')?0.5:1)*(has('SHD')?0.6:1);d=Math.min(1,d+rate);if(au==='weekly'&&isW||au==='biweekly'&&day%12===0||au==='monthly'&&day%24===0)d=0}
   evs.forEach(e=>{if(e.hit&&e.safety)flags.push({t:'shock'})});
   const tot=out.reduce((a,x)=>a+x.tot,0);
   return {out,tot,flags,cost,over,evs,clutter,nA,nB,valid:!over&&cost<=BUD}}
@@ -1327,7 +1359,12 @@ function make5S(){
   for(const cl of CL)for(let m=0;m<8;m++)for(let sm=0;sm<32;sm++)for(const au of AU){const ck=CK.filter((_,j)=>m>>j&1),std=STD.filter((_,j)=>sm>>j&1).map(s=>s.id);
    if(cl==='none'&&m)continue;yield {cl,ck,std,au}}}
  function best(z=IDEAL){let b=null;for(const r of rest()){const R=sim({z,...r});if(!R.valid||R.flags.length)continue;if(!b||R.tot<b.tot-1e-9)b={tot:R.tot,des:{z,...r}}}return b}
- return {DAYS,NEWDAY,CAPA,CAPB,BUD,WK,IT,ZN,STD,CKN,EV,IDEAL,sim,rest,best};
+ /* phiếu chấm 5S của máy: mỗi chữ S từ 1 đến 5 điểm, tại một ngày */
+ function audit(des,r,day){if(des.base)return [1,1,1,1,1];const z=des.z,has=x=>des.std.includes(x),dd=r.out[Math.min(r.out.length,day||r.out.length)-1].d;
+  const wrong=r.flags.filter(f=>f.t==='throw'||f.t==='redneed'||f.t==='store').length,use=IT.map((x,i)=>i).filter(i=>IT[i].k==='use'),p=use.filter(i=>z[i]===IDEAL[i]).length/use.length;
+  const v=[5-r.clutter-wrong,1+4*p-(has('LBL')?0:0.5)-2*dd,des.cl==='none'?1:(des.cl==='daily'?3:2)+des.ck.length/3*1.5+(has('CHK')?0.5:0),1+0.8*des.std.length,{none:1,monthly:2,biweekly:2.5,weekly:3.5,daily:4}[des.au]+(has('PHO')?0.5:0)+(has('SHD')?0.5:0)-dd];
+  return v.map(x=>Math.round(Math.max(1,Math.min(5,x))*2)/2)}
+ return {DAYS,NEWDAY,CAPA,CAPB,BUD,WK,IT,ZN,STD,CKN,EV,IDEAL,POS,DIST,sim,rest,best,audit};
 }
  const NEED=[['Cờ lê 10','c'],['Cờ lê 12','c'],['Cờ lê 14','c'],['Mỏ lết','c'],['Tua vít dẹt','v'],['Tua vít bake','v'],['Lục giác 5','v'],['Lục giác 6','v'],['Kìm','k'],['Kìm cắt','k'],['Búa','k'],['Dao rọc','k'],['Thước kẹp','d'],['Thước dây','d'],['Đồng hồ so','d'],['Bút đánh dấu','d'],['Găng tay','b'],['Kính bảo hộ','b'],['Băng keo','b'],['Dầu bôi trơn','b']];
  const JUNK=['Cốc cà phê cũ','Giẻ bẩn','Hộp rỗng','Linh kiện hỏng','Giấy nháp','Pin hết','Vỏ chai','Găng tay rách','Mũi khoan gãy','Lịch năm ngoái'];
@@ -1336,71 +1373,135 @@ function make5S(){
  const SQ=[{q:'Cuối mỗi ca, tổ lau máy và tranh thủ kiểm tra chỗ rò dầu, ốc lỏng. Đây là chữ S nào?',o:SO,ok:2,why:'Sạch sẽ (Seiso) không chỉ là lau chùi mà còn là kiểm tra: lau tới đâu thấy bất thường tới đó.'},{q:'Dán ảnh chuẩn của bàn dụng cụ ngay tại chỗ và vẽ vạch vị trí cho từng món. Đây là chữ S nào?',o:SO,ok:3,why:'Săn sóc hay chuẩn hóa (Seiketsu) biến cách làm tốt thành chuẩn nhìn thấy được, để ai cũng giữ được.'},{q:'Mỗi tuần trưởng ca chấm điểm 5S, dán kết quả lên bảng và cả tổ cùng xem. Đây là chữ S nào?',o:SO,ok:4,why:'Sẵn sàng hay kỷ luật (Shitsuke) là thói quen duy trì, nhờ đánh giá định kỳ và làm gương của quản lý.'}];
  const TINT=['#ffe7a3','#cfe3ff','#ffd2c2','#d9f2d0','#eadcff','#f4f4f4'];
  function mountFind(ctx,el){
-  const d=ctx.data,R=H.rng(Date.now()%100000),PEN=2,FETCH=20,N=5,CATS=['c','v','k','d','b'];
-  let phase='intro',items=[],lay={},sets=[[],[]],targets=[],ti=0,t0=0,tl=0,pen=0,err=0,times=[],splits=[[],[]],errs=[0,0],tags=new Set(),timer=0,res={};
-  el.innerHTML='<div class="box"><div class="s5bar"><div><div class="lab" id="s5step"></div><div id="s5msg" class="s5msg"></div></div><div class="s5time" id="s5time"></div></div><div class="btns" id="s5btns"></div></div><div id="s5board" class="s5board" aria-live="polite"></div><div id="s5res"></div>';
+  const d=ctx.data,R=H.rng(Date.now()%100000),PEN=2,FETCH=20,N=5,CATS=['c','v','k','d','b'],CC={c:'#e0a800',v:'#3b7be0',k:'#d9622b',d:'#3f9e55',b:'#9566d6'};
+  const RN=['Bàn lộn xộn, chưa làm gì','Sau Sàng lọc','Sau Sắp xếp','Sau Săn sóc: chuẩn hóa nhìn thấy được'];
+  let phase='intro',round=0,items=[],lay={},sets=[],targets=[],ti=0,t0=0,tl=0,pen=0,err=0,times=[],splits=[[],[],[],[]],errs=[0,0,0,0],tags=new Set(),timer=0,res={},std=false;
+  el.innerHTML='<div class="box"><div class="s5bar"><div><div class="lab" id="s5step"></div><div id="s5msg" class="s5msg"></div></div><div class="s5time" id="s5time"></div></div><div class="s5rd" id="s5rd"></div><div class="btns" id="s5btns"></div></div><div id="s5board" class="s5board" aria-live="polite"></div><div id="s5res"></div>';
   const $=id=>el.querySelector('#'+id),board=$('s5board');
   const all=()=>NEED.map(([n,c])=>({n,c,j:false})).concat(JUNK.map(n=>({n,c:'x',j:true})));
-  /* bố cục bàn lộn xộn được tạo một lần và giữ nguyên qua các bước: chỉ đổi khi có món bị lấy đi */
+  const catOf=n=>(NEED.find(q=>q[0]===n)||[])[1];
+  /* bố cục bàn lộn xộn tạo một lần, giữ nguyên qua các vòng; 4 bộ cần tìm, mỗi bộ đúng một món của mỗi nhóm, không trùng nhau */
   function newLayout(){items=all();const order=H.shuffle(items.map(x=>x.n),R);lay={};order.forEach((n,i)=>{lay[n]={o:i,r:(R()*14-7).toFixed(1),dx:(R()*10-5).toFixed(0),fs:13+Math.floor(R()*4),bg:TINT[Math.floor(R()*TINT.length)]}});
-   /* hai bộ cần tìm tương đương: mỗi bộ có đúng một món của mỗi nhóm, hai bộ không trùng nhau */
-   sets=[[],[]];for(const c of CATS){const p=H.shuffle(NEED.filter(x=>x[1]===c).map(x=>x[0]),R);sets[0].push(p[0]);sets[1].push(p[1])}sets=sets.map(x=>H.shuffle(x,R))}
+   sets=[[],[],[],[]];for(const c of CATS){const p=H.shuffle(NEED.filter(x=>x[1]===c).map(x=>x[0]),R);for(let k=0;k<4;k++)sets[k].push(p[k])}sets=sets.map(x=>H.shuffle(x,R))}
   function messy(list){board.className='s5board messy';board.innerHTML=list.slice().sort((a,b)=>lay[a.n].o-lay[b.n].o).map(it=>{const L=lay[it.n];
     return '<button class="tool'+(tags.has(it.n)?' tag':'')+'" data-n="'+it.n+'" style="transform:rotate('+L.r+'deg) translate('+L.dx+'px,0);background:'+L.bg+';font-size:'+L.fs+'px">'+it.n+'</button>'}).join('')}
-  function tidy(list){board.className='s5board tidy';board.innerHTML=Object.keys(CAT).map(c=>'<div class="shelf"><div class="shelfh">'+CAT[c]+'</div><div class="shelfi">'+list.filter(x=>x.c===c).sort((a,b)=>a.n.localeCompare(b.n,'vi')).map(it=>'<button class="tool" data-n="'+it.n+'">'+it.n+'</button>').join('')+'</div></div>').join('')+
+  function tidy(list){board.className='s5board tidy'+(std?' std':'');board.innerHTML=Object.keys(CAT).map(c=>'<div class="shelf" style="--c:'+CC[c]+'"><div class="shelfh">'+(std?'<i class="sw"></i>':'')+CAT[c]+'</div><div class="shelfi">'+list.filter(x=>x.c===c).sort((a,b)=>std?a.n.localeCompare(b.n,'vi'):lay[a.n].o-lay[b.n].o).map(it=>'<button class="tool" data-n="'+it.n+'">'+it.n+'</button>').join('')+'</div></div>').join('')+
    (res.lost&&res.lost.length?'<div class="shelf red"><div class="shelfh">Khu thẻ đỏ, ở cuối xưởng</div><div class="shelfi note">'+res.lost.length+' món cần dùng đang nằm ở đây vì bị gắn nhầm thẻ đỏ</div></div>':'')}
+  const show=()=>{if(round<2)messy(items);else tidy(items)};
   const now=()=>(performance.now()-t0)/1000+pen;
-  function tick(){if(phase==='find1'||phase==='find2'){$('s5time').textContent=H.fmt(now(),1)+' giây';timer=requestAnimationFrame(tick)}}
-  function startFind(p){phase=p;ti=0;pen=0;err=0;t0=performance.now();tl=0;targets=sets[p==='find1'?0:1];step();cancelAnimationFrame(timer);timer=requestAnimationFrame(tick)}
+  function tick(){if(phase==='find'){$('s5time').textContent=H.fmt(now(),1)+' giây';timer=requestAnimationFrame(tick)}}
+  function startFind(){phase='find';ti=0;pen=0;err=0;t0=performance.now();tl=0;targets=sets[round];board.classList.remove('dim');step();cancelAnimationFrame(timer);timer=requestAnimationFrame(tick)}
+  function rd(){$('s5rd').innerHTML=RN.map((n,k)=>'<span class="'+(k<times.length?'ok':k===round&&phase!=='done'?'on':'')+'">Vòng '+(k+1)+(times[k]!=null?' · '+H.fmt(times[k],1)+' giây':'')+'</span>').join('')}
   function step(){
-   const btn=$('s5btns');btn.innerHTML='';
-   if(phase==='intro'){$('s5step').textContent='Bước 1 trên 4 · Tìm đồ trên bàn lộn xộn';$('s5msg').innerHTML='Bấm bắt đầu, rồi chạm vào đúng '+N+' món được gọi tên, mỗi nhóm dụng cụ một món. Chạm nhầm bị cộng '+PEN+' giây.';$('s5time').textContent='';
-    btn.innerHTML='<button class="btn pri" id="s5go">Bắt đầu tìm</button>';newLayout();messy(items);board.classList.add('dim');$('s5go').onclick=()=>{board.classList.remove('dim');startFind('find1')}}
-   else if(phase==='find1'||phase==='find2'){const n=targets[ti],lost=phase==='find2'&&res.lost&&res.lost.includes(n);
-    $('s5step').textContent=phase==='find1'?'Bước 1 trên 4 · Tìm đồ trên bàn lộn xộn':'Bước 4 trên 4 · Tìm đồ sau khi làm 5S';
-    $('s5msg').innerHTML='Tìm: <b class="target">'+n+'</b> <span class="note">('+(ti+1)+'/'+N+')</span>'+(lost?'<br><span class="bad">Không thấy trên kệ: món này đã bị gắn nhầm thẻ đỏ và đưa về khu thẻ đỏ.</span>':'');
+   const btn=$('s5btns');btn.innerHTML='';rd();
+   const lab='Vòng '+(round+1)+' trên 4 · '+RN[round];
+   if(phase==='intro'){$('s5step').textContent=lab;$('s5msg').innerHTML='Có 4 vòng tìm đồ. Sau mỗi vòng bạn làm thêm một chữ S, rồi tìm '+N+' món khác, mỗi nhóm dụng cụ một món. Chạm nhầm bị cộng '+PEN+' giây.';$('s5time').textContent='';
+    btn.innerHTML='<button class="btn pri" id="s5go">Bắt đầu vòng 1</button>';newLayout();show();board.classList.add('dim');$('s5go').onclick=startFind}
+   else if(phase==='find'){const n=targets[ti],lost=round>0&&res.lost&&res.lost.includes(n),c=catOf(n);
+    $('s5step').textContent=lab;
+    $('s5msg').innerHTML='Tìm: <b class="target">'+n+'</b> <span class="note">('+(ti+1)+'/'+N+')</span>'+(std&&c?' <span class="s5hint" style="--c:'+CC[c]+'"><i class="sw"></i>Kệ '+CAT[c].toLowerCase()+'</span>':'')+(lost?'<br><span class="bad">Không thấy trên bàn: món này đã bị gắn nhầm thẻ đỏ và đưa về khu thẻ đỏ.</span>':'');
     if(lost)btn.innerHTML='<button class="btn pri" id="s5fetch">Đi lấy ở khu thẻ đỏ (+'+FETCH+' giây)</button>',$('s5fetch').onclick=()=>{pen+=FETCH;hit(n,null,true)}}
-   else if(phase==='seiri'){$('s5step').textContent='Bước 2 trên 4 · Sàng lọc';$('s5msg').innerHTML='Chạm để gắn thẻ đỏ cho món <b>không cần</b> cho công việc lắp ráp. Chạm lần nữa để gỡ thẻ. Đã gắn: <b id="s5n">'+tags.size+'</b>';
+   else if(phase==='seiri'){$('s5step').textContent='Làm Sàng lọc trước vòng 2';$('s5msg').innerHTML='Chạm để gắn thẻ đỏ cho món <b>không cần</b> cho công việc lắp ráp. Chạm lần nữa để gỡ thẻ. Đã gắn: <b id="s5n">'+tags.size+'</b>';
     btn.innerHTML='<button class="btn pri" id="s5ok">Xong sàng lọc</button>';$('s5ok').onclick=finishSeiri}
-   else if(phase==='seiton'){$('s5step').textContent='Bước 3 trên 4 · Sắp xếp';$('s5msg').innerHTML='Đồ thẻ đỏ đã được đưa về khu thẻ đỏ để chờ quyết định'+(res.lost&&res.lost.length?', trong đó có '+res.lost.length+' món cần dùng bị gắn nhầm':'')+'. Giờ xếp mỗi thứ một chỗ theo nhóm, có nhãn tên.';
-    btn.innerHTML='<button class="btn pri" id="s5ar">Sắp xếp và dán nhãn</button>';$('s5ar').onclick=()=>{tidy(items);phase='ready2';step()}}
-   else if(phase==='ready2'){$('s5step').textContent='Bước 4 trên 4 · Tìm đồ sau khi làm 5S';$('s5msg').innerHTML='Bàn đã gọn. Bấm bắt đầu để tìm '+N+' món khác, cũng mỗi nhóm một món.';btn.innerHTML='<button class="btn pri" id="s5go2">Bắt đầu tìm</button>';$('s5go2').onclick=()=>startFind('find2')}
-   else if(phase==='done'){$('s5step').textContent='Xong 4 bước';$('s5msg').innerHTML='Kết quả ở bên dưới.';btn.innerHTML='<button class="btn" id="s5again">Chơi lại</button>';$('s5again').onclick=()=>{phase='intro';tags=new Set();times=[];splits=[[],[]];errs=[0,0];res={};$('s5res').innerHTML='';step()}}
+   else if(phase==='seiton'){$('s5step').textContent='Làm Sắp xếp trước vòng 3';$('s5msg').innerHTML='Xếp mỗi thứ một chỗ: chia đồ lên 5 kệ theo nhóm, có tên kệ.';
+    btn.innerHTML='<button class="btn pri" id="s5ar">Sắp xếp lên kệ</button>';$('s5ar').onclick=()=>{round=2;tidy(items);phase='ready';step()}}
+   else if(phase==='seiketsu'){$('s5step').textContent='Làm Săn sóc trước vòng 4';$('s5msg').innerHTML='Chuẩn hóa để ai cũng tìm được: mỗi kệ một màu, trong kệ xếp theo vần, phiếu gọi đồ ghi luôn màu kệ.';
+    btn.innerHTML='<button class="btn pri" id="s5st">Dán màu và chuẩn hóa</button>';$('s5st').onclick=()=>{round=3;std=true;tidy(items);phase='ready';step()}}
+   else if(phase==='ready'){$('s5step').textContent=lab;$('s5msg').innerHTML={1:'Đồ thẻ đỏ đã đưa về khu thẻ đỏ'+(res.lost&&res.lost.length?', trong đó có '+res.lost.length+' món cần dùng bị gắn nhầm':'')+'. Bàn bớt đồ nhưng vẫn để lộn xộn như cũ.',2:'Đồ đã lên kệ theo nhóm.',3:'Các kệ đã có màu và xếp theo vần.'}[round]+' Bấm bắt đầu để tìm '+N+' món khác.';
+    btn.innerHTML='<button class="btn pri" id="s5go2">Bắt đầu vòng '+(round+1)+'</button>';$('s5go2').onclick=startFind}
+   else if(phase==='done'){$('s5step').textContent='Xong 4 vòng';$('s5msg').innerHTML='Kết quả ở bên dưới.';btn.innerHTML='<button class="btn" id="s5again">Chơi lại</button>';
+    $('s5again').onclick=()=>{phase='intro';round=0;std=false;tags=new Set();times=[];splits=[[],[],[],[]];errs=[0,0,0,0];res={};$('s5res').innerHTML='';step()}}
   }
   function finishSeiri(){
    const right=[...tags].filter(n=>JUNK.includes(n)).length,wrong=tags.size-right;res.right=right;res.wrong=wrong;
    /* mọi món gắn thẻ đỏ đều bị đưa đi, kể cả món cần mà gắn nhầm; đồ không cần chưa gắn vẫn nằm lại */
    res.lost=items.filter(x=>!x.j&&tags.has(x.n)).map(x=>x.n);
-   items=items.filter(x=>!tags.has(x.n));
-   const left=items.filter(x=>x.j);
+   items=items.filter(x=>!tags.has(x.n));const left=items.filter(x=>x.j);
    items.forEach(x=>{if(x.j)x.c=CATS[Math.floor(R()*5)]});
-   res.left=left.length;phase='seiton';step();
-  }
-  function hit(n,b,fetched){if(b)b.classList.add('found');const k=phase==='find1'?0:1,t=now();splits[k].push({n,t:t-tl,f:!!fetched});tl=t;ti++;
+   res.left=left.length;tags=new Set();round=1;messy(items);phase='ready';step()}
+  function hit(n,b,fetched){if(b)b.classList.add('found');const t=now();splits[round].push({n,t:t-tl,f:!!fetched});tl=t;ti++;
    if(ti<N){step();return}
-   cancelAnimationFrame(timer);times[k]=t;errs[k]=err;$('s5time').textContent=H.fmt(t,1)+' giây';
-   if(phase==='find1'){phase='seiri';tags=new Set();messy(items);step()}else{phase='done';step();report()}}
+   cancelAnimationFrame(timer);times[round]=t;errs[round]=err;$('s5time').textContent=H.fmt(t,1)+' giây';
+   if(round===0){phase='seiri';tags=new Set();messy(items);step()}else if(round===1){phase='seiton';step()}else if(round===2){phase='seiketsu';step()}else{phase='done';step();report()}}
   board.addEventListener('click',e=>{const b=e.target.closest('.tool');if(!b)return;const n=b.dataset.n;
    if(phase==='seiri'){tags.has(n)?tags.delete(n):tags.add(n);b.classList.toggle('tag');$('s5n').textContent=tags.size;return}
-   if(phase!=='find1'&&phase!=='find2')return;
+   if(phase!=='find')return;
    if(n===targets[ti])hit(n,b,false);else{pen+=PEN;err++;b.classList.add('miss');setTimeout(()=>b.classList.remove('miss'),400)}});
   function report(){
-   const [a,b]=times,avg=b/N,cut=1-b/a,fast=avg<=4&&b<=a*0.7;
+   const a=times[0],b=times[3],cut=1-b/a,mx=Math.max(...times);
    const h3=b<a*0.9?'Thời gian tìm '+N+' món giảm từ '+H.fmt(a,1)+' xuống '+H.fmt(b,1)+' giây ('+Math.round(cut*100)+'%)':b<=a*1.1?'Thời gian tìm gần như không đổi: '+H.fmt(a,1)+' và '+H.fmt(b,1)+' giây':'Thời gian tìm tăng từ '+H.fmt(a,1)+' lên '+H.fmt(b,1)+' giây';
-   const fetched=splits[1].filter(x=>x.f).map(x=>x.n);
-   const tbl='<div class="scroll"><table class="tbl"><thead><tr><th>Món</th><th>Trước 5S</th><th>Món</th><th>Sau 5S</th></tr></thead><tbody>'+CATS.map(c=>{const x=splits[0].find(z=>NEED.find(q=>q[0]===z.n)[1]===c),y=splits[1].find(z=>NEED.find(q=>q[0]===z.n)[1]===c);return '<tr><td>'+x.n+'</td><td>'+H.fmt(x.t,1)+' giây</td><td>'+y.n+(y.f?' (lấy ở khu thẻ đỏ)':'')+'</td><td>'+H.fmt(y.t,1)+' giây</td></tr>'}).join('')+'<tr class="hl"><td>Chạm nhầm</td><td>'+errs[0]+' lần</td><td>Chạm nhầm</td><td>'+errs[1]+' lần</td></tr></tbody></table></div><p class="note">Mỗi lượt tìm một món của mỗi nhóm dụng cụ, để hai lượt khó ngang nhau. Thời gian đã gồm '+PEN+' giây cho mỗi lần chạm nhầm.</p>';
-   const items=['Ít đồ hơn thì mắt phải lướt qua ít thứ hơn. Mỗi món thừa trên bàn là vài giây tìm kiếm, nhân lên mỗi ngày cả trăm lần.','Có chỗ cố định và nhãn tên thì người mới cũng tìm được ngay, không phụ thuộc trí nhớ của người cũ.'];
-   if(b>=a*0.9)items.push('Lần này 5S chưa giúp bạn tìm nhanh hơn. Hãy xem bảng từng món: món nào lâu nhất, và vì sao. Có thể do còn đồ thừa trên kệ, do phải đi lấy đồ bị gắn nhầm, hoặc do lượt đầu bạn đã nhớ được vị trí.');
-   if(res.wrong)items.push('Bạn gắn nhầm thẻ đỏ cho '+res.lost.join(', ').toLowerCase()+'. '+(fetched.length?'Khi cần '+fetched.join(', ').toLowerCase()+', bạn đã phải đi tới khu thẻ đỏ và mất thêm '+FETCH*fetched.length+' giây. ':'')+'Khi sàng lọc, hãy hỏi người trực tiếp làm việc.');
+   const bars='<div class="s5bars">'+times.map((t,k)=>'<div class="s5bb"><span>Vòng '+(k+1)+'</span><div class="t"><i style="width:'+(t/mx*100)+'%"></i></div><b>'+H.fmt(t,1)+' giây</b></div>').join('')+'</div>';
+   const tbl='<div class="scroll"><table class="tbl"><thead><tr><th>Vòng</th><th>Bàn lúc đó</th><th class="num">Tổng</th><th class="num">Mỗi món</th><th class="num">Chạm nhầm</th></tr></thead><tbody>'+times.map((t,k)=>'<tr><td>'+(k+1)+'</td><td>'+RN[k]+'</td><td class="num">'+H.fmt(t,1)+' giây</td><td class="num">'+H.fmt(t/N,1)+' giây</td><td class="num">'+errs[k]+'</td></tr>').join('')+'</tbody></table></div><p class="note">Mỗi vòng tìm một món của mỗi nhóm, để 4 vòng khó ngang nhau. Thời gian đã gồm '+PEN+' giây cho mỗi lần chạm nhầm'+(splits.flat().some(x=>x.f)?' và '+FETCH+' giây cho mỗi lần đi lấy ở khu thẻ đỏ':'')+'.</p>';
+   const st=[['Sàng lọc',0,1],['Sắp xếp',1,2],['Săn sóc',2,3]].map(([n,i,j])=>[n,times[i]-times[j]]);const big=st.reduce((x,y)=>y[1]>x[1]?y:x);
+   const items=[];
+   items.push(big[1]>0?'Chữ S giúp nhiều nhất ở lượt chơi này là '+big[0]+': bớt '+H.fmt(big[1],1)+' giây. '+st.map(([n,v])=>n+' '+(v>=0?'bớt ':'thêm ')+H.fmt(Math.abs(v),1)+' giây').join(', ')+'.':'Ở lượt này các chữ S chưa làm bạn tìm nhanh hơn. Thử chơi lại và để ý thời gian từng vòng.');
+   items.push('Sàng lọc làm bàn bớt đồ, Sắp xếp cho mỗi thứ một chỗ, còn Săn sóc biến chỗ đó thành chuẩn nhìn thấy được: màu và thứ tự giúp cả người mới tìm ngay mà không cần nhớ.');
+   if(res.wrong)items.push('Bạn gắn nhầm thẻ đỏ cho '+res.lost.join(', ').toLowerCase()+'. Mỗi lần cần tới món đó phải đi tới khu thẻ đỏ và mất thêm '+FETCH+' giây. Khi sàng lọc, hãy hỏi người trực tiếp làm việc.');
    if(res.left)items.push('Còn '+res.left+' món không cần vẫn nằm lẫn trên kệ, làm kệ chật hơn và mắt phải lướt qua nhiều thứ hơn.');
-   items.push(fast?'Sau 5S bạn tìm trung bình '+H.fmt(avg,1)+' giây mỗi món, nhanh hơn lượt đầu '+Math.round(cut*100)+'%.':'Lượt sau trung bình '+H.fmt(avg,1)+' giây mỗi món. Một bàn làm 5S tốt thường cho mức dưới 4 giây.');
-   items.push('Ba chữ S còn lại (Sạch sẽ, Săn sóc, Sẵn sàng) giữ cho bàn không lộn xộn lại sau một tuần. Trả lời 3 câu bên dưới để ôn lại.');
-   $('s5res').innerHTML='<div class="box"><h3>'+h3+'</h3>'+tbl+
+   items.push('Lượt chơi cũng có hiệu ứng nhớ: vòng sau bạn đã quen bàn hơn. Trong xưởng thật, người mới không có lợi thế đó, nên chuẩn hóa càng đáng giá.');
+   items.push('Chữ S thứ năm, Sẵn sàng, là giữ được như vòng 4 sau nhiều tuần. Tab Duy trì 90 ngày cho thấy điều gì xảy ra nếu bỏ kiểm tra.');
+   $('s5res').innerHTML='<div class="box"><h3>'+h3+'</h3>'+bars+tbl+
     '<p>Sàng lọc: gắn thẻ đúng '+res.right+'/10 món không cần'+(res.wrong?', gắn nhầm '+res.wrong+' món cần dùng':'')+(res.left?'. Còn '+res.left+' món không cần vẫn nằm lẫn trên kệ.':'.')+'</p>'+H.lesson(items)+'<div id="s5q"></div></div>';
    const qs=$('s5q');if(qs){qs.innerHTML=SQ.map((q,i)=>H.quizHtml('s'+i,q,d['s'+i])).join('');SQ.forEach((q,i)=>bindQuiz(qs,ctx,'s'+i,q))}}
   step();
   return ()=>cancelAnimationFrame(timer);
  }
+ /* ---- Tìm chỗ bất thường: so ô làm việc hôm nay với ảnh chuẩn ---- */
+ const AB=[{id:'miss',n:'Thiếu cờ lê trên bảng dụng cụ',x:72,y:95},{id:'wrong',n:'Búa treo nhầm chỗ của thước kẹp',x:207,y:95},{id:'oil',n:'Vũng dầu dưới đồ gá',x:525,y:352},{id:'bolt',n:'Ốc lỏng: vạch dấu bị lệch',x:598,y:168},{id:'cable',n:'Dây điện bị sờn',x:612,y:262},
+  {id:'floor',n:'Mỏ lết rơi dưới sàn',x:170,y:352},{id:'cup',n:'Cốc cà phê trên bàn',x:350,y:186},{id:'ext',n:'Bình chữa cháy không có ở chỗ quy định',x:52,y:282},{id:'walk',n:'Thùng carton chắn lối đi',x:300,y:375},{id:'lbl',n:'Thùng linh kiện mất nhãn',x:395,y:78},{id:'gauge',n:'Đồng hồ áp suất chỉ vào vùng đỏ',x:575,y:78}];
+ function scene(on,small){const A=id=>on.includes(id),tl=[{n:'Cờ lê',w:12,h:62},{n:'Tua vít',w:8,h:58},{n:'Kìm',w:20,h:50},{n:'Thước kẹp',w:30,h:60},{n:'Búa',w:34,h:44}];
+  let s='<svg viewBox="0 0 640 400" class="spot'+(small?' sm':'')+'" role="img" aria-label="'+(small?'Ảnh chuẩn của ô làm việc':'Ô làm việc hôm nay')+'">';
+  s+='<rect x="0" y="0" width="640" height="330" class="sp-wall"/><rect x="0" y="330" width="640" height="70" class="sp-floor"/><line x1="0" y1="378" x2="640" y2="378" class="sp-walk"/>';
+  /* bảng dụng cụ có bóng */
+  s+='<rect x="30" y="28" width="250" height="140" rx="6" class="sp-board"/><text x="155" y="22" text-anchor="middle" class="sp-t">Bảng dụng cụ</text>';
+  tl.forEach((t,i)=>{const cx=72+i*45,y=64;s+='<rect x="'+(cx-t.w/2)+'" y="'+y+'" width="'+t.w+'" height="'+t.h+'" rx="3" class="sp-shadow"/><text x="'+cx+'" y="'+(y+t.h+16)+'" text-anchor="middle" class="sp-s">'+t.n+'</text>';
+   if(i===0&&A('miss'))return;if(i===3&&A('wrong')){const h=tl[4];s+='<rect x="'+(cx-h.w/2)+'" y="'+(y+6)+'" width="'+h.w+'" height="'+h.h+'" rx="3" class="sp-tool"/>';return}
+   if(i===4&&A('wrong'))return;s+='<rect x="'+(cx-t.w/2+2)+'" y="'+(y+2)+'" width="'+(t.w-4)+'" height="'+(t.h-4)+'" rx="2" class="sp-tool"/>'});
+  /* thùng linh kiện */
+  ['Vít M4','Vít M5','Long đen'].forEach((n,i)=>{const x=310+i*85;s+='<path d="M'+x+' 60 h70 l-6 40 h-58 z" class="sp-bin"/>';if(!(i===1&&A('lbl')))s+='<rect x="'+(x+10)+'" y="70" width="50" height="16" rx="2" class="sp-lbl"/><text x="'+(x+35)+'" y="82" text-anchor="middle" class="sp-s">'+n+'</text>'});
+  /* đồng hồ áp suất */
+  s+='<circle cx="575" cy="78" r="30" class="sp-gauge"/><path d="M552 92 A26 26 0 0 1 560 58" class="sp-gg"/><path d="M560 58 A26 26 0 0 1 590 58" class="sp-gy"/><path d="M590 58 A26 26 0 0 1 598 92" class="sp-gr"/>'+(A('gauge')?'<line x1="575" y1="80" x2="596" y2="66" class="sp-needle"/>':'<line x1="575" y1="80" x2="560" y2="60" class="sp-needle"/>')+'<circle cx="575" cy="80" r="3" class="sp-dot"/>';
+  /* chỗ quy định bình chữa cháy */
+  s+='<rect x="30" y="228" width="44" height="96" class="sp-extf"/><text x="52" y="222" text-anchor="middle" class="sp-s">PCCC</text>';if(!A('ext'))s+='<rect x="38" y="250" width="28" height="70" rx="10" class="sp-ext"/><rect x="46" y="240" width="12" height="12" class="sp-dot"/>';
+  /* bàn lắp ráp */
+  s+='<rect x="110" y="200" width="320" height="16" class="sp-bench"/><rect x="120" y="216" width="10" height="114" class="sp-bench"/><rect x="410" y="216" width="10" height="114" class="sp-bench"/><rect x="200" y="176" width="90" height="24" rx="3" class="sp-part"/><text x="245" y="192" text-anchor="middle" class="sp-s">Sp đang lắp</text>';
+  if(A('cup'))s+='<path d="M340 176 h20 l-3 24 h-14 z" class="sp-cup"/><path d="M360 182 q8 4 0 10" class="sp-cupp"/>';
+  /* đồ gá và ốc có vạch dấu */
+  s+='<rect x="450" y="150" width="160" height="180" rx="6" class="sp-fix"/><text x="530" y="245" text-anchor="middle" class="sp-t">Đồ gá</text>';
+  [[462,168],[598,168],[462,312],[598,312]].forEach(([x,y],i)=>{s+='<circle cx="'+x+'" cy="'+y+'" r="7" class="sp-bolt"/>';const r=i===1&&A('bolt')?40:0;s+='<line x1="'+x+'" y1="'+(y-10)+'" x2="'+x+'" y2="'+(y+10)+'" class="sp-mark" transform="rotate('+r+' '+x+' '+y+')"/><line x1="'+x+'" y1="'+(y-15)+'" x2="'+x+'" y2="'+(y-10)+'" class="sp-mark0"/>'});
+  /* dây điện từ đồ gá ra ổ cắm */
+  s+='<rect x="620" y="200" width="14" height="22" rx="2" class="sp-sock"/>'+(A('cable')?'<path d="M610 300 C630 290 600 275 612 262 l4 -4 l-6 -3 l5 -5 C618 240 625 225 627 222" class="sp-cable"/><path d="M606 252 l12 8 M608 264 l10 -8" class="sp-spark"/>':'<path d="M610 300 C630 290 605 260 627 222" class="sp-cable"/>');
+  if(A('oil'))s+='<ellipse cx="525" cy="352" rx="38" ry="9" class="sp-oil"/><path d="M520 330 q4 8 0 14" class="sp-oil"/>';
+  if(A('floor'))s+='<rect x="140" y="346" width="60" height="9" rx="4" class="sp-tool" transform="rotate(-12 170 350)"/>';
+  if(A('walk'))s+='<rect x="268" y="352" width="64" height="40" class="sp-box"/><line x1="268" y1="372" x2="332" y2="372" class="sp-boxl"/>';
+  return s+'</svg>'}
+ function mountSpot(ctx,el){const d=ctx.data,K=5,TL=60,RAD=34;d.spot=d.spot||[];if(d.spstd==null)d.spstd=true;
+  let on=[],found=[],miss=0,t0=0,timer=0,phase='intro',marks=[];
+  el.innerHTML='<div class="box"><div class="lab">Tìm chỗ bất thường</div><p>Sạch sẽ là kiểm tra: lau tới đâu nhìn tới đó. Ô làm việc hôm nay có '+K+' chỗ khác với chuẩn. Hãy chạm vào từng chỗ trong '+TL+' giây. Chạm sai bị trừ 3 giây.</p>'+
+   '<div class="btns"><button class="btn pri" id="spGo">Bắt đầu</button><label class="chk"><input type="checkbox" id="spStd"'+(d.spstd?' checked':'')+'> Hiện ảnh chuẩn bên cạnh</label></div><div class="s5bar" style="margin-top:8px"><div class="s5msg" id="spMsg"></div><div class="s5time" id="spTime"></div></div>'+
+   '<div class="spgrid" id="spG"><div><div class="lab">Ô làm việc hôm nay</div><div id="spNow"></div></div><div id="spStdBox"><div class="lab">Ảnh chuẩn</div>'+scene([],true)+'</div></div><div id="spRes"></div></div>';
+  const $=id=>el.querySelector('#'+id);
+  function drawNow(){$('spNow').innerHTML=scene(phase==='intro'?[]:on,false).replace('</svg>',marks.map(m=>m.ok?'<circle cx="'+m.x+'" cy="'+m.y+'" r="'+RAD+'" class="sp-hit"/>':m.rev?'<circle cx="'+m.x+'" cy="'+m.y+'" r="'+RAD+'" class="sp-rev"/>':'<path d="M'+(m.x-8)+' '+(m.y-8)+' l16 16 M'+(m.x+8)+' '+(m.y-8)+' l-16 16" class="sp-x"/>').join('')+'</svg>');$('spStdBox').classList.toggle('hidden',!d.spstd)}
+  const left=()=>Math.max(0,TL-(performance.now()-t0)/1000-miss*3);
+  function tick(){if(phase!=='play')return;const l=left();$('spTime').textContent=H.fmt(l,0)+' giây';if(l<=0){end();return}timer=requestAnimationFrame(tick)}
+  function go(){const R=H.rng(Date.now()%99991);on=H.shuffle(AB.map(a=>a.id),R).slice(0,K);found=[];miss=0;marks=[];phase='play';t0=performance.now();$('spRes').innerHTML='';$('spMsg').innerHTML='Đã thấy 0/'+K;drawNow();cancelAnimationFrame(timer);timer=requestAnimationFrame(tick);$('spGo').textContent='Chơi lượt mới'}
+  function end(){phase='end';cancelAnimationFrame(timer);const used=(performance.now()-t0)/1000+miss*3;on.filter(id=>!found.includes(id)).forEach(id=>{const a=AB.find(x=>x.id===id);marks.push({x:a.x,y:a.y,rev:true})});drawNow();
+   const rec={f:found.length,m:miss,t:Math.min(TL,used),s:!!d.spstd};d.spot.push(rec);if(d.spot.length>10)d.spot.shift();ctx.save();
+   const nm=id=>AB.find(x=>x.id===id).n;const W=d.spot.filter(x=>x.s),O=d.spot.filter(x=>!x.s),av=a=>a.reduce((p,x)=>p+x.f,0)/a.length;
+   const L=[];if(found.length<K)L.push('Chưa thấy: '+on.filter(id=>!found.includes(id)).map(nm).join('; ').toLowerCase()+'. Vòng đỏ trên hình là chỗ đó.');
+   L.push('Mỗi chỗ bất thường là dấu hiệu sớm của một sự cố: ốc lỏng làm lệch đồ gá, dây sờn gây chập điện, vũng dầu gây trượt ngã. Thấy sớm thì sửa mất vài phút, để hỏng thì dừng máy cả buổi.');
+   if(W.length&&O.length)L.push('Khi có ảnh chuẩn bên cạnh, bạn thấy trung bình '+H.fmt(av(W),1)+'/'+K+' chỗ; khi không có, '+H.fmt(av(O),1)+'/'+K+'. Chuẩn nhìn thấy được như bảng bóng, vạch dấu ốc và vùng màu trên đồng hồ làm bất thường tự lộ ra.');
+   else L.push(d.spstd?'Thử một lượt nữa mà tắt ảnh chuẩn để thấy chuẩn nhìn thấy được giúp nhiều thế nào.':'Thử một lượt nữa có ảnh chuẩn bên cạnh để so.');
+   $('spMsg').innerHTML='Hết lượt: thấy '+found.length+'/'+K+' chỗ';
+   $('spRes').innerHTML='<h3>Thấy '+found.length+'/'+K+' chỗ bất thường trong '+H.fmt(Math.min(TL,used),0)+' giây, chạm sai '+miss+' lần</h3>'+H.lesson(L)+
+    '<div class="scroll"><table class="tbl"><thead><tr><th>Lượt</th><th>Ảnh chuẩn</th><th class="num">Thấy</th><th class="num">Chạm sai</th><th class="num">Thời gian</th></tr></thead><tbody>'+d.spot.map((x,i)=>'<tr><td>'+(i+1)+'</td><td>'+(x.s?'Có':'Không')+'</td><td class="num">'+x.f+'/'+K+'</td><td class="num">'+x.m+'</td><td class="num">'+H.fmt(x.t,0)+' giây</td></tr>').reverse().join('')+'</tbody></table></div>'}
+  el.addEventListener('click',e=>{if(e.target.id==='spGo'){go();return}
+   const sv=e.target.closest('#spNow svg');if(!sv||phase!=='play')return;const b=sv.getBoundingClientRect();if(!b.width)return;const x=(e.clientX-b.left)/b.width*640,y=(e.clientY-b.top)/b.height*400;
+   const a=AB.find(a=>on.includes(a.id)&&!found.includes(a.id)&&Math.hypot(a.x-x,a.y-y)<=RAD);
+   if(a){found.push(a.id);marks.push({x:a.x,y:a.y,ok:true});$('spMsg').innerHTML='Đã thấy '+found.length+'/'+K+': '+a.n.toLowerCase();if(found.length===K){drawNow();end();return}}else{miss++;marks.push({x,y});setTimeout(()=>{marks=marks.filter(m=>m.ok||m.rev||m.x!==x);if(phase==='play')drawNow()},500)}
+   drawNow()});
+  el.addEventListener('change',e=>{if(e.target.id==='spStd'){d.spstd=e.target.checked;ctx.save();drawNow()}});
+  drawNow();return ()=>cancelAnimationFrame(timer)}
  const W=make5S(),{IT,ZN,STD,CKN,EV,BUD,CAPA,CAPB,DAYS,NEWDAY}=W,BASE=W.sim({base:true});let BEST=null;const best=()=>BEST||(BEST=W.best());
  const RS={r1:0.4,r2:0.7,r3:0.9};
  const fq=x=>x.f>=1?H.fmt(x.f,0)+' lần/ngày':x.f>=0.1?'khoảng 1 lần/tuần':x.f>0?'khoảng 1 lần/tháng':{safe:'Chỉ dùng khi có sự cố, quy định phải có sẵn tại ô',keep:null,junk:null}[x.k];
@@ -1409,37 +1510,75 @@ function make5S(){
  const blank=()=>({z:IT.map(()=>null),cl:'none',ck:[],std:[],au:'none'});
  const descD=x=>'vệ sinh '+{none:'không có',daily:'cuối mỗi ca',weekly:'mỗi tuần'}[x.cl]+(x.ck.length?' kèm kiểm tra '+x.ck.map(k=>CKN[k].toLowerCase()).join(', '):'')+'; chuẩn hóa: '+(x.std.length?x.std.map(id=>STD.find(s=>s.id===id).n.toLowerCase()).join(', '):'không có')+'; kiểm tra 5S '+{none:'không có',daily:'5 phút cuối mỗi ca',weekly:'chấm điểm mỗi tuần'}[x.au];
  return {W,best,RS,
- goal:'<p>Bạn phụ trách một ô lắp ráp có 18 món đồ. Hãy làm đủ 5 chữ S rồi cho ô chạy <b>30 ngày</b>: từ ngày '+NEWDAY+' có một công nhân mới vào thay ca. Máy sẽ tính số phút mất mỗi ngày vì đi lấy và tìm đồ, vì vệ sinh, vì kiểm tra và vì máy hỏng, rồi so với lúc chưa làm 5S. Tab <b>Thử tay</b> là trò tìm đồ có bấm giờ để cảm nhận, không tính sao.</p>',
+ goal:'<p>Bạn phụ trách một ô lắp ráp có 18 món đồ. Hãy làm đủ 5 chữ S rồi cho ô chạy <b>30 ngày</b>: từ ngày '+NEWDAY+' có một công nhân mới vào thay ca. Máy sẽ tính số phút mất mỗi ngày vì đi lấy và tìm đồ, vì vệ sinh, vì kiểm tra và vì máy hỏng, rồi so với lúc chưa làm 5S. Ba tab còn lại không tính sao: <b>Duy trì 90 ngày</b> cho thấy cách kiểm tra 5S giữ ô gọn thế nào, <b>Tìm chỗ bất thường</b> luyện mắt so với ảnh chuẩn, và <b>Tìm đồ 4 vòng</b> là trò tìm đồ có bấm giờ qua từng chữ S.</p>',
  stars:['Chạy đủ 30 ngày, không có lỗi an toàn, và giảm ít nhất '+RS.r1*100+'% mức có thể giảm','Thêm điều kiện: không vứt hay đưa nhầm ra khu thẻ đỏ món nào còn dùng, không đưa rác hay đồ chưa rõ dùng vào kho chung, và giảm ít nhất '+RS.r2*100+'%','Giảm ít nhất '+RS.r3*100+'% mức có thể giảm'],
  know:'<p><b>5S</b> gồm Sàng lọc (Seiri), Sắp xếp (Seiton), Sạch sẽ (Seiso), Săn sóc hay chuẩn hóa (Seiketsu) và Sẵn sàng hay kỷ luật (Shitsuke).</p><p><b>Sàng lọc và Sắp xếp theo tần suất dùng:</b> dùng hằng giờ để trong tầm tay, dùng vài lần mỗi ngày hoặc mỗi tuần để trong ô, dùng mỗi tháng gửi kho chung. Đồ còn tốt nhưng chưa biết xử lý thì đưa về <b>khu thẻ đỏ</b> chờ quyết định. Đồ hỏng, rác thì bỏ. Ngoại lệ: đồ an toàn như bình chữa cháy, bộ hút tràn dầu ít khi dùng nhưng bắt buộc có sẵn tại chỗ.</p><p><b>Sạch sẽ là kiểm tra:</b> lau tới đâu nhìn tới đó. Lau mà không có điểm kiểm tra thì chỉ thấy phoi, không thấy rò dầu hay ốc lỏng.</p><p><b>Săn sóc và Sẵn sàng</b> giữ cho ô không trôi về như cũ: nhãn, bảng bóng, ảnh chuẩn, bài học một điểm cho người mới, phiếu vệ sinh, và kiểm tra 5S định kỳ. Không duy trì thì sau khoảng một tuần ô lại lộn xộn như trước.</p><p class="note">Mô hình đơn giản hóa: mỗi lần lấy đồ tính thời gian đi và thời gian tìm. Tầm tay 1 giây đi, trong ô 6 giây, kho chung 2,5 phút, khu thẻ đỏ 4 phút. Đồ còn dùng mà bị bỏ đi thì mất 2 giờ đặt mua lại, sau đó lấy ở kho chung. Tầm tay tối đa '+CAPA+' món, trong ô tối đa '+CAPB+' món.</p>',
  talk:['Ô của mình có món nào dùng hằng giờ mà vẫn phải đi lấy xa?','Lần vệ sinh gần nhất, tổ có phát hiện bất thường nào không? Có phiếu ghi điểm cần nhìn không?','Người mới vào ô của mình mất bao lâu mới tìm được đồ? Mình có gì để giúp họ?'],
  mount(ctx){
   const d=ctx.data;if(d.v!==2){for(const k of Object.keys(d))delete d[k];d.v=2}
-  d.tab=d.tab||'sim';d.des=d.des||blank();const D=d.des;
-  ctx.body.innerHTML='<div class="chips chtabs" id="s5T"><button class="chip" data-tab="sim">Quản lý ô làm việc 30 ngày</button><button class="chip" data-tab="find">Thử tay: tìm đồ có bấm giờ</button></div><div id="s5sim"></div><div id="s5find"></div>';
-  const $=id=>ctx.body.querySelector('#'+id),stopFind=mountFind(ctx,$('s5find'));
-  function showTab(){ctx.body.querySelectorAll('[data-tab]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.tab===d.tab));$('s5sim').style.display=d.tab==='sim'?'':'none';$('s5find').style.display=d.tab==='find'?'':'none'}
+  d.tab=d.tab||'sim';d.des=d.des||blank();d.view=d.view||'map';const D=d.des;
+  ctx.body.innerHTML='<div class="chips chtabs" id="s5T"><button class="chip" data-tab="sim">Quản lý ô làm việc 30 ngày</button><button class="chip" data-tab="keep">Duy trì 90 ngày</button><button class="chip" data-tab="spot">Tìm chỗ bất thường</button><button class="chip" data-tab="find">Tìm đồ 4 vòng</button></div><div id="s5sim"></div><div id="s5keep"></div><div id="s5spot"></div><div id="s5find"></div>';
+  const $=id=>ctx.body.querySelector('#'+id),stopFind=mountFind(ctx,$('s5find')),stopSpot=mountSpot(ctx,$('s5spot'));
+  function showTab(){ctx.body.querySelectorAll('[data-tab]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.tab===d.tab));['sim','keep','spot','find'].forEach(t=>$('s5'+t).style.display=d.tab===t?'':'none');if(d.tab!=='sim')ctx.hideDebrief();if(d.tab==='keep')keep()}
   const seg=(attr,val,opts,dis)=>'<div class="seg sm2">'+opts.map(o=>'<button '+attr+'="'+o[0]+'" aria-pressed="'+(val===o[0])+'"'+(dis?' disabled':'')+'>'+o[1]+'</button>').join('')+'</div>';
+  /* ---- bước 1: sơ đồ ô để kéo thả, hoặc danh sách ---- */
+  const ZD={A:'Trên bàn, ngay tầm tay',B:'Kệ trong ô, vài bước',C:'Cách khoảng 40 m',R:'Cuối xưởng, khoảng 60 m',X:'Thùng rác, hoặc thanh lý'};
+  const chip=i=>{const x=IT[i];return '<button class="s5chip'+(d.sel===i?' sel':'')+'" draggable="true" data-ci="'+i+'" aria-pressed="'+(d.sel===i)+'"><b>'+x.n+'</b><small>'+(fq(x)||NOTE[x.n])+'</small></button>'};
+  function mapHtml(nA,nB){const zone=q=>{const ids=IT.map((_,i)=>i).filter(i=>D.z[i]===q),cap=q==='A'?CAPA:q==='B'?CAPB:0,over=cap&&ids.length>cap;
+    return '<div class="s5zone z'+q+(over?' over':'')+'" data-dz="'+q+'"><div class="s5zh"><b>'+ZN[q]+'</b><span>'+(cap?ids.length+'/'+cap+' món':ids.length+' món')+'</span></div><small class="note">'+ZD[q]+'</small><div class="s5zi">'+ids.map(chip).join('')+'</div><button class="s5put" data-put="'+q+'"'+(d.sel==null?' disabled':'')+'>Đặt món đang chọn vào đây</button></div>'};
+   const free=IT.map((_,i)=>i).filter(i=>D.z[i]==null);
+   return '<div class="s5map"><div class="s5cell"><div class="s5cellh">Ô lắp ráp</div><div class="s5row2">'+zone('A')+zone('B')+'</div></div><div class="s5tray" data-dz="tray"><div class="s5zh"><b>Chưa xếp</b><span>'+free.length+' món</span></div><div class="s5zi">'+(free.map(chip).join('')||'<span class="note">Đã xếp hết 18 món.</span>')+'</div></div><div class="s5row3">'+zone('C')+zone('R')+zone('X')+'</div></div><p class="note">Chạm một món để chọn rồi chạm Đặt vào khu muốn để, hoặc kéo thả bằng chuột. Chạm lại món đang chọn để bỏ chọn.</p>'}
+  function listHtml(){return '<div class="s5list">'+IT.map((x,i)=>'<div class="s5it"><div><b>'+x.n+'</b><span class="note">'+(fq(x)||NOTE[x.n])+'</span></div><div class="seg sm2">'+'ABCRX'.split('').map(q=>'<button data-i="'+i+'" data-z="'+q+'" aria-pressed="'+(D.z[i]===q)+'">'+ZN[q]+'</button>').join('')+'</div></div>').join('')+'</div>'}
   function draw(){const nA=D.z.filter(q=>q==='A').length,nB=D.z.filter(q=>q==='B').length,left=D.z.filter(q=>q==null).length,cost=D.std.reduce((a,id)=>a+STD.find(s=>s.id===id).c,0);
    const can=!left&&nA<=CAPA&&nB<=CAPB&&cost<=BUD;
    $('s5sim').innerHTML='<div class="box"><div class="lab">Bước 1 · Sàng lọc và Sắp xếp theo tần suất dùng</div><p class="note">Chọn chỗ cho từng món. Tầm tay: <b class="'+(nA>CAPA?'bad':'')+'">'+nA+'/'+CAPA+'</b> món · Trong ô: <b class="'+(nB>CAPB?'bad':'')+'">'+nB+'/'+CAPB+'</b> món · Còn '+left+' món chưa xếp.</p>'+
-    '<div class="s5list">'+IT.map((x,i)=>'<div class="s5it"><div><b>'+x.n+'</b><span class="note">'+(fq(x)||NOTE[x.n])+'</span></div><div class="seg sm2">'+'ABCRX'.split('').map(q=>'<button data-i="'+i+'" data-z="'+q+'" aria-pressed="'+(D.z[i]===q)+'">'+ZN[q]+'</button>').join('')+'</div></div>').join('')+'</div></div>'+
+    seg('data-view',d.view,[['map','Sơ đồ ô, kéo thả'],['list','Danh sách']])+'<div style="margin-top:10px">'+(d.view==='map'?mapHtml(nA,nB):listHtml())+'</div></div>'+
     '<div class="box"><div class="lab">Bước 2 · Sạch sẽ kèm kiểm tra</div>'+seg('data-cl',D.cl,[['none','Không vệ sinh định kỳ'],['daily','Cuối mỗi ca · 10 phút'],['weekly','Mỗi tuần · 40 phút']])+
     '<p class="note" style="margin-top:8px">Điểm cần nhìn khi lau, mỗi điểm thêm 2 phút mỗi lần vệ sinh (1 phút nếu có phiếu vệ sinh):</p><div class="acts">'+Object.keys(CKN).map(k=>{const on=D.ck.includes(k);return '<button class="impc'+(on?' on':'')+'" data-ck="'+k+'" aria-pressed="'+on+'"'+(D.cl==='none'?' disabled':'')+'><b>'+CKN[k]+'</b></button>'}).join('')+'</div></div>'+
     '<div class="box"><div class="lab">Bước 3 · Săn sóc: chuẩn hóa trong ngân sách '+cost+'/'+BUD+' điểm</div><div class="acts">'+STD.map(s=>{const on=D.std.includes(s.id);return '<button class="impc'+(on?' on':'')+'" data-std="'+s.id+'" aria-pressed="'+on+'"><b>'+s.n+' · '+s.c+' điểm</b><span>'+{LBL:'Mọi vị trí có tên, tìm nhanh hơn, người mới đỡ bỡ ngỡ.',SHD:'Vẽ hình từng dụng cụ trên bảng ở khu tầm tay, thiếu món nào thấy ngay.',PHO:'Dán ảnh ô làm việc chuẩn tại chỗ, ô trôi về lộn xộn chậm hơn.',OPL:'Một trang hướng dẫn chỗ để đồ cho người mới vào ca.',CHK:'Phiếu ghi các điểm cần nhìn, ai lau cũng kiểm tra được.'}[s.id]+'</span></button>'}).join('')+'</div>'+(cost>BUD?'<p class="note bad">Đang vượt ngân sách '+(cost-BUD)+' điểm.</p>':'')+'</div>'+
     '<div class="box"><div class="lab">Bước 4 · Sẵn sàng: duy trì kỷ luật</div>'+seg('data-au',D.au,[['none','Không kiểm tra'],['daily','Tự kiểm 5 phút cuối ca'],['weekly','Chấm điểm 5S mỗi tuần · 30 phút']])+
-    '<div class="btns" style="margin-top:12px"><button class="btn pri" id="s5run"'+(can?'':' disabled')+'>Chạy 30 ngày</button><button class="btn" id="s5clr">Làm lại từ đầu</button></div>'+(can?'':'<p class="note">'+(left?'Xếp chỗ cho đủ 18 món để chạy. ':'')+(nA>CAPA||nB>CAPB?'Khu tầm tay hoặc trong ô đang quá chỗ. ':'')+(cost>BUD?'Đang vượt ngân sách chuẩn hóa.':'')+'</p>')+'</div><div id="s5out"></div>';
-   $('s5run').onclick=run;$('s5clr').onclick=()=>{Object.assign(D,blank());ctx.save();ctx.hideDebrief();draw()}}
+    '<div class="btns" style="margin-top:12px"><button class="btn pri" id="s5run"'+(can?'':' disabled')+'>Chạy 30 ngày</button><button class="btn" id="s5clr">Làm lại từ đầu</button></div>'+(can?'':'<p class="note">'+(left?'Xếp chỗ cho đủ 18 món để chạy. ':'')+(nA>CAPA||nB>CAPB?'Khu tầm tay hoặc trong ô đang quá chỗ. ':'')+(cost>BUD?'Đang vượt ngân sách chuẩn hóa.':'')+'</p>')+'</div><div id="s5out"></div><div id="s5aud"></div>';
+   $('s5run').onclick=()=>run(false);$('s5clr').onclick=()=>{Object.assign(D,blank());d.sel=null;d.lastRun=null;ctx.save();ctx.hideDebrief();draw()};
+   if(d.lastRun&&JSON.stringify(d.lastRun)===JSON.stringify(D))run(true)}
   function chart(r){const mx=160,col=(o,b)=>{const t=Math.min(mx,o.tot),k=100/mx;return '<div class="dcol" title="Ngày '+o.day+'"><i class="b0" style="height:'+Math.min(mx,b.tot)*k+'%"></i><i class="b1" style="height:'+Math.max(0,t-Math.min(t,o.lost))*k+'%"><s style="height:'+(t?Math.min(t,o.lost)/t*100:0)+'%"></s></i>'+(o.tot>mx||b.tot>mx?'<em>'+(b.tot>mx?'▲':'')+'</em>':'')+'</div>'};
    return '<div class="s5ch">'+r.out.map((o,i)=>col(o,BASE.out[i])).join('')+'</div><div class="s5ax">'+r.out.map(o=>'<span>'+(o.day%5===0||o.day===1?o.day:'')+'</span>').join('')+'</div><div class="wleg"><span><i class="sq" style="background:var(--idle)"></i>Trước 5S</span><span><i class="sq" style="background:var(--blue)"></i>Sau 5S: tìm, lấy, vệ sinh, kiểm tra</span><span><i class="sq" style="background:var(--red)"></i>Sau 5S: máy hỏng, sửa, đặt mua lại</span></div><p class="note">Phút mất mỗi ngày, trục đứng tối đa '+mx+' phút, ▲ là ngày trước 5S vượt mức này vì máy hỏng. Người mới vào ca từ ngày '+NEWDAY+'.</p>'}
-  function run(){const r=W.sim(D),B=best(),span=BASE.tot-B.tot,rec=(BASE.tot-r.tot)/span;
+  /* ---- sơ đồ đường đi: trước 5S đồ rải rác trong ô, sau 5S theo khu bạn chọn ---- */
+  function spag(z,title,m){const SW=300,Hh=230,ox=150,oy=150,sc=18,ang=i=>-Math.PI*0.95+i*(Math.PI*1.9/17),zp={A:[150,108],B:[60,70],C:[285,18],R:[285,212]};
+   let s='<svg viewBox="0 0 '+SW+' '+Hh+'" class="s5sp" role="img" aria-label="'+title+'"><rect x="8" y="8" width="'+(SW-16)+'" height="'+(Hh-16)+'" rx="8" class="sp-cellbg"/><text x="16" y="26" class="sp-s">'+title+'</text>';
+   IT.forEach((x,i)=>{if(!x.f)return;const q=z?z[i]==='X'?'C':z[i]:'M',[px,py]=q==='M'?[ox+Math.cos(ang(i))*W.POS[i]*sc,oy+Math.sin(ang(i))*W.POS[i]*sc*0.7]:zp[q],sw=Math.max(0.8,Math.min(7,Math.log10(1+x.f*10)*2.2));
+    s+='<line x1="'+ox+'" y1="'+oy+'" x2="'+px+'" y2="'+py+'" class="sp-path" style="stroke-width:'+sw.toFixed(1)+'"/><circle cx="'+px+'" cy="'+py+'" r="4" class="sp-pt"/>'});
+   if(z){s+='<text x="150" y="98" text-anchor="middle" class="sp-s">Tầm tay</text><text x="60" y="60" text-anchor="middle" class="sp-s">Trong ô</text><text x="282" y="34" text-anchor="end" class="sp-s">→ Kho chung 40 m</text><text x="282" y="206" text-anchor="end" class="sp-s">→ Khu thẻ đỏ 60 m</text>'}
+   s+='<circle cx="'+ox+'" cy="'+oy+'" r="9" class="sp-op"/><text x="'+ox+'" y="'+(oy+24)+'" text-anchor="middle" class="sp-s">Công nhân</text>';
+   return s+'<text x="'+(SW-16)+'" y="'+(Hh-16)+'" text-anchor="end" class="sp-big">'+H.fmt(m,0)+' m mỗi ngày</text></svg>'}
+  /* ---- biểu đồ mạng nhện cho phiếu chấm 5S ---- */
+  function radar(polys){const c=150,r=100,pt=(k,v)=>{const a=-Math.PI/2+k*2*Math.PI/5,rr=r*(v-0)/5;return [c+Math.cos(a)*rr,c+Math.sin(a)*rr]};
+   let s='<svg viewBox="0 0 300 300" class="s5rad" role="img" aria-label="Biểu đồ mạng nhện điểm 5S">';
+   for(let v=1;v<=5;v++)s+='<polygon points="'+[0,1,2,3,4].map(k=>pt(k,v).join(',')).join(' ')+'" class="rd-ring"/>';
+   SO.forEach((n,k)=>{const [x,y]=pt(k,5.9);s+='<line x1="'+c+'" y1="'+c+'" x2="'+pt(k,5)[0]+'" y2="'+pt(k,5)[1]+'" class="rd-ring"/><text x="'+x+'" y="'+(y+4)+'" text-anchor="middle" class="sp-s">'+n+'</text>'});
+   polys.forEach(p=>{s+='<polygon points="'+p.v.map((v,k)=>pt(k,v).join(',')).join(' ')+'" class="'+p.c+'"/>'});
+   return s+'</svg>'}
+  const CRIT=[['Còn đồ thừa, đồ hỏng ngay tại chỗ làm','Phần lớn đồ thừa đã đi, vài món chưa quyết','Chỉ còn đồ cần cho công việc'],['Đồ để đâu cũng được, phải đi tìm','Có chỗ cho phần lớn đồ, chưa theo tần suất','Theo tần suất dùng, có nhãn, lấy ngay'],['Không vệ sinh định kỳ','Có lau, nhưng không có điểm cần nhìn','Lau mỗi ca, có phiếu điểm kiểm tra'],['Không có chuẩn nào','Có vài chuẩn rời rạc','Nhãn, bảng bóng, ảnh chuẩn, hướng dẫn đầy đủ'],['Không ai kiểm tra','Thỉnh thoảng mới kiểm','Kiểm tra đều, kết quả công khai']];
+  function audBox(r){const m=W.audit(D,r,DAYS),m1=W.audit(D,r,1),self=d.self||[0,0,0,0,0],done=self.every(v=>v>0);
+   let h='<div class="box"><div class="lab">Phiếu chấm 5S</div><p class="note">Tự chấm ô của bạn ở ngày 30, mỗi chữ S từ 1 đến 5 điểm, rồi so với máy chấm.</p><div class="s5aud">'+SO.map((n,k)=>'<div class="s5ar"><div><b>'+n+'</b><small class="note">1: '+CRIT[k][0]+' · 3: '+CRIT[k][1]+' · 5: '+CRIT[k][2]+'</small></div><div class="seg sm2 s5sc">'+[1,2,3,4,5].map(v=>'<button data-sf="'+k+'" data-sv="'+v+'" aria-pressed="'+(self[k]===v)+'">'+v+'</button>').join('')+'</div></div>').join('')+'</div>';
+   if(done){const pol=[{v:[1,1,1,1,1],c:'rd-base'},{v:m,c:'rd-m'},{v:self,c:'rd-self'}];const diff=SO.map((n,k)=>[n,self[k]-m[k]]).filter(x=>Math.abs(x[1])>=1);
+    h+='<div class="s5audo">'+radar(pol)+'<div><div class="wleg"><span><i class="sq" style="background:var(--idle)"></i>Trước 5S</span><span><i class="sq" style="background:var(--blue)"></i>Máy chấm ngày 30</span><span><i style="border-top:3px dashed var(--push)"></i>Bạn tự chấm</span></div>'+
+     '<div class="scroll"><table class="tbl"><thead><tr><th>Chữ S</th><th class="num">Ngày 1</th><th class="num">Ngày 30</th><th class="num">Bạn chấm</th></tr></thead><tbody>'+SO.map((n,k)=>'<tr><td>'+n+'</td><td class="num">'+H.fmt(m1[k],1)+'</td><td class="num">'+H.fmt(m[k],1)+'</td><td class="num">'+self[k]+'</td></tr>').join('')+'<tr class="hl"><td>Tổng</td><td class="num">'+H.fmt(m1.reduce((a,b)=>a+b),1)+'</td><td class="num">'+H.fmt(m.reduce((a,b)=>a+b),1)+'</td><td class="num">'+self.reduce((a,b)=>a+b)+'</td></tr></tbody></table></div>'+
+     H.lesson([diff.length?'Bạn chấm lệch máy từ 1 điểm trở lên ở '+diff.map(([n,v])=>n.toLowerCase()+' ('+(v>0?'cao hơn ':'thấp hơn ')+H.fmt(Math.abs(v),1)+')').join(', ')+'. Tự chấm thường cao hơn thực tế, nên phiếu chấm cần tiêu chí rõ cho từng mức và người chấm chéo.':'Bạn chấm khá sát máy. Phiếu có tiêu chí rõ cho từng mức thì ai chấm cũng ra gần nhau.',
+      m1.some((v,k)=>v>m[k])?'Điểm ngày 30 thấp hơn ngày 1 ở '+SO.filter((n,k)=>m1[k]>m[k]).join(', ').toLowerCase()+': ô đã trôi dần về lộn xộn. Tab Duy trì 90 ngày cho thấy tần suất kiểm tra giữ điểm thế nào.':'Điểm ngày 30 giữ được như ngày 1, nhờ kiểm tra và chuẩn hóa.'])+'</div></div>'}
+   $('s5aud').innerHTML=h+'</div>'}
+  function run(quiet){const r=W.sim(D),B=best(),span=BASE.tot-B.tot,rec=(BASE.tot-r.tot)/span;d.lastRun=JSON.parse(JSON.stringify(D));
    const safe=r.flags.some(f=>f.t==='safe'||f.t==='shock'),wrong=r.flags.filter(f=>f.t==='throw'||f.t==='redneed'||f.t==='store');
    let s=0;if(!safe&&rec>=RS.r1-1e-9)s=1;if(s&&!wrong.length&&rec>=RS.r2-1e-9)s=2;if(s===2&&rec>=RS.r3-1e-9)s=3;
    const sum=k=>r.out.reduce((a,o)=>a+o[k],0),sumB=k=>BASE.out.reduce((a,o)=>a+o[k],0);
    const log=r.out.filter(o=>o.log.length).map(o=>'<p'+(o.lost>=60?' class="bad"':'')+'>Ngày '+o.day+': '+o.log.join('; ')+'</p>').join('');
+   const mB=BASE.out[0].m,mA=r.out[DAYS-1].m;
    $('s5out').innerHTML='<div class="box"><div class="lab">Kết quả 30 ngày</div>'+chart(r)+'<table class="tbl" style="margin-top:10px"><thead><tr><th>Phút mất trong 30 ngày</th><th>Trước 5S</th><th>Sau 5S</th></tr></thead><tbody>'+
-    [['Đi lấy và tìm đồ','ret'],['Vệ sinh','clean'],['Kiểm tra 5S','aud'],['Máy hỏng, sửa, đặt mua lại','lost']].map(([n,k])=>'<tr><td>'+n+'</td><td>'+hm(sumB(k))+'</td><td>'+hm(sum(k))+'</td></tr>').join('')+'<tr class="hl"><td>Tổng</td><td>'+hm(BASE.tot)+'</td><td>'+hm(r.tot)+'</td></tr></tbody></table><div class="msgs" style="margin-top:8px">'+(log||'<p>Không có sự cố nào trong 30 ngày.</p>')+'</div></div>';
-   const items=[],zi=i=>IT[i].n.toLowerCase();
+    [['Đi lấy và tìm đồ','ret'],['Vệ sinh','clean'],['Kiểm tra 5S','aud'],['Máy hỏng, sửa, đặt mua lại','lost']].map(([n,k])=>'<tr><td>'+n+'</td><td>'+hm(sumB(k))+'</td><td>'+hm(sum(k))+'</td></tr>').join('')+'<tr class="hl"><td>Tổng</td><td>'+hm(BASE.tot)+'</td><td>'+hm(r.tot)+'</td></tr></tbody></table><div class="msgs" style="margin-top:8px">'+(log||'<p>Không có sự cố nào trong 30 ngày.</p>')+'</div></div>'+
+    '<div class="box"><div class="lab">Sơ đồ đường đi lấy đồ trong một ngày</div><div class="s5sps">'+spag(null,'Trước 5S',mB)+spag(D.z,'Sau 5S',mA)+'</div><p class="note">Mỗi đường là một món, đường càng đậm thì món đó được lấy càng nhiều lần mỗi ngày. Số mét tính cả đi và về. Khu kho chung và khu thẻ đỏ ở ngoài ô nên chỉ vẽ mũi tên.</p>'+
+    H.lesson([mA<mB?'Đường đi giảm từ '+H.fmt(mB,0)+' m xuống '+H.fmt(mA,0)+' m mỗi ngày ('+Math.round((1-mA/mB)*100)+'%), vì đồ dùng nhiều nhất nằm ngay tầm tay.':'Đường đi không giảm: '+H.fmt(mB,0)+' m trước 5S, '+H.fmt(mA,0)+' m sau 5S. Món nào được lấy nhiều lần mỗi ngày mà để xa sẽ kéo dài đường đi.']).replace('Bài học','Đọc sơ đồ')+'</div>';
+   audBox(r);
+   if(quiet)return;
+   const items=[];
    r.flags.filter(f=>f.t==='safe').forEach(f=>items.push(IT[f.i].n+' ít khi dùng nhưng bắt buộc có sẵn tại ô. Quy tắc 30 ngày không áp dụng cho đồ an toàn.'));
    if(r.flags.some(f=>f.t==='shock'))items.push('Dây điện súng vặn vít bị sờn mà không ai thấy, dẫn tới suýt tai nạn điện. Điểm kiểm tra dây điện phải có trong lúc lau, kể cả khi người mới làm.');
    wrong.forEach(f=>{const x=IT[f.i];if(f.t==='store'){items.push(x.k==='junk'?x.n+' là đồ hỏng hoặc rác. Đưa vào kho chung chỉ chuyển chỗ bừa bộn sang nơi khác, nên bỏ đi.':x.n+' chưa có quyết định giữ hay bỏ. Đưa thẳng vào kho chung thì không ai quyết định, nên đưa ra khu thẻ đỏ.');return}items.push(x.k==='keep'?x.n+' còn tốt hoặc chưa rõ chủ. Đưa về khu thẻ đỏ để chờ quyết định, không bỏ ngay.':x.n+' vẫn dùng '+fq(x)+'. '+(f.t==='throw'?'Bỏ đi thì phải đặt mua lại và mất 2 giờ.':'Để ở khu thẻ đỏ thì mỗi lần lấy mất 5 phút.'))});
@@ -1453,17 +1592,47 @@ function make5S(){
    items.push('Phương án tốt nhất giảm từ '+hm(BASE.tot)+' xuống '+hm(B.tot)+' trong 30 ngày: xếp đồ theo tần suất, '+descD(B.des)+'.');
    ctx.save();
    ctx.done(s,'<h3>30 ngày: phút mất giảm từ '+hm(BASE.tot)+' xuống '+hm(r.tot)+'</h3><p class="stars">'+H.stars(s)+'</p><div class="kpis k3"><div class="kpi"><span>Giảm so với trước 5S</span><b>'+H.fmt(Math.max(0,1-r.tot/BASE.tot)*100,0)+'%</b></div><div class="kpi"><span>Đạt so với mức tốt nhất</span><b>'+H.fmt(Math.max(0,rec)*100,0)+'%</b></div><div class="kpi"><span>Sự cố bắt được sớm</span><b>'+r.evs.filter(e=>e.det).length+'/'+EV.length+'</b></div></div>'+H.lesson(items))}
-  ctx.body.addEventListener('click',e=>{const b=e.target.closest('button');if(!b||b.disabled||!$('s5sim').contains(b)&&!b.dataset.tab)return;
+  /* ---- Duy trì 90 ngày: cùng phương án, đổi tần suất kiểm tra 5S ---- */
+  const KAU=[['none','Không kiểm tra'],['daily','Tự kiểm 5 phút mỗi ca'],['weekly','Chấm điểm mỗi tuần'],['biweekly','Chấm điểm 2 tuần một lần'],['monthly','Chấm điểm mỗi tháng']],KD=90;
+  function keep(){const el=$('s5keep'),ok=!D.z.some(q=>q==null)&&W.sim(D).valid,des0=ok?D:best().des;d.kau=d.kau||'weekly';
+   const runs=KAU.map(([k])=>{const des=Object.assign({},des0,{au:k,days:KD}),r=W.sim(des),sc=r.out.map((o,i)=>{const v=W.audit(des,r,i+1);return v.reduce((a,b)=>a+b,0)});return {k,r,sc,ra:r.out.reduce((a,o)=>a+o.ret+o.aud,0)}});
+   const cur=runs.find(x=>x.k===d.kau),bst=runs.reduce((a,x)=>x.ra<a.ra?x:a),nm=k=>KAU.find(x=>x[0]===k)[1];
+   el.innerHTML='<div class="box"><div class="lab">Duy trì 90 ngày</div><p>Làm 5S xong mới là nửa đường: không ai kiểm tra thì sau vài tuần ô lại lộn xộn. Ở đây giữ nguyên '+(ok?'phương án bạn đã xếp ở tab 30 ngày':'một phương án mẫu (bạn chưa xếp xong ở tab 30 ngày)')+', chỉ đổi cách kiểm tra 5S, rồi cho ô chạy '+KD+' ngày. Một tuần có 6 ngày làm việc.</p>'+seg('data-kau',d.kau,KAU)+
+    '<div class="lab" style="margin-top:12px">Điểm 5S theo ngày (tối đa 25)</div><canvas id="s5kc" style="height:170px"></canvas>'+
+    '<div class="lab" style="margin-top:12px">Phút đi lấy, tìm đồ và kiểm tra mỗi ngày</div><canvas id="s5km" style="height:150px"></canvas>'+
+    '<div class="scroll"><table class="tbl"><thead><tr><th>Cách kiểm tra</th><th class="num">Phút tìm, lấy và kiểm tra trong '+KD+' ngày</th><th class="num">Điểm 5S thấp nhất</th><th class="num">Điểm 5S trung bình</th></tr></thead><tbody>'+runs.map(x=>'<tr'+(x.k===d.kau?' class="hl"':'')+'><td>'+nm(x.k)+'</td><td class="num">'+hm(x.ra)+'</td><td class="num">'+H.fmt(Math.min(...x.sc),1)+'</td><td class="num">'+H.fmt(x.sc.reduce((a,b)=>a+b)/KD,1)+'</td></tr>').join('')+'</tbody></table></div>'+
+    H.lesson([nm(bst.k)+' tốn ít phút nhất ('+hm(bst.ra)+'), dù mất thời gian kiểm tra: ô không kịp trôi về lộn xộn.',
+     'Kiểm tra ngắn mà đều tốt hơn kiểm tra dài mà thưa. Chấm mỗi tháng thì giữa hai lần chấm ô đã gần như lộn xộn lại, điểm 5S thấp nhất chỉ còn '+H.fmt(Math.min(...runs.find(x=>x.k==='monthly').sc),1)+'.',
+     des0.std.includes('PHO')||des0.std.includes('SHD')?'Ảnh chuẩn và bảng bóng làm ô trôi chậm hơn, nên giữa hai lần kiểm tra điểm tụt ít hơn.':'Phương án này chưa có ảnh chuẩn hay bảng bóng, nên ô trôi nhanh. Thêm hai chuẩn đó ở tab 30 ngày rồi xem lại.'])+'</div>';
+   const lines=[{h:cur.sc,c:'--blue',label:nm(cur.k)}];if(cur.k!=='none')lines.push({h:runs[0].sc,c:'--red',label:'Không kiểm tra',dash:[5,4]});
+   const xl=[[0,'Ngày 1'],[29,'30'],[59,'60'],[89,'90']];
+   H.line($('s5kc'),170,lines,{xmax:KD-1,xlab:xl,ymin:5,ymax:25});
+   const mm=[{h:cur.r.out.map(o=>o.ret+o.aud),c:'--blue',label:nm(cur.k)}];if(cur.k!=='none')mm.push({h:runs[0].r.out.map(o=>o.ret+o.aud),c:'--red',label:'Không kiểm tra',dash:[5,4]});
+   H.line($('s5km'),150,mm,{xmax:KD-1,xlab:xl})}
+  /* ---- sự kiện ---- */
+  const setZ=(i,q)=>{D.z[i]=q==='tray'?null:q;d.sel=null};
+  ctx.body.addEventListener('click',e=>{const b=e.target.closest('button');if(!b||b.disabled)return;
    if(b.dataset.tab){d.tab=b.dataset.tab;ctx.save();showTab();return}
-   if(b.dataset.z){D.z[+b.dataset.i]=b.dataset.z}
+   if(b.dataset.kau){d.kau=b.dataset.kau;ctx.save();keep();return}
+   if(b.dataset.sf){d.self=d.self||[0,0,0,0,0];d.self[+b.dataset.sf]=+b.dataset.sv;ctx.save();audBox(W.sim(D));return}
+   if(!$('s5sim').contains(b))return;
+   if(b.dataset.ci!=null){const i=+b.dataset.ci;d.sel=d.sel===i?null:i}
+   else if(b.dataset.put){if(d.sel==null)return;setZ(d.sel,b.dataset.put)}
+   else if(b.dataset.view){d.view=b.dataset.view}
+   else if(b.dataset.z){D.z[+b.dataset.i]=b.dataset.z}
    else if(b.dataset.cl){D.cl=b.dataset.cl;if(D.cl==='none')D.ck=[]}
    else if(b.dataset.ck){const k=b.dataset.ck,i=D.ck.indexOf(k);i>=0?D.ck.splice(i,1):D.ck.push(k)}
    else if(b.dataset.std){const k=b.dataset.std,i=D.std.indexOf(k);i>=0?D.std.splice(i,1):D.std.push(k)}
    else if(b.dataset.au){D.au=b.dataset.au}
    else return;
    const y=window.scrollY;ctx.save();draw();window.scrollTo(0,y)});
+  /* kéo thả bằng chuột trên sơ đồ ô */
+  ctx.body.addEventListener('dragstart',e=>{const c=e.target.closest&&e.target.closest('[data-ci]');if(!c)return;e.dataTransfer.setData('text/plain',c.dataset.ci);e.dataTransfer.effectAllowed='move'});
+  ctx.body.addEventListener('dragover',e=>{const z=e.target.closest&&e.target.closest('[data-dz]');if(z){e.preventDefault();z.classList.add('dz')}});
+  ctx.body.addEventListener('dragleave',e=>{const z=e.target.closest&&e.target.closest('[data-dz]');if(z)z.classList.remove('dz')});
+  ctx.body.addEventListener('drop',e=>{const z=e.target.closest&&e.target.closest('[data-dz]');if(!z)return;e.preventDefault();const i=+e.dataTransfer.getData('text/plain');if(!(i>=0&&i<IT.length))return;setZ(i,z.dataset.dz);const y=window.scrollY;ctx.save();draw();window.scrollTo(0,y)});
   draw();showTab();
-  return stopFind;
+  return ()=>{stopFind();stopSpot()};
  }};
 })();
 
