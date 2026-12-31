@@ -2388,11 +2388,11 @@ const makeM=H=>{
  /* --- đồ thị --- */
  const svgT=(x,y,t,o='')=>'<text x="'+x+'" y="'+y+'" '+o+' style="fill:var(--mut);font-size:12px">'+t+'</text>';
  function scaleY(vals){let lo=Math.min(...vals),hi=Math.max(...vals);const pad=(hi-lo)*0.12||10;lo-=pad;hi+=pad;const st=[10,20,25,50,100,200].find(v=>(hi-lo)/v<=5)||200;return {lo:Math.floor(lo/st)*st,hi:Math.ceil(hi/st)*st,st}}
- function lines2(W,Hh,{xl,series,yl}){/* series [{y:[a,b],c,label,dash}] */
-  const L=52,R=110,T=12,B=40,all=series.flatMap(s=>s.y),{lo,hi,st}=scaleY(all),px=i=>L+(W-L-R)*i,py=v=>T+(Hh-T-B)*(1-(v-lo)/(hi-lo));
+ function lines2(W,Hh,{xl,series,yl,xt}){/* series [{y:[a,b],c,label,dash}] */
+  const L=62,R=110,T=12,B=40,all=series.flatMap(s=>s.y),{lo,hi,st}=scaleY(all),px=i=>L+(W-L-R)*i,py=v=>T+(Hh-T-B)*(1-(v-lo)/(hi-lo));
   let s='<svg viewBox="0 0 '+W+' '+Hh+'" role="img">';
   for(let v=lo;v<=hi+1e-9;v+=st)s+='<line x1="'+L+'" x2="'+(W-R)+'" y1="'+py(v)+'" y2="'+py(v)+'" style="stroke:var(--line)"/>'+svgT(L-6,py(v)+4,nf(v,0),'text-anchor="end"');
-  xl.forEach((t,i)=>{s+=svgT(px(i),Hh-B+18,t,'text-anchor="middle"')});s+=svgT((L+W-R)/2,Hh-4,yl,'text-anchor="middle"');
+  xl.forEach((t,i)=>{s+=svgT(px(i),Hh-B+18,t,'text-anchor="middle"')});if(xt)s+=svgT((L+W-R)/2,Hh-4,xt,'text-anchor="middle"');const ym=(T+Hh-B)/2;s+='<text x="14" y="'+ym+'" transform="rotate(-90 14 '+ym+')" text-anchor="middle" style="fill:var(--mut);font-size:12px">'+yl+'</text>';
   const lab=series.map(sr=>({sr,y:py(sr.y[1])+4}));lab.sort((a,b)=>a.y-b.y);for(let k=1;k<lab.length;k++)if(lab[k].y<lab[k-1].y+16)lab[k].y=lab[k-1].y+16;
   series.forEach(sr=>{s+='<polyline points="'+px(0)+','+py(sr.y[0])+' '+px(1)+','+py(sr.y[1])+'" style="fill:none;stroke:var('+sr.c+');stroke-width:3'+(sr.dash?';stroke-dasharray:7 5':'')+'"/>';sr.y.forEach((v,i)=>{s+='<circle cx="'+px(i)+'" cy="'+py(v)+'" r="5" style="fill:var('+sr.c+')"/>'})});
   lab.forEach(l=>{s+='<text x="'+(px(1)+10)+'" y="'+l.y+'" style="fill:var('+l.sr.c+');font-size:13px;font-weight:700">'+l.sr.label+'</text>'});
@@ -2417,7 +2417,7 @@ const makeM=H=>{
   const NX=28,NY=22,vals=[];for(let i=0;i<=NX;i++)for(let j=0;j<=NY;j++)vals.push(m.pred(D.f0+(D.f1-D.f0)*i/NX,D.a0+(D.a1-D.a0)*j/NY));const lo=Math.min(...vals),hi=Math.max(...vals);
   let s='<svg viewBox="0 0 '+W+' '+Hh+'" role="img" aria-label="Đồ thị đường đồng mức khoảng cách theo lực và góc">';
   const cw=(W-L-R)/NX,ch=(Hh-Tp-B)/NY;
-  for(let i=0;i<NX;i++)for(let j=0;j<NY;j++){const v=m.pred(D.f0+(D.f1-D.f0)*(i+.5)/NX,D.a0+(D.a1-D.a0)*(j+.5)/NY);s+='<rect x="'+(L+i*cw).toFixed(1)+'" y="'+(Tp+(NY-1-j)*ch).toFixed(1)+'" width="'+(cw+.6).toFixed(1)+'" height="'+(ch+.6).toFixed(1)+'" style="fill:var(--blue);fill-opacity:'+(0.08+0.62*(v-lo)/((hi-lo)||1)).toFixed(3)+'"/>'}
+  for(let i=0;i<NX;i++)for(let j=0;j<NY;j++){const v=m.pred(D.f0+(D.f1-D.f0)*(i+.5)/NX,D.a0+(D.a1-D.a0)*(j+.5)/NY);s+='<rect x="'+(L+i*cw).toFixed(1)+'" y="'+(Tp+(NY-1-j)*ch).toFixed(1)+'" width="'+(cw+.6).toFixed(1)+'" height="'+(ch+.6).toFixed(1)+'" style="fill:color-mix(in srgb,var(--blue) '+(6+56*(v-lo)/((hi-lo)||1)).toFixed(1)+'%,var(--card))"/>'}
   const lineAt=(lev,st)=>{let seg=[],out='';const flush=()=>{if(seg.length>1)out+='<polyline points="'+seg.join(' ')+'" style="'+st+'"/>';seg=[]};let end=null;
    for(let j=0;j<=80;j++){const A=D.a0+(D.a1-D.a0)*j/80,F=M.forF(m,lev,A);if(isFinite(F)&&F>=D.f0&&F<=D.f1){seg.push(px(F).toFixed(1)+','+py(A).toFixed(1));end=[px(F),py(A)]}else flush()}flush();return {out,end}};
   const step=[25,50,100].find(v=>(hi-lo)/v<=7)||100;
@@ -2439,8 +2439,8 @@ const makeM=H=>{
   const Q1={q:'Theo phương trình của bạn, tăng lực thêm 10 % làm bóng bay xa thêm nhiều hơn ở góc nào?',o:['Ở góc '+nf(des.al,1)+'°','Ở góc '+nf(des.ah,1)+'°','Gần như bằng nhau'],ok:Math.abs(diff)<3?2:diff>0?1:0,
    why:'Ở góc '+nf(des.al,1)+'°: 10 × ('+sig(m.b1)+' '+sg(m.b3)+' × '+nf(des.al,1)+') = '+cm(gl,1)+'. Ở góc '+nf(des.ah,1)+'°: '+cm(gh,1)+'. Hai đường trên đồ thị tương tác không song song chính là chỗ chênh này: hiệu ứng của lực phụ thuộc vào góc.'};
   const ct=m.hasC?m.terms[4]:null;
-  const Q2=ct?{q:'Hệ số Ct Pt là '+sg(ct.coef)+' cm với P = '+pv(ct.p)+'. Bạn đọc thế nào?',o:['Chưa thấy độ cong đáng kể, phương trình tuyến tính dùng được trong vùng đã thử','Có độ cong: ở giữa vùng, bóng bay khác hẳn dự đoán của phương trình','Điểm tâm chỉ để cho đủ số lượt, không cho biết gì'],ok:ct.p<0.05?1:0,
-    why:ct.p<0.05?'P nhỏ hơn 0,05 nên độ cong có thật. Ct Pt '+sg(ct.coef)+' cm nghĩa là ở tâm bóng bay '+(ct.coef>0?'xa':'gần')+' hơn trung bình các điểm góc chừng ấy. '+(Math.abs(ct.coef)<TOL/2?'Mức này nhỏ so với thùng rộng ±'+TOL+' cm nên vẫn dùng được, nhưng nên nhớ.':'Mức này đủ làm trượt thùng ±'+TOL+' cm: thu hẹp khoảng góc, hoặc cần mô hình bậc hai.'):'P lớn hơn 0,05 nên chưa có bằng chứng về độ cong trong vùng đã thử.'}
+  const Q2=ct?{q:'Hệ số Ct Pt là '+(ct.coef<0?'−':'+')+nf(Math.abs(ct.coef),1)+' cm với P = '+pv(ct.p)+'. Bạn đọc thế nào?',o:['Chưa thấy độ cong đáng kể, phương trình tuyến tính dùng được trong vùng đã thử','Có độ cong: ở giữa vùng, bóng bay khác hẳn dự đoán của phương trình','Điểm tâm chỉ để cho đủ số lượt, không cho biết gì'],ok:ct.p<0.05?1:0,
+    why:ct.p<0.05?'P nhỏ hơn 0,05 nên độ cong có thật. Ct Pt '+(ct.coef<0?'−':'+')+nf(Math.abs(ct.coef),1)+' cm nghĩa là ở tâm bóng bay '+(ct.coef>0?'xa':'gần')+' hơn trung bình các điểm góc chừng ấy. '+(Math.abs(ct.coef)<TOL/2?'Mức này nhỏ so với thùng rộng ±'+TOL+' cm nên vẫn dùng được, nhưng nên nhớ.':'Mức này đủ làm trượt thùng ±'+TOL+' cm: thu hẹp khoảng góc, hoặc cần mô hình bậc hai.'):'P lớn hơn 0,05 nên chưa có bằng chứng về độ cong trong vùng đã thử.'}
    :{q:'Thiết kế của bạn không có điểm tâm. Làm sao biết quan hệ có cong ở giữa vùng hay không?',o:['Không cần biết, phương trình luôn đúng','Thêm vài lượt ở điểm tâm rồi so với dự đoán','Bắn thêm thật nhiều lượt ở các góc'],ok:1,why:'Điểm góc chỉ cho biết hai đầu. Điểm tâm cho biết ở giữa bóng có bay đúng như đường thẳng nối hai đầu không, và cho thêm bậc tự do để tính P.'};
   const far=Math.round((Math.max(...runs.map(r=>r.d))+90)/10)*10;
   const Q3={q:'Thùng đặt ở '+far+' cm, xa hơn mọi lượt bạn đã bắn. Dùng phương trình thế nào?',o:['Cứ tính theo phương trình rồi bắn, chắc chắn trúng','Tính theo phương trình nhưng coi là ngoại suy: bắn thử xác nhận, hoặc mở rộng thiết kế tới vùng đó','Phương trình không dùng được nữa, phải đoán'],ok:1,why:'Phương trình chỉ được kiểm chứng trong vùng đã thử. Ra ngoài vùng là ngoại suy: có thể vẫn đúng nếu quan hệ thật là thẳng, nhưng phải xác nhận trước khi tin.'};
@@ -2458,7 +2458,7 @@ const makeM=H=>{
   ctx.body.innerHTML='<div class="box"><div class="lab">Máy bắn đá</div><div id="dF" class="dfield"></div>'+
    '<div class="dctl"><label class="sl"><span>Lực kéo</span><b id="dFv"></b><input type="range" id="dFr" min="'+FMIN+'" max="'+FMAX+'" step="0.5" aria-label="Lực kéo (%)"></label>'+
    '<label class="sl"><span>Góc bắn</span><b id="dAv"></b><input type="range" id="dAr" min="'+AMIN+'" max="'+AMAX+'" step="0.5" aria-label="Góc bắn (độ)"></label>'+
-   '<div class="dfire"><button class="btn pri" id="dFire">Bắn</button></div></div><p id="dRes" class="dres" aria-live="polite"></p></div>'+
+   '<div class="dfire"><button class="btn pri" id="dFire">Bắn</button><span id="dFx"></span></div></div><p id="dRes" class="dres" aria-live="polite"></p></div>'+
    '<div class="chips dsteps" id="dS"><button class="chip" data-st="1">1 · Bắn thử</button><button class="chip" data-st="2">2 · Thiết kế thí nghiệm</button><button class="chip" data-st="3">3 · Phương trình</button><button class="chip" data-st="4">4 · Thùng ngẫu nhiên</button></div><div id="dP"></div>';
   const fit=()=>M.fit(d.runs,d.des);
   const curT=()=>d.step===4&&d.tg&&d.tg.i<NT?d.tg.T[d.tg.i]:FIX;
@@ -2475,7 +2475,7 @@ const makeM=H=>{
    if(d.step===4&&d.tg&&d.tg.i<NT&&!d.tg.shot){d.tg.shot={T,F:d.F,A:d.A,d:v,hit,calc:d.tg.calc||null};d.tg.res.push(d.tg.shot);if(d.tg.res.length===NT)finishSet()}
    else{d.free.push({F:d.F,A:d.A,d:v,T});if(d.free.length>40)d.free.shift()}
    ctx.save();result(sh,T);animate(sh);panel()}
-  function result(sh,T){if(!sh){$('dRes').innerHTML=d.step===4?'Tính lực hoặc góc ở bên dưới, đưa vào máy rồi bấm Bắn.':'Kéo thanh lực và góc rồi bấm Bắn.';return}const e=sh.d-T,hit=Math.abs(e)<=TOL;
+  function result(sh,T,run){if(run){$('dRes').innerHTML='Lượt '+run.run+' của bảng: lực '+nf(sh.F,1)+' %, góc '+nf(sh.A,1)+'° · bóng rơi ở <b>'+cm(sh.d,1)+'</b>';return}if(!sh){$('dRes').innerHTML=d.step===4?'Tính lực hoặc góc ở bên dưới, đưa vào máy rồi bấm Bắn.':'Kéo thanh lực và góc rồi bấm Bắn.';return}const e=sh.d-T,hit=Math.abs(e)<=TOL;
    $('dRes').innerHTML='Lực '+nf(sh.F,1)+' %, góc '+nf(sh.A,1)+'° · bóng rơi ở <b>'+cm(sh.d)+'</b>, lệch '+dev(e)+' so với thùng '+T+' cm · <span class="'+(hit?'hit':'miss')+'">'+(hit?'Trúng thùng':'Trượt')+'</span>'}
   function steps(){const ok=!!fit();$('dS').querySelectorAll('[data-st]').forEach(b=>{const s=+b.dataset.st;b.setAttribute('aria-pressed',s===d.step);b.disabled=s>=3&&!ok})}
   /* --- các bước --- */
@@ -2515,7 +2515,7 @@ const makeM=H=>{
     (m.hasC?'<p class="note">Ct Pt = 1 ở điểm tâm và 0 ở điểm góc. Khi tính cho thùng ở bước 4, dùng phương trình với Ct Pt = 0.</p>':'')+
     '<ul class="dnotes">'+notes.map(x=>'<li>'+x+'</li>').join('')+'</ul></div>'+
     '<div class="dgrid" style="margin-top:12px">'+
-    '<div class="box dplot"><div class="lab">Đồ thị tương tác (Interaction Plot)</div>'+lines2(460,240,{xl:['Lực '+nf(des.fl,1)+' %','Lực '+nf(des.fh,1)+' %'],yl:'Khoảng cách trung bình (cm)',series:[{y:[m.cell.ll,m.cell.hl],c:'--blue',label:'Góc '+nf(des.al,1)+'°'},{y:[m.cell.lh,m.cell.hh],c:'--push',label:'Góc '+nf(des.ah,1)+'°',dash:1}]})+'<p class="note">Hai đường không song song là có tương tác: tăng lực ở góc '+nf(des.ah,1)+'° làm bóng xa thêm '+cm(m.cell.hh-m.cell.lh)+', ở góc '+nf(des.al,1)+'° chỉ '+cm(m.cell.hl-m.cell.ll)+'.</p></div>'+
+    '<div class="box dplot"><div class="lab">Đồ thị tương tác (Interaction Plot)</div>'+lines2(460,240,{xl:[nf(des.fl,1),nf(des.fh,1)],xt:'Lực (%)',yl:'Khoảng cách TB (cm)',series:[{y:[m.cell.ll,m.cell.hl],c:'--blue',label:'Góc '+nf(des.al,1)+'°'},{y:[m.cell.lh,m.cell.hh],c:'--push',label:'Góc '+nf(des.ah,1)+'°',dash:1}]})+'<p class="note">Hai đường không song song là có tương tác: tăng lực ở góc '+nf(des.ah,1)+'° làm bóng xa thêm '+cm(m.cell.hh-m.cell.lh)+', ở góc '+nf(des.al,1)+'° chỉ '+cm(m.cell.hl-m.cell.ll)+'.</p></div>'+
     '<div class="box dplot"><div class="lab">Đồ thị đường đồng mức (Contour Plot)</div>'+contour(m,des)+'<p class="note">Mỗi đường nối các cặp lực và góc cho cùng một khoảng cách theo phương trình. Phần mờ bên ngoài khung là ngoại suy.</p></div>'+
     '<div class="box dplot"><div class="lab">Đồ thị hiệu ứng chính (Main Effects Plot)</div>'+mainFx(m,des)+'</div>'+
     (m.df>0?'<div class="box dplot"><div class="lab">Pareto hiệu ứng chuẩn hóa</div>'+pareto(m)+'<p class="note">Thanh vượt đường đỏ là có ý nghĩa ở mức α = 0,05.</p></div>':'<div class="box"><div class="lab">Pareto hiệu ứng chuẩn hóa</div><p class="note">Cần bậc tự do sai số để vẽ. Thêm lặp lại hoặc điểm tâm ở bước 2.</p></div>')+'</div>'+
@@ -2551,8 +2551,8 @@ const makeM=H=>{
    L.push('Trong vùng đã thử, phương trình cho phép tính ngược lực hoặc góc cho bất kỳ vị trí thùng nào. Ra ngoài vùng là ngoại suy, cần bắn xác nhận.');
    const sum=d.sets.length?'Thùng ngẫu nhiên: tốt nhất trúng '+best+' / '+NT+'.':'Bạn đã có phương trình. Sang bước 4 để thử với thùng đặt ngẫu nhiên.';
    ctx.done(s,'<h3>Kết quả màn 12</h3><p>'+sum+(s<3?' '+(best<3?'Cần trúng ít nhất 3 thùng để có 2 sao.':!b4?'Để có 3 sao cần thiết kế có lặp lại hoặc điểm tâm và trúng ít nhất 4 thùng.':'Trả lời đúng 3 câu hỏi ở bước 3 để có 3 sao.'):'')+'</p>'+H.lesson(L))}
-  function panel(){steps();const P=$('dP');P.innerHTML=d.step===1?p1():d.step===2?p2():d.step===3?p3():p4();bind();
-   $('dFire').disabled=d.step===4&&!!d.tg&&(!!d.tg.shot||d.tg.res.length>=NT);$('dFire').textContent=d.step===4&&d.tg&&d.tg.res.length<NT&&!d.tg.shot?'Bắn vào thùng '+(d.tg.i+1):'Bắn'}
+  function panel(){steps();const P=$('dP');P.innerHTML=d.step===1?p1():d.step===2?p2():d.step===3?p3():p4();
+   $('dFire').disabled=d.step===4&&!!d.tg&&(!!d.tg.shot||d.tg.res.length>=NT);{const pn=d.runs.find(x=>x.d==null);$('dFx').innerHTML=d.step===2&&pn&&JSON.stringify(d.ed)===JSON.stringify(d.des)?'<button class="btn" id="dNext2">Bắn lượt '+pn.run+' của bảng</button>':''}$('dFire').textContent=d.step===4&&d.tg&&d.tg.res.length<NT&&!d.tg.shot?'Bắn vào thùng '+(d.tg.i+1):'Bắn';bind()}
   function bind(){const P=$('dP');
    P.querySelectorAll('[data-go]').forEach(b=>b.onclick=()=>{go(+b.dataset.go)});
    const c=$('dClr');if(c)c.onclick=()=>{d.free=[];ctx.save();panel()};
@@ -2562,8 +2562,9 @@ const makeM=H=>{
    const rd=$('dRand');if(rd)rd.onchange=()=>{d.ed.rand=rd.checked;ctx.save();panel()};
    const ap=$('dApply');if(ap)ap.onclick=()=>{if(M.checkDes(d.ed).length)return;d.des={...d.ed};d.runs=M.runsOf(d.des,d.seed+d.set*13);d.tg=null;d.hold={A:(d.des.al+d.des.ah)/2,F:(d.des.fl+d.des.fh)/2};['q1','q2','q3'].forEach(k=>delete d[k]);ctx.save();ctx.hideDebrief();panel()};
    const ud=$('dUndo');if(ud)ud.onclick=()=>{d.ed={...d.des};ctx.save();panel()};
-   const nx=$('dNext');if(nx)nx.onclick=()=>{const r=d.runs.find(x=>x.d==null);if(!r)return;d.F=r.F;d.A=r.A;sliders();r.d=fire(r.F,r.A);d.last={F:r.F,A:r.A,d:r.d};ctx.save();result(d.last,curT());animate(d.last);afterRun();panel()};
-   const al=$('dAll');if(al)al.onclick=()=>{let r;while((r=d.runs.find(x=>x.d==null))){r.d=fire(r.F,r.A);d.last={F:r.F,A:r.A,d:r.d}}d.F=d.last.F;d.A=d.last.A;sliders();ctx.save();result(d.last,curT());phase='shot';draw();afterRun();panel()};
+   const nx=$('dNext');if(nx)nx.onclick=runNext;const nx2=$('dNext2');if(nx2)nx2.onclick=runNext;
+   function runNext(){const r=d.runs.find(x=>x.d==null);if(!r)return;d.F=r.F;d.A=r.A;sliders();r.d=fire(r.F,r.A);d.last={F:r.F,A:r.A,d:r.d};ctx.save();result(d.last,curT(),r);animate(d.last);afterRun();panel()}
+   const al=$('dAll');if(al)al.onclick=()=>{let r,lr;while((r=d.runs.find(x=>x.d==null))){r.d=fire(r.F,r.A);d.last={F:r.F,A:r.A,d:r.d};lr=r}d.F=d.last.F;d.A=d.last.A;sliders();ctx.save();result(d.last,curT(),lr);phase='shot';draw();afterRun();panel()};
    ['q1','q2','q3'].forEach(k=>{const m=fit();if(m)bindQuiz(P,ctx,k,quizzes(m,d.des,d.runs)[+k[1]-1],()=>stars())});
    const hm=$('dHm');if(hm)hm.onclick=e=>{const b=e.target.closest('[data-hm]');if(b){d.hm=b.dataset.hm;ctx.save();panel()}};
    const hv=$('dHv');if(hv){hv.oninput=()=>{d.hold[d.hm]=+hv.value;const m=fit(),c=calc(m,d.tg.T[d.tg.i]);hv.previousElementSibling.textContent=nf(+hv.value,1)+(d.hm==='A'?'°':' %');$('dCalc').innerHTML=c.txt};hv.onchange=()=>{ctx.save();panel()}}
