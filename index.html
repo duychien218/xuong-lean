@@ -296,7 +296,7 @@ button.slot{border:0;width:100%;cursor:pointer}.slot.sel{outline:3px solid var(-
 .dres .hit{color:var(--blue);font-weight:800}.dres .miss{color:var(--red);font-weight:800}
 .dsteps{margin:12px 0}
 .tbl th.num,.tbl td.num{text-align:right;font-variant-numeric:tabular-nums}
-.eq{font:600 15px/1.5 ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;background:var(--soft);border-radius:10px;padding:10px 12px;overflow-x:auto;white-space:nowrap}
+.eq{font:600 15px/1.5 ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;background:var(--soft);border-radius:10px;padding:10px 12px;overflow-wrap:anywhere}
 .dgrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,340px),1fr));gap:12px}
 .dinp{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,150px),1fr));gap:10px}
 .dinp label{display:flex;flex-direction:column;gap:4px;font-size:14px;font-weight:700}
@@ -2368,22 +2368,21 @@ const makeM=H=>{
    '<line x1="'+B[0].toFixed(1)+'" y1="'+B[1].toFixed(1)+'" x2="'+T[0].toFixed(1)+'" y2="'+T[1].toFixed(1)+'" style="stroke:var(--ink);stroke-width:7;stroke-linecap:round"/>'+
    '<circle cx="'+T[0].toFixed(1)+'" cy="'+T[1].toFixed(1)+'" r="9" style="fill:var(--card);stroke:var(--ink);stroke-width:3"/><circle cx="'+PVT[0]+'" cy="'+PVT[1]+'" r="5" style="fill:var(--ink)"/>'};
  function fieldSvg(st){
-  const {F,A,T,marks,last,phase}=st,bx=X0+T*PX,w=2*TOL*PX;let s='<svg viewBox="0 40 900 320" role="img" aria-label="Máy bắn đá, thùng ở '+T+' cm'+(last?', lượt vừa rồi rơi ở '+Math.round(last.d)+' cm':'')+'">';
-  s+='<rect x="0" y="'+GY+'" width="900" height="30" style="fill:var(--soft)"/>';
-  for(let c=0;c<=800;c+=100){const x=X0+c*PX;s+='<line x1="'+x+'" y1="'+GY+'" x2="'+x+'" y2="'+(GY+8)+'" style="stroke:var(--mut);stroke-width:1.5"/><text x="'+x+'" y="'+(GY+26)+'" text-anchor="middle" style="fill:var(--mut);font-size:16px">'+(c?c:'0 cm')+'</text>'}
-  s+='<rect x="'+(bx-w/2)+'" y="'+(GY-26)+'" width="'+w+'" height="26" rx="3" style="fill:var(--soft);stroke:var(--blue);stroke-width:3"/><text x="'+bx+'" y="'+(GY-34)+'" text-anchor="middle" style="fill:var(--blue);font-size:17px;font-weight:700">Thùng '+T+' cm</text>';
+  const {F,A,T,marks,last,phase,nar}=st,bx=X0+T*PX,w=2*TOL*PX,k=nar?1.9:1,fs=v=>(v*k).toFixed(0)+'px';let s='<svg viewBox="'+(nar?'0 90 900 '+(GY+20+30*k-90):'0 40 900 320')+'" role="img" aria-label="Máy bắn đá, thùng ở '+T+' cm'+(last?', lượt vừa rồi rơi ở '+Math.round(last.d)+' cm':'')+'">';
+  s+='<rect x="0" y="'+GY+'" width="900" height="'+(30*k)+'" style="fill:var(--soft)"/>';for(let c=0;c<=800;c+=100){const x=X0+c*PX;s+='<line x1="'+x+'" y1="'+GY+'" x2="'+x+'" y2="'+(GY+8)+'" style="stroke:var(--mut);stroke-width:1.5"/>';if(!nar||c%200===0)s+='<text x="'+x+'" y="'+(GY+8+18*k)+'" text-anchor="middle" style="fill:var(--mut);font-size:'+fs(16)+'">'+(c?c:'0 cm')+'</text>'}
+  s+='<rect x="'+(bx-w/2)+'" y="'+(GY-26)+'" width="'+w+'" height="26" rx="3" style="fill:var(--soft);stroke:var(--blue);stroke-width:3"/><text x="'+bx+'" y="'+(GY-34)+'" text-anchor="middle" style="fill:var(--blue);font-size:'+fs(17)+';font-weight:700">Thùng '+T+' cm</text>';
   marks.forEach(m=>{s+='<circle cx="'+(X0+m*PX).toFixed(1)+'" cy="'+(GY-4)+'" r="4" style="fill:var(--mut);opacity:.45"/>'});
   s+='<rect x="'+(PVT[0]-50)+'" y="'+(GY-18)+'" width="100" height="12" rx="3" style="fill:var(--card);stroke:var(--ink);stroke-width:2.5"/>';
   for(const k of [-34,34])s+='<circle cx="'+(PVT[0]+k)+'" cy="'+(GY-5)+'" r="8" style="fill:var(--card);stroke:var(--ink);stroke-width:2.5"/>';
   s+='<path d="M'+(PVT[0]-28)+' '+(GY-18)+' L'+PVT[0]+' '+PVT[1]+' L'+(PVT[0]+28)+' '+(GY-18)+'" style="fill:none;stroke:var(--ink);stroke-width:4;stroke-linejoin:round"/>';
   const R=tip(A+90),gl=58,ar=A*Math.PI/180;
   s+='<line x1="'+R[0].toFixed(1)+'" y1="'+R[1].toFixed(1)+'" x2="'+(R[0]+gl*Math.cos(ar)).toFixed(1)+'" y2="'+(R[1]-gl*Math.sin(ar)).toFixed(1)+'" style="stroke:var(--blue);stroke-width:2;stroke-dasharray:5 4"/>';
-  s+='<text x="'+(R[0]+gl*Math.cos(ar)+6).toFixed(1)+'" y="'+(R[1]-gl*Math.sin(ar)+4).toFixed(1)+'" style="fill:var(--blue);font-size:16px;font-weight:700">'+nf(A,1)+'°</text>';
+  s+='<text x="'+(R[0]+gl*Math.cos(ar)+6).toFixed(1)+'" y="'+(R[1]-gl*Math.sin(ar)+4).toFixed(1)+'" style="fill:var(--blue);font-size:'+fs(16)+';font-weight:700">'+nf(A,1)+'°</text>';
   if(last&&phase!=='aim'){const P=path(last.A,last.d);s+='<polyline points="'+P.map(p=>p[0].toFixed(1)+','+p[1].toFixed(1)).join(' ')+'" id="dTr" style="fill:none;stroke:var(--push);stroke-width:2;stroke-dasharray:4 5;opacity:.8"/>'}
   s+='<g id="dArm">'+armSvg(phase==='aim'?PHC:last?last.A+90:PHC,phase==='aim'?F:last?last.F:F)+'</g>';
   const bp=phase==='aim'||!last?tip(PHC):[X0+last.d*PX,GY-6];
   s+='<circle id="dBall" cx="'+bp[0].toFixed(1)+'" cy="'+bp[1].toFixed(1)+'" r="7" style="fill:var(--push)"/>';
-  if(last&&phase!=='aim'){const lx=X0+last.d*PX;s+='<text x="'+Math.min(860,Math.max(40,lx))+'" y="'+(GY-48-(Math.abs(lx-bx)<70?22:0))+'" text-anchor="middle" style="fill:var(--push);font-size:16px;font-weight:700">'+Math.round(last.d)+' cm</text>'}
+  if(last&&phase!=='aim'){const lx=X0+last.d*PX;s+='<text x="'+Math.min(860,Math.max(40,lx))+'" y="'+(GY-34-17*k-(Math.abs(lx-bx)<70*k?20*k:0))+'" text-anchor="middle" style="fill:var(--push);font-size:'+fs(16)+';font-weight:700">'+Math.round(last.d)+' cm</text>'}
   return s+'</svg>'}
  /* --- đồ thị --- */
  const svgT=(x,y,t,o='')=>'<text x="'+x+'" y="'+y+'" '+o+' style="fill:var(--mut);font-size:12px">'+t+'</text>';
@@ -2462,7 +2461,7 @@ const makeM=H=>{
    '<div class="chips dsteps" id="dS"><button class="chip" data-st="1">1 · Bắn thử</button><button class="chip" data-st="2">2 · Thiết kế thí nghiệm</button><button class="chip" data-st="3">3 · Phương trình</button><button class="chip" data-st="4">4 · Thùng ngẫu nhiên</button></div><div id="dP"></div>';
   const fit=()=>M.fit(d.runs,d.des);
   const curT=()=>d.step===4&&d.tg&&d.tg.i<NT?d.tg.T[d.tg.i]:FIX;
-  function draw(){$('dF').innerHTML=fieldSvg({F:d.F,A:d.A,T:curT(),marks:d.marks.slice(-12),last:d.last,phase})}
+  function draw(){$('dF').innerHTML=fieldSvg({F:d.F,A:d.A,T:curT(),marks:d.marks.slice(-12),last:d.last,phase,nar:($('dF').clientWidth||900)<640})}
   function sliders(){$('dFr').value=d.F;$('dAr').value=d.A;$('dFv').textContent=nf(d.F,1)+' %';$('dAv').textContent=nf(d.A,1)+'°'}
   function animate(sh){cancelAnimationFrame(raf);if(matchMedia('(prefers-reduced-motion: reduce)').matches||!window.requestAnimationFrame){draw();return}
    phase='fly';draw();const P=path(sh.A,sh.d),t0=performance.now(),DUR=1150,arm=$('dArm'),ball=$('dBall'),tr=$('dTr');if(tr)tr.style.opacity='0';
@@ -2531,7 +2530,7 @@ const makeM=H=>{
    const hits=tg.res.filter(r=>r.hit).length,over=tg.res.length>=NT;
    let s='<div class="box"><div class="lab">Bước 4 · Thùng đặt ngẫu nhiên · lượt '+Math.min(NT,tg.i+1)+' / '+NT+' · trúng '+hits+'</div>';
    if(!over){const T=tg.T[tg.i],c=calc(m,T),lim=d.hm==='A'?[AMIN,AMAX]:[FMIN,FMAX],hv=d.hm==='A'?d.hold.A:d.hold.F;
-    s+='<p>Thùng đang ở <b>'+T+' cm</b>. Dùng phương trình để tính, rồi bấm <b>Bắn</b> ở trên. Mỗi thùng chỉ được bắn một lần.</p>'+
+    s+='<p>Thùng đang ở <b>'+T+' cm</b>. Dùng phương trình để tính, đưa vào máy rồi bấm <b>Bắn</b>. Mỗi thùng chỉ được bắn một lần.</p>'+
      '<div class="eq">'+eqText(m,1)+'</div>'+(m.hasC?'<p class="note">Đã bỏ số hạng Ct Pt vì ở điểm góc Ct Pt = 0.</p>':'')+
      '<div class="seg sm" id="dHm" style="margin-top:10px"><button data-hm="A" aria-pressed="'+(d.hm==='A')+'">Giữ góc, tính lực</button><button data-hm="F" aria-pressed="'+(d.hm==='F')+'">Giữ lực, tính góc</button></div>'+
      '<label class="sl" style="margin-top:8px"><span>'+(d.hm==='A'?'Góc giữ cố định':'Lực giữ cố định')+'</span><b>'+nf(hv,1)+(d.hm==='A'?'°':' %')+'</b><input type="range" id="dHv" min="'+lim[0]+'" max="'+lim[1]+'" step="0.5" value="'+hv+'" aria-label="'+(d.hm==='A'?'Góc giữ cố định':'Lực giữ cố định')+'"></label>'+
