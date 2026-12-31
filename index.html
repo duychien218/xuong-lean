@@ -331,6 +331,71 @@ button.tid{border:0;cursor:pointer;padding:0}.task.sel{background:var(--soft);bo
 b.bad{color:var(--red)}
 
 @media(prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
+
+/* ui3: nhóm 1 · thanh đầu trang mỏng khi đang chơi, thanh màn dính trên cùng */
+body.inlv header .wrap{padding-top:8px;padding-bottom:8px;gap:10px;flex-wrap:nowrap}
+body.inlv header .logo{width:30px;height:30px}
+body.inlv header h1{font-size:19px}
+body.inlv header p{display:none}
+body.inlv .bar{position:sticky;top:0;z-index:30;background:var(--bg);padding:10px 0;margin:0 -2px;box-shadow:0 1px 0 var(--line)}
+.bar h2{min-width:0}
+@media(max-width:640px){.bar{flex-wrap:nowrap;gap:8px}.bar h2{font-size:18px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.back{padding:0 12px;flex:none}}
+/* luật chơi gọn */
+.mission{padding:0;border:0;background:none}
+.mission details.rules{margin:12px 0 14px}
+.rules summary{display:flex;align-items:center;gap:10px;min-height:32px;list-style:none}
+.rules summary::-webkit-details-marker{display:none}
+.rules summary::before{content:'';width:9px;height:9px;border-right:2px solid var(--mut);border-bottom:2px solid var(--mut);transform:rotate(-45deg);transition:transform .15s;flex:none;margin-right:2px}
+.rules[open] summary::before{transform:rotate(45deg)}
+.rules summary .rs{font-weight:500;color:var(--mut);font-size:14px}
+.rules .rbody{margin-top:10px}
+.rules .rbody p{margin:0 0 8px}
+.starlist{margin:8px 0 0;padding-left:0;list-style:none}
+.starlist li{padding:3px 0}
+.starlist b{color:#b8860b;letter-spacing:1px;margin-right:6px}
+/* tổng kết nổi bật khi vừa có */
+.debrief.flash{animation:dbf 1.2s ease-out}
+@keyframes dbf{0%{box-shadow:0 0 0 0 color-mix(in srgb,var(--yel) 70%,transparent)}100%{box-shadow:0 0 0 14px transparent}}
+/* nhóm 2 · chữ và thứ bậc */
+.note{font-size:14px}
+.lab{font-size:14px;color:var(--ink)}
+.kpi span{font-size:13.5px}
+.kpis{align-content:start}
+details p,details li{font-size:15.5px}
+/* nút và tab bị khóa: xám, có ổ khóa, đọc được */
+.btn:disabled{opacity:1;background:var(--bg);border-color:var(--line);color:var(--mut)}
+.btn.pri:disabled{background:var(--line);border-color:var(--line);color:var(--mut)}
+.chip:disabled{opacity:1;color:var(--mut);background:transparent;border-style:dashed}
+.chip:disabled .mini{color:var(--mut);font-weight:500;letter-spacing:0}
+.chip:disabled .mini::before{content:'';display:inline-block;width:11px;height:12px;margin:0 4px -1px 2px;background:currentColor;-webkit-mask:var(--lock) center/contain no-repeat;mask:var(--lock) center/contain no-repeat}
+:root{--lock:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 14'%3E%3Cpath d='M3 6V4a3 3 0 0 1 6 0v2h1a1 1 0 0 1 1 1v6a1 1 0 0 1-1 1H2a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1zm1.5 0h3V4a1.5 1.5 0 0 0-3 0z'/%3E%3C/svg%3E")}
+/* nút cho giảng viên tách khỏi hàng tab */
+.chtabs .linkb{order:99;flex-basis:100%;text-align:left;font-size:13px;color:var(--mut);min-height:30px;padding:0 2px}
+@media(max-width:640px){.chtabs{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;margin-left:-16px;margin-right:-16px;padding:2px 16px 6px;scroll-snap-type:x proximity}.chtabs::-webkit-scrollbar{display:none}.chtabs .chip{flex:none;white-space:nowrap;scroll-snap-align:start}.chtabs .linkb{flex:none;flex-basis:auto;white-space:nowrap}}
+/* nhóm 3 · màn chọn màn có trạng thái */
+.lv .stars{font-size:20px}
+.stars i{color:light-dark(#c9c6bb,#3a424b)}
+.lv.done{border-color:#b8860b;background:light-dark(#fff8e1,#2a2516)}
+.lv.done .go{background:transparent!important;color:var(--blue)!important;border:1px solid var(--blue)}
+.lv.next{box-shadow:0 0 0 3px var(--yel)}
+.lv .st{font-size:13px;font-weight:700;color:var(--blue)}
+.lv.next .st{color:light-dark(#8a6400,var(--yel))}
+.cont{display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin:14px 0 4px}
+.cont .btn{min-height:48px}
+/* hiệu ứng khi đạt sao */
+.toast{position:fixed;left:50%;bottom:22px;transform:translateX(-50%);z-index:60;background:var(--card);color:var(--ink);border:2px solid #b8860b;border-radius:16px;padding:12px 18px;box-shadow:0 10px 30px rgba(0,0,0,.22);display:flex;align-items:center;gap:14px;max-width:calc(100vw - 32px)}
+.toast .ts{font-size:30px;letter-spacing:3px;color:var(--yel);-webkit-text-stroke:.6px #b8860b;white-space:nowrap}
+.toast .ts i{font-style:normal;color:var(--line);-webkit-text-stroke:0}
+.toast b{display:block;font-size:17px}
+.toast span{font-size:14px;color:var(--mut)}
+@media(prefers-reduced-motion:no-preference){
+ .toast{animation:tin .35s ease-out}
+ .toast .ts u{display:inline-block;text-decoration:none;animation:spop .5s cubic-bezier(.3,1.6,.5,1) both}
+ .toast .ts u:nth-child(2){animation-delay:.15s}.toast .ts u:nth-child(3){animation-delay:.3s}
+ .bar .stars.pop{animation:spop .6s cubic-bezier(.3,1.6,.5,1)}
+}
+@keyframes tin{from{opacity:0;transform:translate(-50%,16px)}to{opacity:1;transform:translate(-50%,0)}}
+@keyframes spop{0%{transform:scale(.2);opacity:0}70%{transform:scale(1.35);opacity:1}100%{transform:scale(1)}}
 </style>
 </head>
 <body>
@@ -2396,34 +2461,54 @@ function load(){try{return JSON.parse(localStorage.getItem(KEY)||'null')}catch(e
 const starStr=n=>'★'.repeat(n)+'<i>'+'★'.repeat(3-n)+'</i>';
 function renderMenu(){
  let h='',tier='';
+ const lastOk=state.last&&LEVELS[state.last-1]&&(state.stars[state.last]||0)<3?state.last:0;
+ const firstOpen=(LEVELS.find(L=>(state.stars[L.no]||0)<3)||{}).no||0;
+ const nextNo=lastOk||firstOpen;
  for(const L of LEVELS){
   if(L.tier!==tier){if(tier)h+='</div>';tier=L.tier;h+='<div class="tier">'+tier+'</div><div class="grid">'}
-  h+='<button class="lv on" data-go="man-'+L.no+'"><span class="no">Màn '+L.no+'</span><h3>'+L.t+'</h3><p>'+L.d+'</p><span class="foot"><span class="stars">'+starStr(state.stars[L.no]||0)+'</span><span class="go">Chơi</span></span></button>';
+  const sn=state.stars[L.no]||0,wip=sn<3&&state.lv[L.no]&&typeof state.lv[L.no]==='object'&&Object.keys(state.lv[L.no]).length>0,nx=L.no===nextNo;
+  h+='<button class="lv on'+(sn===3?' done':'')+(nx?' next':'')+'" data-go="man-'+L.no+'"><span class="no">Màn '+L.no+(sn===3?' · <span class="st">Đã xong</span>':nx?' · <span class="st">Nên chơi tiếp</span>':wip?' · <span class="st">Đang chơi dở</span>':'')+'</span><h3>'+L.t+'</h3><p>'+L.d+'</p><span class="foot"><span class="stars" aria-label="'+sn+' trên 3 sao">'+starStr(sn)+'</span><span class="go">'+(sn===3?'Chơi lại':wip||sn?'Chơi tiếp':'Chơi')+'</span></span></button>';
  }
  const tot=Object.values(state.stars).reduce((a,b)=>a+(b||0),0);
- $('menu').innerHTML='<div class="progbar"><p class="prog">Bạn đã có <b>'+tot+'</b> trên '+LEVELS.length*3+' sao. Có thể chơi các màn theo bất kỳ thứ tự nào.</p><span class="pbtrack"><span style="width:'+(tot/LEVELS.length/3*100)+'%"></span></span></div>'+h+'</div><div class="resetbox"><button class="btn" id="rst">Xóa tiến độ và chơi lại từ đầu</button></div>';
+ const NL=nextNo?LEVELS[nextNo-1]:null,anyPlayed=tot>0||Object.keys(state.lv||{}).some(k=>state.lv[k]&&Object.keys(state.lv[k]).length);
+ $('menu').innerHTML='<div class="progbar"><p class="prog">Bạn đã có <b>'+tot+'</b> trên '+LEVELS.length*3+' sao. Có thể chơi các màn theo bất kỳ thứ tự nào.</p><span class="pbtrack"><span style="width:'+(tot/LEVELS.length/3*100)+'%"></span></span>'+(NL?'<div class="cont"><button class="btn pri" data-go="man-'+NL.no+'">'+(anyPlayed?'Chơi tiếp':'Bắt đầu')+': Màn '+NL.no+' · '+NL.t+' →</button></div>':'')+'</div>'+h+'</div><div class="resetbox"><button class="btn" id="rst">Xóa tiến độ và chơi lại từ đầu</button></div>';
+}
+let toastT=null;
+function celebrate(n,prev,s){
+ const S=$('lxS');if(S){S.classList.remove('pop');void S.offsetWidth;S.classList.add('pop')}
+ let t=document.getElementById('lvToast');if(t)t.remove();clearTimeout(toastT);
+ t=document.createElement('div');t.id='lvToast';t.className='toast';t.setAttribute('role','status');
+ const msg=s===3?'Hoàn thành màn '+n+'!':'Bạn đạt '+s+' sao ở màn '+n;
+ const sub=s===3?'Đủ 3 sao. Thử màn tiếp theo nhé.':'Đọc tổng kết để biết cách lên '+(s+1)+' sao.';
+ t.innerHTML='<span class="ts">'+[0,1,2].map(i=>i<s?'<u>★</u>':'<i>★</i>').join('')+'</span><div><b>'+msg+'</b><span>'+sub+'</span></div>';
+ document.body.appendChild(t);toastT=setTimeout(()=>{t.remove()},4200);t.addEventListener('click',()=>t.remove());
 }
 let cur=null;
 function navHtml(n){return (n>1?'<button class="btn" data-go="man-'+(n-1)+'">← Màn '+(n-1)+'</button>':'<span></span>')+(n<LEVELS.length?'<button class="btn pri" data-go="man-'+(n+1)+'">Màn '+(n+1)+': '+LEVELS[n].t+' →</button>':'<button class="btn" data-go="">Về danh sách màn</button>')}
 function mountLevel(n){
  const L=LVX[n],M=LEVELS[n-1],D=$('lxD');
  $('lxT').textContent='Màn '+n+' · '+M.t;$('lxS').innerHTML=starStr(state.stars[n]||0);
- $('lxM').innerHTML=L.goal+'<ul>'+L.stars.map((t,i)=>'<li>'+'★'.repeat(i+1)+' '+t+'</li>').join('')+'</ul>';
+ if(!state.ui||typeof state.ui!=='object')state.ui={};if(!state.ui.rules)state.ui.rules={};state.last=n;save();
+ const played=(state.stars[n]||0)>0||(state.lv[n]&&typeof state.lv[n]==='object'&&Object.keys(state.lv[n]).length>0);
+ const ro=n in state.ui.rules?!!state.ui.rules[n]:!played;
+ $('lxM').innerHTML='<details class="rules"'+(ro?' open':'')+'><summary>Luật chơi và điều kiện sao <span class="rs">'+(ro?'':'bấm để xem')+'</span></summary><div class="rbody">'+L.goal+'<ul class="starlist">'+L.stars.map((t,i)=>'<li><b>'+'★'.repeat(i+1)+'</b>'+t+'</li>').join('')+'</ul></div></details>';
+ const RD=$('lxM').querySelector('details');RD.addEventListener('toggle',()=>{state.ui.rules[n]=RD.open;RD.querySelector('.rs').textContent=RD.open?'':'bấm để xem';save()});
  $('lxK').querySelector('div').innerHTML=L.know+(L.talk?'<p><b>Câu hỏi thảo luận cho nhóm</b></p><ul>'+L.talk.map(q=>'<li>'+q+'</li>').join('')+'</ul>':'');$('lxK').open=false;
  D.classList.add('hidden');D.innerHTML='';$('lxN').innerHTML=navHtml(n);
  const data=state.lv[n]&&typeof state.lv[n]==='object'?state.lv[n]:(state.lv[n]={});
  const ob=$('lxB'),nb=ob.cloneNode(false);ob.replaceWith(nb);
  const ctx={body:nb,data,save,
-  done(s,html){if(s>(state.stars[n]||0))state.stars[n]=s;save();$('lxS').innerHTML=starStr(state.stars[n]||0);
-   if(html!=null){const was=D.classList.contains('hidden');D.innerHTML=html;D.classList.remove('hidden');
+  done(s,html){const prev=state.stars[n]||0;if(s>prev)state.stars[n]=s;save();$('lxS').innerHTML=starStr(state.stars[n]||0);if(s>prev)celebrate(n,prev,s);
+   if(html!=null){const was=D.classList.contains('hidden');D.innerHTML=html;D.classList.remove('hidden');if(was){D.classList.remove('flash');void D.offsetWidth;D.classList.add('flash')}
     if(was){const r=D.getBoundingClientRect();if(r.top>innerHeight-80)D.scrollIntoView({behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth',block:'start'})}}},
   hideDebrief(){D.classList.add('hidden')}};
  try{cur=L.mount(ctx)||null}catch(e){console.error(e);nb.innerHTML='<div class="box">Màn này chưa tải được. Hãy thử tải lại trang.</div>'}
+ if(!(n in state.ui.rules)&&nb.querySelector('.crit')){const RD=$('lxM').querySelector('details');if(RD){RD.open=false;RD.querySelector('.rs').textContent='bấm để xem'}}
 }
 function route(){
  const m=/^#man-(\d+)$/.exec(location.hash);let n=m?+m[1]:0;if(!LVX[n])n=0;
  if(cur){try{cur()}catch(e){}cur=null}
- $('menu').classList.toggle('hidden',n>0);$('lvx').classList.toggle('hidden',n<1);
+ $('menu').classList.toggle('hidden',n>0);$('lvx').classList.toggle('hidden',n<1);document.body.classList.toggle('inlv',n>0);
  if(n>0)mountLevel(n);else renderMenu();
  window.scrollTo(0,0);
 }
