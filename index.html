@@ -594,7 +594,7 @@ LV[1]=(()=>{
   const runCfg=()=>d.mode==='push'?baseCfg():playerCfg();
   const cfgText=pc=>!pc?(ch().free?'Đẩy, 1 sp mỗi '+cfg().rel+' giây':'Đẩy chính thức, 1 sp mỗi 55 giây')+(ch().pb.B?', lô chuyển '+ch().pb.B:''):
    pc.mode==='rope'?'Dây: thả khi trước Sơn dưới '+pc.rope+' sp':pc.mode==='push'?'Nhịp cố định 1 sp mỗi '+pc.rel+' giây':
-   pc.N+' thẻ, chờ tối đa '+(pc.K===Infinity?'không giới hạn':pc.K)+(pc.Kb!=null?', trước Sơn '+(pc.Kb===Infinity?'không giới hạn':pc.Kb):'')+(pc.B>1?', lô chuyển '+pc.B:'');
+   pc.N+' thẻ, chờ tối đa '+(pc.K===Infinity||pc.K==null?'không giới hạn':pc.K)+(pc.Kb!=null?', trước Sơn '+(pc.Kb===Infinity||pc.Kb===null?'không giới hạn':pc.Kb):'')+(pc.B>1?', lô chuyển '+pc.B:'');
   /* ---- vẽ tab, câu chuyện, núm chỉnh ---- */
   function tabs(){$('fT').innerHTML=CH.map((c,i)=>{const u=unlocked(i),s=d.st[c.id]||0;return '<button class="chip" role="tab" data-ch="'+c.id+'" aria-pressed="'+(c.id===d.ch)+'"'+(u?'':' disabled')+'>'+(i&&!c.free?'Thử thách '+i+': ':'')+c.t+' <span class="mini">'+(c.free?'':u?'★'.repeat(s)+'<i>'+'★'.repeat(3-s)+'</i>':'khóa')+'</span></button>'}).join('')+(d.all?'':'<button class="linkb" id="fAll">Mở hết thử thách (cho giảng viên)</button>')}
   function story(){const C=ch(),rob=true;
