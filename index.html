@@ -904,9 +904,9 @@ LV[1]=(()=>{
   function hist(){const hs=d.hist[d.ch]||[];$('fH').innerHTML='<div class="lab">Lịch sử các lượt chơi ở '+(ch().id==='main'?'nhiệm vụ chính':'thử thách này')+'</div>'+
    '<div class="exp"><label>Tên nhóm hoặc người chơi<input id="fTeam" maxlength="40" value="'+String(d.team||'').replace(/[&<>"]/g,'')+'" placeholder="Ví dụ: Nhóm 3"></label><div class="btns"><button class="btn" id="fCsv">Tải kết quả (CSV)</button><button class="btn" id="fCopy">Sao chép tóm tắt</button></div><p class="note" id="fExpN">File CSV có mọi lượt chơi ở mọi thử thách của màn này, mở được bằng Excel. Giảng viên gom file của các nhóm để so khi tổng kết.</p></div>'+(hs.length?'<div class="scroll"><table class="tbl"><thead><tr><th>Lần</th><th>Ca</th><th>Thiết lập</th><th>Hoàn thành</th><th>Lead time</th><th>WIP TB</th></tr></thead><tbody>'+hs.map((h,i)=>'<tr><td>'+(i+1)+'</td><td>'+h.seed+'</td><td>'+h.t+'</td><td>'+h.out+' sp</td><td>'+H.fmt(h.lt)+' ph</td><td>'+H.fmt(h.wip)+' sp</td></tr>').reverse().join('')+'</tbody></table></div>':'<p class="note">Chưa có lượt nào.</p>')}
   /* ---- sự kiện ---- */
-  function all(){tabs();story();modes();params();seed();speed();fresh();draw();robBox();hist();ctx.hideDebrief();report();extra();wcBox();anal();predBox()}
+  function all(){if(ch().man&&d.sp>1)d.sp=1;tabs();story();modes();params();seed();speed();fresh();draw();robBox();hist();ctx.hideDebrief();report();extra();wcBox();anal();predBox()}
   ctx.body.addEventListener('click',e=>{const t=e.target;
-   const c=t.closest('[data-ch]');if(c&&!c.disabled){d.ch=c.dataset.ch;if(ch().man&&d.sp>1)d.sp=1;ctx.save();all();return}
+   const c=t.closest('[data-ch]');if(c&&!c.disabled){d.ch=c.dataset.ch;ctx.save();all();return}
    if(t.closest('#fAll')){d.all=true;ctx.save();tabs();return}
    const pr=t.closest('[data-pre]');if(pr){const P=PRE[pr.dataset.pre],c=cfg();c.st=P.st.map(x=>x.slice());c.rel=P.rel;if(P.N)c.N=P.N;if(P.K)c.K=P.K;c.pre=pr.dataset.pre;ctx.save();story();params();fresh();draw();report();robBox();wcBox();return}
    const m=t.closest('#fM [data-m]');if(m){d.mode=m.dataset.m;ctx.save();modes();params();fresh();draw();return}
