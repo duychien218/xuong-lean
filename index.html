@@ -287,6 +287,14 @@ button.slot{border:0;width:100%;cursor:pointer}.slot.sel{outline:3px solid var(-
 .seedrow{display:flex;align-items:center;gap:10px;margin-top:8px;font-size:14px;color:var(--mut);flex-wrap:wrap}
 #fC{height:200px;margin:6px 0}
 .tbl tr.hl td{font-weight:700;background:var(--soft)}
+/* màn 1 · phân tích thêm */
+.pd .seg{margin-top:6px}.pd b{font-size:15px}
+.pdv{margin-top:10px;padding:10px 12px;border-radius:10px;background:var(--soft)}.pdv ul{margin:4px 0 0;padding-left:20px}.pdv.good{outline:2px solid var(--blue)}
+.var{margin:10px 0}.vat{display:flex;justify-content:space-between;gap:10px;font-size:15px;flex-wrap:wrap}
+.vab{display:flex;height:24px;border-radius:7px;overflow:hidden;background:var(--line);margin-top:4px}.vab i{display:block;height:100%}
+.exp{display:grid;gap:8px;margin:6px 0 12px}.exp label{display:flex;flex-direction:column;gap:4px;font-size:14px;font-weight:700;max-width:320px}
+.exp input{min-height:44px;border:1px solid var(--line);border-radius:10px;padding:0 10px;font:inherit;background:var(--card);color:var(--ink)}
+/* hết màn 1 · phân tích thêm */
 /* màn 12 · máy bắn đá */
 .dfield svg,.dplot svg{width:100%;height:auto;display:block}
 .dctl{display:grid;grid-template-columns:1fr 1fr auto;gap:6px 20px;align-items:end;margin-top:6px}
@@ -490,8 +498,8 @@ const FLOW=(()=>{
  function run(cfg,seed,live){
   const c=Object.assign({mode:'push',rel:PUSH_REL,N:Infinity,K:Infinity,Kb:null,B:1,vr:1,brk:false,rope:8},cfg),n=ST.length;
   const sp=ST.map((x,i)=>c.st&&c.st[i]?{n:x.n,m:c.st[i][0],s:c.st[i][1]}:x),bn=sp.reduce((a,x,i)=>x.m>sp[a].m?i:a,0);
-  const S={c,seed,bn,t:0,next:0,rel:0,done:[],q:ST.map(()=>[]),out:ST.map(()=>[]),tx:[],
-   st:sp.map((x,i)=>({n:x.n,m:x.m,sd:x.s,item:null,fin:false,left:0,tot:0,busy:0,starve:0,block:0,down:0,qa:0,r:H.rng(seed*1009+i*7919)})),
+  const S={c,seed,bn,T:c.T||T,ri:0,cfd:[[0,0,0,0,0]],t:0,next:0,rel:0,done:[],q:ST.map(()=>[]),out:ST.map(()=>[]),tx:[],
+   st:sp.map((x,i)=>({n:x.n,m:x.m,sd:x.s,cnt:0,item:null,fin:false,left:0,tot:0,busy:0,starve:0,block:0,down:0,qa:0,r:H.rng(seed*1009+i*7919)})),
    area:0,wip:0,hist:[0],qh:[0],fin:false,drained:false,downs:ST.map(()=>[]),ct:ST.map(()=>[]),forkFree:0,trips:0,forkBusy:0};
   if(c.brk){/* lịch hỏng máy theo giờ đồng hồ, giống nhau cho mọi cách vận hành */
    [1,2].forEach(i=>{const r=H.rng(seed*31+i*977);let t=600+r()*2400;while(t<T){const d=300+r()*600;S.downs[i].push([t,t+d]);t+=d+1800+r()*3600}})}
@@ -503,41 +511,43 @@ const FLOW=(()=>{
  function isDown(S,i){const d=S.downs[i];for(const x of d)if(S.t>=x[0]&&S.t<x[1])return true;return false}
  const onWay=(S,i)=>{let k=0;for(const x of S.tx)if(x.to===i)k+=x.items.length;return k};
  function step(S){
-  const c=S.c,n=ST.length,inShift=S.t<T-1e-9;
+  const c=S.c,n=ST.length,inShift=S.t<S.T-1e-9;
   /* hàng trên xe nâng tới nơi */
-  if(S.tx.length){const keep=[];for(const x of S.tx){if(S.t>=x.arr-1e-9)S.q[x.to].push(...x.items);else keep.push(x)}S.tx=keep}
+  if(S.tx.length){const keep=[];for(const x of S.tx){if(S.t>=x.arr-1e-9){for(const it of x.items)it.qa=S.t;S.q[x.to].push(...x.items)}else keep.push(x)}S.tx=keep}
   /* thả việc: chỉ trong 8 giờ của ca */
   if(inShift){
-   if(c.mode==='push'){while(S.t>=S.next){S.q[0].push({t0:S.next});S.rel++;S.next+=c.rel}}
-   else if(c.mode==='pull'){while(S.wip<c.N&&S.q[0].length<cap(c,0,S.bn)){S.q[0].push({t0:S.t});S.rel++;S.wip++}}
+   if(c.mode==='push'){while(S.t>=S.next){S.q[0].push({t0:S.next,qa:S.next});S.rel++;S.next+=c.rel}}
+   else if(c.mode==='pull'){while(S.wip<c.N&&S.q[0].length<cap(c,0,S.bn)){S.q[0].push({t0:S.t,qa:S.t});S.rel++;S.wip++}}
+   else if(c.mode==='man'){const rt=c.rt||[];while(S.ri<rt.length&&rt[S.ri]<=S.t+1e-9){S.q[0].push({t0:S.t,qa:S.t});S.rel++;S.ri++}}
    else{/* dây: chỉ thả khi hàng đang nằm trước Sơn (kể cả Sơn) dưới mức dây */
     let ahead=0;for(let i=0;i<=S.bn;i++){ahead+=S.q[i].length+S.out[i].length+onWay(S,i);if(S.st[i].item&&i<S.bn)ahead++}
-    if(S.t>=S.next&&ahead<c.rope){S.q[0].push({t0:S.t});S.rel++;S.next=S.t+c.rel}}}
+    if(S.t>=S.next&&ahead<c.rope){S.q[0].push({t0:S.t,qa:S.t});S.rel++;S.next=S.t+c.rel}}}
   for(let i=n-1;i>=0;i--){const s=S.st[i],dn=isDown(S,i);let worked=false;
    if(s.item&&!s.fin&&!dn){s.left-=DT;worked=true;if(s.left<=0)s.fin=true}
-   if(s.item&&s.fin){if(S.out[i].length<c.B){S.out[i].push(s.item);s.item=null}}
+   if(s.item&&s.fin){if(S.out[i].length<c.B){S.out[i].push(s.item);s.item=null;s.cnt++}}
    if(S.out[i].length>=c.B||(i===n-1&&S.out[i].length)){
     if(i===n-1){for(const x of S.out[i]){x.t1=S.t;S.done.push(x)}S.out[i]=[]}
     else if(S.q[i+1].length+onWay(S,i+1)+S.out[i].length<=cap(c,i+1,S.bn)&&(!c.tr||S.t>=S.forkFree-1e-9)){
      if(c.tr){S.tx.push({to:i+1,items:S.out[i],arr:S.t+c.tr});S.forkFree=S.t+c.tr;S.trips++;if(inShift)S.forkBusy+=c.tr}
-     else S.q[i+1].push(...S.out[i]);
+     else{for(const it of S.out[i])it.qa=S.t;S.q[i+1].push(...S.out[i])}
      S.out[i]=[]}}
-   if(!s.item&&!dn&&S.q[i].length){s.item=S.q[i].shift();s.fin=false;s.left=s.tot=Math.max(0.3*s.m,s.m+s.sd*c.vr*gauss(s.r));S.ct[i].push(s.tot)}
+   if(!s.item&&!dn&&S.q[i].length){s.item=S.q[i].shift();s.fin=false;s.left=s.tot=Math.max(0.3*s.m,s.m+s.sd*c.vr*gauss(s.r));S.ct[i].push(s.tot);const it=s.item;it.pt=(it.pt||0)+s.tot;(it.w=it.w||[0,0,0,0])[i]+=S.t-(it.qa??S.t)}
    /* mỗi bước chỉ tính một trạng thái: hỏng, bận, bị chặn hoặc đói việc, cộng lại đúng 100% */
    if(inShift){if(dn)s.down+=DT;else if(worked)s.busy+=DT;else if(s.item&&s.fin)s.block+=DT;else s.starve+=DT;
     s.qa+=S.q[i].length*DT}
   }
   let w=0;for(let i=0;i<n;i++){w+=S.q[i].length+S.out[i].length;if(S.st[i].item)w++}for(const x of S.tx)w+=x.items.length;
   S.wip=w;if(inShift)S.area+=w*DT;S.t+=DT;
-  if(inShift&&Math.floor(S.t/120+1e-9)>=S.hist.length){S.hist.push(w);S.qh.push(S.q[S.bn].length)}
-  if(S.t>=T-1e-9)S.fin=true;
-  if(S.fin&&(w===0||S.t>=T+DRAIN-1e-9))S.drained=true;
+  if(inShift&&Math.floor(S.t/120+1e-9)>=S.hist.length){S.hist.push(w);S.qh.push(S.q[S.bn].length);S.cfd.push([S.rel,...S.st.map(z=>z.cnt)])}
+  if(S.t>=S.T-1e-9)S.fin=true;
+  if(S.fin&&(w===0||S.t>=S.T+DRAIN-1e-9))S.drained=true;
  }
  /* chỉ số: năng suất và WIP tính trong 8 giờ; lead time đo thật từng sp đã thả trong ca, kể cả sp làm xong sau giờ ca */
- function stats(S){const t=Math.max(Math.min(S.t,T),1e-9),inT=S.done.filter(x=>x.t1<=T+1e-9),o=inT.length,b=S.st[S.bn];
+ function stats(S){const T=S.T,t=Math.max(Math.min(S.t,T),1e-9),inT=S.done.filter(x=>x.t1<=T+1e-9),o=inT.length,b=S.st[S.bn];
   const lts=S.drained?S.done.map(x=>x.t1-x.t0).sort((a,b)=>a-b):null;
   const q=p=>lts&&lts.length?lts[Math.min(lts.length-1,Math.floor(p*lts.length))]/60:0;
-  return {out:o,th:o/(t/3600),rel:S.rel,full:!!lts,
+  const va=(()=>{const a=S.done;if(!a.length)return null;const n=a.length,lt=a.reduce((z,x)=>z+x.t1-x.t0,0)/n,pt=a.reduce((z,x)=>z+(x.pt||0),0)/n,w=[0,1,2,3].map(i=>a.reduce((z,x)=>z+(x.w?x.w[i]:0),0)/n);return {lt,pt,w,oth:Math.max(0,lt-pt-w.reduce((z,v)=>z+v,0))}})();
+  return {out:o,th:o/(t/3600),rel:S.rel,full:!!lts,T,va,cfd:S.cfd.slice(),
    lt:lts?(lts.length?lts.reduce((a,x)=>a+x,0)/lts.length/60:0):(S.rel?S.area/S.rel/60:0),
    lt90:q(0.9),lt50:q(0.5),
    wipAvg:S.area/t,wipEnd:(()=>{let k=0;for(const x of S.done)if(x.t1>T+1e-9)k++;return S.drained?k+(S.rel-S.done.length):S.wip})(),
@@ -567,6 +577,9 @@ LV[1]=(()=>{
   {id:'dbr',t:'Trống, đệm, dây',base:{},pb:{},ctl:['R'],init:{rm:'fix',rel:55,rope:20},pushOnly:true,
    story:'Không dùng kanban. Bạn chỉ được điều khiển việc thả nguyên liệu vào chuyền: theo nhịp cố định, hoặc theo dây, tức là chỉ thả khi hàng đang chờ trước Sơn còn ít hơn một mức bạn đặt. Đây là DBR rút gọn: dây tính bằng số sp trước Sơn, chưa dùng lịch của Sơn hay đệm tính bằng thời gian.',
    hint:'Sơn là trống đánh nhịp. Thả việc theo nhịp của trống chứ không theo dự báo.'},
+  {id:'man',t:'Tự tay thả việc',man:true,base:{T:3600},pb:{},ctl:[],init:{rt:[]},
+   story:'Không có lịch, không có thẻ kanban. Bạn là người thả nguyên liệu vào chuyền bằng tay, trong 1 giờ chạy chuyền. Bấm Chạy ca, rồi bấm nút Thả mỗi khi thấy chuyền cần thêm việc. Cuối giờ, game so bạn với Đẩy chính thức (1 sp mỗi 55 giây) trên cùng một giờ.',
+   hint:'Sơn cần khoảng 60 giây cho mỗi sp. Thả nhanh hơn thì hàng dồn trước Sơn, thả chậm hơn thì Sơn đói việc. Nên để tốc độ mô phỏng khoảng 1 giây = 20 giây trong ca.'},
   {id:'free',t:'Chế độ tự do',free:true,base:{},pb:{},ctl:['N','K'],init:{N:4,K:11,rel:55,st:[[40,5],[45,8],[60,10],[35,5]]},
    story:'Không tính sao, không khóa gì. Bạn tự đặt thời gian chu kỳ trung bình và độ lệch chuẩn của từng công đoạn, nhịp thả của kiểu Đẩy, rồi so Đẩy với Kéo trên cùng một ca. Thử làm chuyền cân bằng, ít biến động và cho Đẩy thả đúng nhịp nút thắt, xem khác biệt còn lại bao nhiêu.',
    hint:'Bấm một mẫu có sẵn để bắt đầu nhanh.'}];
@@ -587,7 +600,7 @@ LV[1]=(()=>{
   const d=ctx.data;d.v=3;d.ch=d.ch&&CH.some(c=>c.id===d.ch)?d.ch:'main';d.cfg=d.cfg||{};d.res=d.res||{};d.hist=d.hist||{};d.st=d.st||{};d.rob=d.rob||{};d.ranPush=d.ranPush||{};d.seed=d.seed||1;d.mode=d.mode||'pull';if(d.sp==null)d.sp=SPD;delete d.spd;
   let S=null,running=false,raf=0,last=0,acc=0,robTimer=0;
   const ch=()=>CH.find(c=>c.id===d.ch),cfg=()=>(d.cfg[d.ch]=d.cfg[d.ch]||Object.assign({},ch().init));
-  const unlocked=i=>CH[i].free||d.all||i===0||(d.st[CH[i-1].id]||0)>=1;
+  const unlocked=i=>CH[i].free||CH[i].man||d.all||i===0||(d.st[CH[i-1].id]||0)>=1;
   ctx.body.innerHTML='<div class="chips chtabs" id="fT" role="tablist"></div>'+
    '<div class="box" id="fS"></div>'+
    '<div class="controls"><div class="box"><div class="lab">Cách vận hành</div><div class="seg" id="fM"></div><div class="note" id="fMn" style="margin-top:6px"></div></div>'+
@@ -595,35 +608,39 @@ LV[1]=(()=>{
    '<div class="box"><div class="lab">Điều khiển</div><div class="btns"><button class="btn pri" id="fPlay">Chạy ca</button><button class="btn" id="fFF">Chạy hết ca</button><button class="btn" id="fRs">Làm lại</button></div>'+
    '<label class="sl" style="margin-top:8px"><span>Tốc độ mô phỏng</span><b id="fSpv"></b><input type="range" id="fSpd" min="0" max="'+(SP.length-1)+'" step="1" aria-label="Tốc độ mô phỏng"></label><div class="note" id="fSpn"></div>'+
    '<div class="seedrow"><span id="fSeed"></span><button class="btn" id="fNew">Ca mới</button></div></div></div>'+
+   '<div class="box" id="fPd"></div>'+
    '<div class="floor"><div class="flow"><span id="fIn"></span><span>Đã giao khách: <b id="fOut">0</b></span></div><div class="kcards" id="fK" aria-live="off"></div><canvas id="fC" aria-label="Chuyền sản xuất 4 công đoạn với hàng chờ trước mỗi công đoạn"></canvas><div class="note">Ở chế độ Kéo, mỗi sp trên chuyền mang 1 thẻ (góc xanh trên ô vàng). Đóng gói xong thì thẻ quay về hộp ở đầu chuyền, và Cắt chỉ nhận việc mới khi hộp còn thẻ. CT dưới mỗi trạm là thời gian chu kỳ trung bình ± độ lệch chuẩn. Trạm viền vàng là nút thắt. Ô vàng là sản phẩm, ô viền gạch là chỗ trống trong giới hạn hàng chờ. Trạm xanh đang làm, xám là đói việc, đỏ là bị chặn, đen là đang hỏng.</div></div>'+
    '<div class="kpis"><div class="kpi"><span>Giờ trong ca</span><b id="kT">07:00</b></div><div class="kpi"><span>Hàng dở dang (WIP)</span><b id="kW">0</b> <small>sp</small></div><div class="kpi"><span>Hoàn thành</span><b id="kO">0</b> <small>sp</small></div><div class="kpi"><span>Năng suất</span><b id="kTh">–</b> <small>sp/giờ</small></div><div class="kpi"><span>Lead time, tính cả hàng dở</span><b id="kL">–</b> <small>phút</small></div></div>'+
    '<div class="floor"><div class="lab">Hàng dở dang theo giờ trong ca</div><canvas id="fG" style="height:170px" aria-label="Biểu đồ WIP theo thời gian"></canvas></div>'+
    '<div class="box"><div class="lab">Từng công đoạn trong lần chạy này</div><div class="scroll"><table class="tbl" id="fTb"></table></div></div>'+
-   '<div class="box hidden" id="fX"></div><div class="box hidden" id="fW"></div><div class="box" id="fR"></div><div class="box" id="fH"></div>';
+   '<div class="box hidden" id="fX"></div><div class="box hidden" id="fW"></div><div class="box hidden" id="fA"></div><div class="box hidden" id="fV"></div><div class="box hidden" id="fMo"></div><div class="box" id="fR"></div><div class="box" id="fH"></div>';
   const $=id=>ctx.body.querySelector('#'+id);
   /* ---- cấu hình cho lần chạy ---- */
   const stCfg=()=>cfg().st.map(x=>x.slice());
   const baseCfg=()=>ch().free?{mode:'push',rel:cfg().rel,st:stCfg()}:Object.assign({mode:'push'},ch().base,ch().pb);
   function playerCfg(){const c=cfg(),C=ch();
+   if(C.man)return {mode:'man',T:3600,rt:(c.rt=c.rt||[])};
    if(C.free)return {mode:'pull',N:c.N,K:kv(c.K),st:stCfg()};
    if(C.pushOnly)return Object.assign({},C.base,c.rm==='rope'?{mode:'rope',rel:1,rope:c.rope}:{mode:'push',rel:c.rel});
    if(C.id==='bat')return Object.assign({},C.base,{mode:'pull',N:2*c.B+4,K:Infinity,B:c.B});
    if(C.lock)return Object.assign({},C.base,{mode:'pull',N:C.lock.N,K:C.lock.K,Kb:Math.min(30,c.Kb||2),B:1});
    return Object.assign({},C.base,{mode:'pull',N:c.N,K:kv(c.K),Kb:null,B:1});}
   const runCfg=()=>d.mode==='push'?baseCfg():playerCfg();
-  const cfgText=pc=>!pc?(ch().free?'Đẩy, 1 sp mỗi '+cfg().rel+' giây':'Đẩy chính thức, 1 sp mỗi 55 giây')+(ch().pb.B?', lô chuyển '+ch().pb.B:''):
+  const cfgText=pc=>pc&&pc.mode==='man'?'Tự tay thả '+(pc.rt||[]).length+' sp trong 1 giờ':!pc?(ch().free?'Đẩy, 1 sp mỗi '+cfg().rel+' giây':'Đẩy chính thức, 1 sp mỗi 55 giây')+(ch().pb.B?', lô chuyển '+ch().pb.B:''):
    pc.mode==='rope'?'Dây: thả khi trước Sơn dưới '+pc.rope+' sp':pc.mode==='push'?'Nhịp cố định 1 sp mỗi '+pc.rel+' giây':
    pc.N+' thẻ, chờ tối đa '+(pc.K===Infinity||pc.K==null?'không giới hạn':pc.K)+(pc.Kb!=null?', trước Sơn '+(pc.Kb===Infinity||pc.Kb===null?'không giới hạn':pc.Kb):'')+(pc.B>1?', lô chuyển '+pc.B:'');
   /* ---- vẽ tab, câu chuyện, núm chỉnh ---- */
-  function tabs(){$('fT').innerHTML=CH.map((c,i)=>{const u=unlocked(i),s=d.st[c.id]||0;return '<button class="chip" role="tab" data-ch="'+c.id+'" aria-pressed="'+(c.id===d.ch)+'"'+(u?'':' disabled')+'>'+(i&&!c.free?'Thử thách '+i+': ':'')+c.t+' <span class="mini">'+(c.free?'':u?'★'.repeat(s)+'<i>'+'★'.repeat(3-s)+'</i>':'khóa')+'</span></button>'}).join('')+(d.all?'':'<button class="linkb" id="fAll">Mở hết thử thách (cho giảng viên)</button>')}
+  function tabs(){$('fT').innerHTML=CH.map((c,i)=>{const u=unlocked(i),s=d.st[c.id]||0;return '<button class="chip" role="tab" data-ch="'+c.id+'" aria-pressed="'+(c.id===d.ch)+'"'+(u?'':' disabled')+'>'+(i&&!c.free&&!c.man?'Thử thách '+i+': ':'')+c.t+' <span class="mini">'+(c.free||c.man?'':u?'★'.repeat(s)+'<i>'+'★'.repeat(3-s)+'</i>':'khóa')+'</span></button>'}).join('')+(d.all?'':'<button class="linkb" id="fAll">Mở hết thử thách (cho giảng viên)</button>')}
   function story(){const C=ch(),rob=true;
+   if(C.man){$('fS').innerHTML='<div class="lab">Tự tay thả việc</div><p>'+C.story+'</p><p class="note">Gợi ý: '+C.hint+'</p>';return}
    if(C.free){$('fS').innerHTML='<div class="lab">Chế độ tự do</div><p>'+C.story+'</p><div class="chips" id="fPre">'+Object.entries(PRE).map(([k,v])=>'<button class="chip" data-pre="'+k+'" aria-pressed="'+(cfg().pre===k)+'">'+v.t+'</button>').join('')+'</div>'+(cfg().pre==='win'?'<p class="guide">'+WIN+'</p>':'');return}
    $('fS').innerHTML='<div class="lab">'+(C.id==='main'?'Nhiệm vụ chính':'Thử thách '+CH.indexOf(C)+' · '+C.t)+'</div><p>'+C.story+'</p><ul class="crit"><li>★ Chạy xong ca Đẩy chính thức và ca '+(C.pushOnly?'có điều khiển':'Kéo')+'</li><li>★★ Giữ năng suất từ 98% của Đẩy, đồng thời lead time và WIP trung bình đều giảm ít nhất 40%</li><li>★★★ Vẫn giữ năng suất từ 98%, và lead time cùng WIP đều giảm ít nhất 60%'+(rob?'. Thêm nữa, phải đạt như vậy ở ít nhất 90% trong 30 ca kiểm tra độ bền':'')+'</li></ul><p class="note">Gợi ý: '+C.hint+'</p>'}
-  function modes(){const C=ch();$('fM').innerHTML='<button data-m="push" aria-pressed="'+(d.mode==='push')+'">'+(C.free?'Đẩy':'Đẩy chính thức')+'</button><button data-m="pull" aria-pressed="'+(d.mode==='pull')+'">'+(C.pushOnly?'Đẩy có điều khiển':'Kéo')+'</button>';
-   $('fMn').textContent=C.free?(d.mode==='push'?'Đẩy thả theo nhịp bạn đặt bên cạnh.':'Kéo dùng số thẻ và giới hạn bạn đặt bên cạnh.'):d.mode==='push'?'Lịch thả 1 sp mỗi 55 giây, đã khóa để làm mốc so sánh.':C.pushOnly?'Bạn điều khiển việc thả nguyên liệu, không có thẻ kanban.':'Bạn điều khiển số thẻ và giới hạn hàng chờ.'}
+  function modes(){const C=ch();$('fM').innerHTML='<button data-m="push" aria-pressed="'+(d.mode==='push')+'">'+(C.free?'Đẩy':'Đẩy chính thức')+'</button><button data-m="pull" aria-pressed="'+(d.mode==='pull')+'">'+(C.man?'Tự tay thả':C.pushOnly?'Đẩy có điều khiển':'Kéo')+'</button>';
+   $('fMn').textContent=C.man?(d.mode==='push'?'Lịch thả 1 sp mỗi 55 giây trong 1 giờ, làm mốc so sánh.':'Bạn tự bấm thả từng sp vào chuyền.'):C.free?(d.mode==='push'?'Đẩy thả theo nhịp bạn đặt bên cạnh.':'Kéo dùng số thẻ và giới hạn bạn đặt bên cạnh.'):d.mode==='push'?'Lịch thả 1 sp mỗi 55 giây, đã khóa để làm mốc so sánh.':C.pushOnly?'Bạn điều khiển việc thả nguyên liệu, không có thẻ kanban.':'Bạn điều khiển số thẻ và giới hạn hàng chờ.'}
   const sl=(id,lab,min,max,v,fmt)=>'<label class="sl"><span>'+lab+'</span><b id="'+id+'v">'+fmt(v)+'</b><input type="range" id="'+id+'" min="'+min+'" max="'+max+'" step="1" value="'+v+'" aria-label="'+lab+'"></label>';
   const kf=v=>v>=KN?'không giới hạn':v+' sp';
   function params(){const C=ch(),c=cfg();let h='<div class="lab">Thông số '+(C.pushOnly?'thả việc':'kéo')+'</div>';
+   if(C.man){$('fP').innerHTML='<div class="lab">Thả việc bằng tay</div><div class="btns"><button class="btn pri" id="fRel">Thả 1 sp vào chuyền</button><button class="btn" id="fRel5">Thả 5 sp</button></div><p class="note" id="fRelN">Bấm Chạy ca trước, rồi thả việc trong lúc chuyền chạy.</p>';$('fP').classList.toggle('dim',d.mode==='push');return}
    if(C.free){h='<div class="lab">Từng công đoạn: thời gian trung bình và độ lệch chuẩn</div>'+FLOW.ST.map((x,i)=>'<div class="fst"><b>'+x.n+'</b>'+sl('pM'+i,'Trung bình',20,90,c.st[i][0],v=>v+' giây')+sl('pS'+i,'Độ lệch chuẩn',0,30,c.st[i][1],v=>v+' giây')+'</div>').join('')+
     '<div class="lab" style="margin-top:8px">Đẩy</div>'+sl('pRelF','Thả 1 sp mỗi',30,90,c.rel,v=>v+' giây')+'<div class="lab" style="margin-top:8px">Kéo</div>'+sl('pN','Số thẻ kanban toàn chuyền',2,30,c.N,v=>v+' thẻ')+sl('pK','Giới hạn hàng chờ mỗi công đoạn',1,KN,c.K,kf);$('fP').innerHTML=h;$('fP').classList.remove('dim');return}
    if(C.ctl.includes('N'))h+=sl('pN','Số thẻ kanban toàn chuyền',2,30,c.N,v=>v+' thẻ');
@@ -634,7 +651,7 @@ LV[1]=(()=>{
     h+=c.rm==='fix'?sl('pRel','Thả 1 sp mỗi',50,70,c.rel,v=>v+' giây'):sl('pRope','Chỉ thả khi hàng trước Sơn dưới',1,25,c.rope,v=>v+' sp')}
    $('fP').innerHTML=h;$('fP').classList.toggle('dim',d.mode==='push')}
   function seed(){$('fSeed').textContent='Ca số '+d.seed}
-  function speed(){if(!(d.sp>=0&&d.sp<SP.length))d.sp=SPD;const v=SP[d.sp];$('fSpd').value=d.sp;$('fSpv').textContent=v<120?'1 giây = '+v+' giây trong ca':'1 giây = '+H.fmt(v/60)+' phút trong ca';$('fSpn').textContent='Cả ca 8 giờ chạy trong khoảng '+dur(FLOW.T/v)+'. Kéo sang trái để xem từng sản phẩm đi qua chuyền.'}
+  function speed(){if(!(d.sp>=0&&d.sp<SP.length))d.sp=SPD;const v=SP[d.sp];$('fSpd').value=d.sp;$('fSpv').textContent=v<120?'1 giây = '+v+' giây trong ca':'1 giây = '+H.fmt(v/60)+' phút trong ca';$('fSpn').textContent='Cả '+(ch().man?'giờ chạy':'ca 8 giờ')+' chạy trong khoảng '+dur((ch().man?3600:FLOW.T)/v)+'. Kéo sang trái để xem từng sản phẩm đi qua chuyền.'}
   /* ---- vẽ chuyền ---- */
   function drawLine(){const c=$('fC'),W=c.clientWidth||320,per=W<540?2:4,rows=4/per,RH=150,[x]=H.canvas(c,rows*RH+4);
    const ink=H.css('--ink'),mut=H.css('--mut'),blue=H.css('--blue'),red=H.css('--red'),idle=H.css('--idle'),yel='#ffc61a',bg=H.css('--bg'),ln=H.css('--line'),cw=W/per,f=H.font,pc=S.c;
@@ -659,13 +676,15 @@ LV[1]=(()=>{
     x.fillStyle=mut;x.font='500 12px '+f;x.fillText('bận '+Math.round(100*s.busy/Math.max(S.t,1e-9))+'%',sx+sw/2,base+33);
     x.strokeStyle=ln;x.lineWidth=2;x.beginPath();x.moveTo(X0+bw-2,base-boxH/2);x.lineTo(sx,base-boxH/2);x.stroke()}
    $('fOut').textContent=S.done.length;
-   $('fIn').textContent=pc.mode==='push'?'Lịch thả 1 sp vào chuyền mỗi '+pc.rel+' giây →':pc.mode==='rope'?'Dây từ Sơn: chỉ thả khi trước Sơn dưới '+pc.rope+' sp':'Kéo: thả việc khi có thẻ kanban rảnh';
-   cards()}
+   $('fIn').textContent=pc.mode==='man'?'Bạn tự thả việc: đã thả '+S.rel+' sp →':pc.mode==='push'?'Lịch thả 1 sp vào chuyền mỗi '+pc.rel+' giây →':pc.mode==='rope'?'Dây từ Sơn: chỉ thả khi trước Sơn dưới '+pc.rope+' sp':'Kéo: thả việc khi có thẻ kanban rảnh';
+   cards();relNote()}
+  function relNote(){const el=$('fRelN');if(!el||!S||S.c.mode!=='man')return;const bq=S.q[S.bn].length;el.textContent=S.t===0&&!running?'Bấm Chạy ca trước, rồi thả việc trong lúc chuyền chạy.':S.fin?'Hết giờ chạy chuyền.':'Đã thả '+S.rel+' sp. Đang chờ trước Sơn: '+bq+' sp'+(S.rel>1?'. Nhịp thả trung bình: 1 sp mỗi '+Math.round(S.t/S.rel)+' giây':'')+'.'}
   function cards(){const pc=S.c,el=$('fK');let h='';const ic=(n,cls)=>('<span class="kc '+cls+'"></span>').repeat(Math.max(0,n));
    if(pc.mode==='pull'){const used=Math.min(S.wip,pc.N),free=pc.N-used,waitQ=free>0&&S.q[0].length>=Math.max(pc.K,pc.B||1);
     h='<div class="kr"><span class="kl">Hộp thẻ ở đầu chuyền</span>'+(free?ic(free,'free'):'<span class="note">hết thẻ, chưa được thả việc mới</span>')+'<b>'+free+' rảnh</b>'+(waitQ?'<span class="note">còn thẻ nhưng hàng trước Cắt đã đủ giới hạn</span>':'')+'</div><div class="kr"><span class="kl">Thẻ đang đi cùng sản phẩm</span>'+ic(used,'used')+'<b>'+used+'/'+pc.N+'</b></div>'}
    else if(pc.mode==='rope'){let ahead=0;for(let i=0;i<=S.bn;i++){ahead+=S.q[i].length+S.out[i].length;if(S.st[i].item&&i<S.bn)ahead++}
     h='<div class="kr"><span class="kl">Dây từ '+S.st[S.bn].n+': hàng đang nằm trước nút thắt</span>'+ic(Math.min(ahead,pc.rope),'used')+ic(Math.max(0,pc.rope-ahead),'free')+'<b>'+ahead+'/'+pc.rope+'</b></div>'}
+   else if(pc.mode==='man')h='<div class="kr"><span class="kl">Không dùng thẻ</span><span class="note">Chỉ có việc bạn tự thả mới vào chuyền.</span></div>';
    else h='<div class="kr"><span class="kl">Đẩy không dùng thẻ</span><span class="note">Cứ '+pc.rel+' giây thả 1 sp vào chuyền, kể cả khi hàng đang dồn ở phía sau.</span></div>';
    el.innerHTML=h}
   function drawChart(){const b=d.res[d.ch]&&d.res[d.ch].push,p=d.res[d.ch]&&d.res[d.ch].pull,ser=[];
@@ -674,7 +693,7 @@ LV[1]=(()=>{
    if(p&&!(d.mode!=='push'&&S.t>0))ser.push({h:p.hist,c:'--blue',label:ch().pushOnly?'Điều khiển':'Kéo'});
    if(S.t>0)ser.push({h:S.hist,c:d.mode==='push'?'--push':'--blue',label:d.mode==='push'?'Đẩy':ch().pushOnly?'Điều khiển':'Kéo'});
    if(!ser.length)ser.push({h:[0],c:'--blue'});
-   H.line($('fG'),170,ser,{xmax:240,xlab:xl})}
+   const sh=S.T<FLOW.T;H.line($('fG'),170,ser,sh?{xmax:30,xlab:[[0,'07:00'],[15,'07:30'],[30,'08:00']]}:{xmax:240,xlab:xl})}
   function kpis(){const k=S.stats(),m=Math.floor(S.t/60);
    $('kT').textContent=String(7+Math.floor(m/60)).padStart(2,'0')+':'+String(m%60).padStart(2,'0');$('kW').textContent=S.wip;$('kO').textContent=k.out;
    $('kTh').textContent=S.t>1800?H.fmt(k.th):'–';$('kL').textContent=S.t>600?H.fmt(k.lt):'–';
@@ -684,24 +703,25 @@ LV[1]=(()=>{
   function fresh(){running=false;cancelAnimationFrame(raf);S=FLOW.run(runCfg(),d.seed,true);ui()}
   function loop(ts){if(!running)return;const dt=Math.min(0.1,(ts-last)/1000);last=ts;acc+=dt*SP[d.sp];
    while(acc>=FLOW.DT&&!S.fin){S.step();acc-=FLOW.DT}draw();if(S.fin){running=false;finish();return}raf=requestAnimationFrame(loop)}
-  function play(){if(S.fin)fresh();running=!running;if(running){last=performance.now();acc=0;raf=requestAnimationFrame(loop)}ui()}
+  function play(){if(S.fin)fresh();if(S.c.mode==='man'&&S.t===0&&!running){cfg().rt=[];S.c.rt=cfg().rt}running=!running;if(running){last=performance.now();acc=0;raf=requestAnimationFrame(loop)}ui()}
   function ff(){if(S.fin)fresh();running=false;cancelAnimationFrame(raf);while(!S.fin)S.step();draw();finish()}
   function ui(){$('fPlay').textContent=running?'Tạm dừng':(S&&S.t>0&&!S.fin?'Chạy tiếp':'Chạy ca')}
   const starsFor=(c,rob)=>{if(!c)return 0;let s=1;if(c.th>=THR&&c.lt>=X2&&c.wip>=X2){s=2;if(c.lt>=X&&c.wip>=X&&(rob&&rob.ok/rob.n>=ROB))s=3}return s};
-  function finish(){ui();const k=FLOW.run(d.mode==='push'?baseCfg():playerCfg(),d.seed),C=ch(),r=d.res[d.ch]=d.res[d.ch]||{},keep=x=>({out:x.out,th:x.th,lt:x.lt,wipAvg:x.wipAvg,wipEnd:x.wipEnd,bu:x.bu,bn:x.bn,hist:x.hist,qh:x.qh,downs:x.downs,trips:x.trips,forkU:x.forkU,ctb:x.ctb,st:x.st,lt90:x.lt90,seed:d.seed});
+  function finish(){ui();const k=FLOW.run(d.mode==='push'?baseCfg():playerCfg(),d.seed),C=ch(),r=d.res[d.ch]=d.res[d.ch]||{},keep=x=>({rel:x.rel,T:x.T,va:x.va,cfd:x.cfd,out:x.out,th:x.th,lt:x.lt,wipAvg:x.wipAvg,wipEnd:x.wipEnd,bu:x.bu,bn:x.bn,hist:x.hist,qh:x.qh,downs:x.downs,trips:x.trips,forkU:x.forkU,ctb:x.ctb,st:x.st,lt90:x.lt90,seed:d.seed});
    const pc=S.c;
    /* luôn ghép Đẩy và Kéo của cùng một ca và thiết lập hiện tại, để bảng so sánh không lẫn số của ca cũ */
    d.ranPull=d.ranPull||{};
    if(d.mode==='push'){r.push=keep(k);d.ranPush[d.ch]=true;if(d.ranPull[d.ch]){const pc2=playerCfg();r.pull=keep(FLOW.run(pc2,d.seed));r.pull.cfg=pc2}else delete r.pull;r.push.cfg=baseCfg()}
-   else{r.pull=keep(k);r.pull.cfg=playerCfg();d.ranPull[d.ch]=true;r.push=keep(FLOW.run(baseCfg(),d.seed));r.push.cfg=baseCfg()}
+   else{r.pull=keep(k);r.pull.cfg=JSON.parse(J(playerCfg()));d.ranPull[d.ch]=true;r.push=keep(FLOW.run(baseCfg(),d.seed));r.push.cfg=baseCfg()}
    const hs=d.hist[d.ch]=d.hist[d.ch]||[];hs.push({m:d.mode,t:cfgText(d.mode==='push'?null:pc),out:k.out,lt:k.lt,wip:k.wipAvg,seed:d.seed});if(hs.length>12)hs.shift();
-   ctx.save();report();hist();robBox();extra()}
+   const pk=d.ch+'_'+d.mode;d.pred=d.pred||{};d.predR=d.predR||{};if(d.pred[pk])d.predR[pk]={o:d.pred[pk].o,l:d.pred[pk].l,out:k.out,lt:k.lt,cap:capOf()};delete d.pred[pk];
+   ctx.save();report();hist();robBox();extra();anal();predBox()}
   const J=JSON.stringify,robKey=()=>J([baseCfg(),playerCfg()]);
   function stale(){const r=d.res[d.ch]||{};return r.push&&(r.push.seed!==d.seed||r.push.cfg&&J(r.push.cfg)!==J(baseCfg()))||r.pull&&(r.pull.seed!==d.seed||J(r.pull.cfg)!==J(playerCfg()))}
   function report(){const r=d.res[d.ch]||{},C=ch();
    if(stale()){ctx.hideDebrief();return}
    if(!r.pull){if(r.push){const b=r.push,bn=b.bn??FLOW.BN,nm=FLOW.ST[bn].n;ctx.done(0,'<h3>Ca Đẩy xong: '+b.out+' sp, còn '+b.wipEnd+' sp dở trên chuyền</h3><p class="meta">Ca số '+d.seed+' · Đẩy: '+cfgText(null)+'</p><p>'+nm+' bận '+pct(b.bu)+'. Hàng chờ trước '+nm+' trung bình '+H.fmt(b.st[bn].q)+' sp. Lead time tính cả hàng dở là <b>'+H.fmt(b.lt)+' phút</b>.</p><p>Giờ chọn <b>'+(C.pushOnly?'Đẩy có điều khiển':'Kéo')+'</b> và chạy một ca để so sánh.</p>')}return}
-   if(C.free){freeReport(r);return}
+   if(C.free){freeReport(r);return}if(C.man){manReport(r);return}
    const b=r.push,p=r.pull,c=FLOW.cmp(p,b),rob=d.rob[d.ch]&&d.rob[d.ch].key===robKey()?d.rob[d.ch]:null;
    let s=starsFor(c,rob);if(!d.ranPush[d.ch])s=Math.min(s,0);
    if(s>(d.st[d.ch]||0))d.st[d.ch]=s;ctx.save();tabs();
@@ -795,9 +815,82 @@ LV[1]=(()=>{
     'Mô phỏng: chuyền thật có biến động, nên cần '+knee+' thẻ mới đạt 98% năng suất cao nhất ('+H.fmt(mx)+' sp/giờ). Khoảng cách giữa đường mô phỏng và đường tốt nhất chính là cái giá của biến động.'+(knee>Math.ceil(th.W0-1e-9)?' Vì vậy số thẻ cần thường cao hơn W₀ một chút.':''),
     'Sau mức '+knee+' thẻ, mỗi thẻ thêm làm lead time tăng khoảng '+H.fmt(slope)+' phút mà gần như không thêm sp. Đây là định luật Little: lead time = WIP ÷ năng suất, năng suất đã chạm trần thì WIP tăng bao nhiêu lead time tăng bấy nhiêu.',
     at?'Với '+me+' thẻ của bạn: khoảng '+H.fmt(at.th)+' sp/giờ và lead time '+H.fmt(at.lt)+' phút. '+(me<knee?'Bạn đang ở bên trái điểm gãy, nên năng suất còn hụt.':me<=knee+3?'Bạn đang ở gần điểm gãy, vùng vừa đủ.':'Bạn đang ở xa bên phải điểm gãy, nên thẻ thừa chỉ làm hàng chờ.'):'Số thẻ của bạn nằm ngoài khoảng vẽ.'])}
+
+  /* ---- đoán trước khi chạy ---- */
+  const capOf=()=>{const C=ch(),st=C.free?cfg().st:FLOW.ST.map(x=>[x.m]),bm=Math.max(...st.map(x=>x[0]));return Math.floor((C.man?3600:FLOW.T)/bm)};
+  const r10=x=>Math.round(x/10)*10;
+  const oB=cap=>[[0,r10(cap*0.85)],[r10(cap*0.85),r10(cap*0.95)],[r10(cap*0.95),cap],[cap,Infinity]],lB=[[0,10],[10,30],[30,60],[60,Infinity]];
+  const oLab=(b,i)=>i===0?'Dưới '+b[1]+' sp':b[1]===Infinity?'Trên '+b[0]+' sp':b[0]+' đến '+b[1]+' sp',lLab=(b,i)=>i===0?'Dưới 10 phút':b[1]===Infinity?'Trên 60 phút':b[0]+' đến '+b[1]+' phút';
+  const inB=(v,b)=>v>=b[0]&&v<b[1];
+  function predBox(){const el=$('fPd');if(!el)return;const C=ch();if(C.man){el.classList.add('hidden');return}el.classList.remove('hidden');
+   const pk=d.ch+'_'+d.mode,P=(d.pred||{})[pk]||{},cap=capOf(),ob=oB(cap),nm=d.mode==='push'?(C.free?'Đẩy':'Đẩy chính thức'):C.pushOnly?'Đẩy có điều khiển':'Kéo',V=(d.predR||{})[pk];
+   const seg=(k,arr,lab)=>'<div class="seg sm2 wrap2 pdq">'+arr.map((b,i)=>'<button data-pq="'+k+'" data-pv="'+i+'" aria-pressed="'+(P[k]===i)+'">'+lab(b,i)+'</button>').join('')+'</div>';
+   let h='<div class="lab">Đoán trước khi chạy ca '+nm+'</div><p class="note">Chọn trước, rồi bấm Chạy ca. Cuối ca game so dự đoán của bạn với kết quả thật. Không tính vào sao.</p>'+
+    '<div class="two pd"><div><b>Cả ca làm ra bao nhiêu sp?</b>'+seg('o',ob,oLab)+'</div><div><b>Lead time trung bình mỗi sp?</b>'+seg('l',lB,lLab)+'</div></div>';
+   if(V){const vb=oB(V.cap),okO=V.o!=null?inB(V.out,vb[V.o]):null,okL=V.l!=null?inB(V.lt,lB[V.l]):null,L=[];
+    if(V.o!=null)L.push('Sản lượng: bạn đoán '+oLab(vb[V.o],V.o).toLowerCase()+', thực tế '+V.out+' sp. '+(okO?'Đúng.':'Chưa đúng.')+(V.o===3?' Sơn chỉ làm được tối đa '+V.cap+' sp mỗi ca, thả thêm việc không vượt được trần này.':''));
+    if(V.l!=null)L.push('Lead time: bạn đoán '+lLab(lB[V.l],V.l).toLowerCase()+', thực tế '+H.fmt(V.lt)+' phút. '+(okL?'Đúng.':'Chưa đúng.')+(d.mode==='push'&&!okL&&V.l<3&&V.lt>=60?' Đa số người đoán lead time của Đẩy thấp hơn nhiều so với thật, vì hàng chờ trước Sơn cứ lớn dần suốt ca.':''));
+    h+='<div class="pdv'+(okO!==false&&okL!==false?' good':'')+'"><b>Lần chạy vừa rồi</b><ul>'+L.map(x=>'<li>'+x+'</li>').join('')+'</ul></div>'}
+   el.innerHTML=h}
+  /* ---- biểu đồ dòng tích lũy, tỷ lệ thời gian có giá trị, góc nhìn tiền ---- */
+  const fresh2=z=>z&&z.seed===d.seed&&z.cfd;
+  function cfdSvg(z,top,nm){const W=460,Hh=250,L=44,Rr=12,T=12,B=34,c=z.cfd,n=c.length-1,px=i=>L+(W-L-Rr)*i/Math.max(1,n),py=v=>T+(Hh-T-B)*(1-v/top);
+   const cols=['color-mix(in srgb,var(--blue) 18%,var(--card))','color-mix(in srgb,var(--blue) 34%,var(--card))','color-mix(in srgb,var(--push) 45%,var(--card))','color-mix(in srgb,var(--blue) 52%,var(--card))'];
+   let s='<svg viewBox="0 0 '+W+' '+Hh+'" role="img" aria-label="Biểu đồ dòng tích lũy của '+nm+'">';
+   const st=top>400?100:top>150?50:top>60?20:10;for(let v=0;v<=top;v+=st)s+='<line x1="'+L+'" x2="'+(W-Rr)+'" y1="'+py(v)+'" y2="'+py(v)+'" style="stroke:var(--line)"/><text x="'+(L-6)+'" y="'+(py(v)+4)+'" text-anchor="end" style="fill:var(--mut);font-size:12px">'+v+'</text>';
+   for(let k=0;k<4;k++){const up=c.map((r,i)=>px(i).toFixed(1)+','+py(r[k]).toFixed(1)),dn=c.map((r,i)=>px(i).toFixed(1)+','+py(r[k+1]).toFixed(1)).reverse();s+='<polygon points="'+up.concat(dn).join(' ')+'" style="fill:'+cols[k]+'"/>'}
+   s+='<polyline points="'+c.map((r,i)=>px(i).toFixed(1)+','+py(r[0]).toFixed(1)).join(' ')+'" style="fill:none;stroke:var(--push);stroke-width:2.5"/><polyline points="'+c.map((r,i)=>px(i).toFixed(1)+','+py(r[4]).toFixed(1)).join(' ')+'" style="fill:none;stroke:var(--blue);stroke-width:2.5"/>';
+   const m=Math.round(n/2),A=c[m][0],Dn=c[m][4];let j=m;while(j<=n&&c[j][4]<A)j++;
+   s+='<line x1="'+px(m)+'" x2="'+px(m)+'" y1="'+py(A)+'" y2="'+py(Dn)+'" style="stroke:var(--ink);stroke-width:2"/><text x="'+(px(m)-6)+'" y="'+((py(A)+py(Dn))/2+4)+'" text-anchor="end" style="fill:var(--ink);font-size:12px;font-weight:700">WIP '+(A-Dn)+' sp</text>';
+   if(j<=n&&j>m)s+='<line x1="'+px(m)+'" x2="'+px(j)+'" y1="'+py(A)+'" y2="'+py(A)+'" style="stroke:var(--ink);stroke-width:2;stroke-dasharray:5 3"/><text x="'+((px(m)+px(j))/2)+'" y="'+(py(A)-6)+'" text-anchor="middle" style="fill:var(--ink);font-size:12px;font-weight:700">'+Math.round((j-m)*2)+' phút</text>';
+   const xl=z.T<FLOW.T?[[0,'07:00'],[n/2,'07:30'],[n,'08:00']]:[[0,'07h'],[n/4,'09h'],[n/2,'11h'],[3*n/4,'13h'],[n,'15h']];xl.forEach(([i,t])=>{s+='<text x="'+px(i)+'" y="'+(Hh-14)+'" text-anchor="middle" style="fill:var(--mut);font-size:12px">'+t+'</text>'});
+   return s+'</svg>'}
+  function anal(){const C=ch(),r=d.res[d.ch]||{},b=fresh2(r.push)?r.push:null,p=fresh2(r.pull)?r.pull:null,A=$('fA'),V=$('fV'),Mo=$('fMo');if(!A)return;
+   const nmP=C.man?'Tự tay thả':C.pushOnly?'Đẩy có điều khiển':'Kéo',runs=[b&&['Đẩy',b],p&&[nmP,p]].filter(Boolean);
+   if(!runs.length){[A,V,Mo].forEach(e=>e.classList.add('hidden'));return}
+   A.classList.remove('hidden');const top=Math.max(10,...runs.map(([,z])=>z.cfd[z.cfd.length-1][0]));const ts=Math.ceil(top/(top>400?100:top>150?50:20))*(top>400?100:top>150?50:20);
+   A.innerHTML='<div class="lab">Biểu đồ dòng tích lũy (CFD)</div><p class="note">Đường cam là số sp đã thả vào chuyền, đường xanh là số sp đã xong. Mỗi dải màu là hàng đang nằm ở một công đoạn, dải cam là Sơn. Khoảng cách dọc giữa hai đường là WIP, khoảng ngang là thời gian một sp đi hết chuyền.</p>'+
+    '<div class="two">'+runs.map(([nm,z])=>'<div class="dplot"><b>'+nm+'</b>'+cfdSvg(z,ts,nm)+'</div>').join('')+'</div><div class="wleg"><span><i class="sq" style="background:color-mix(in srgb,var(--blue) 18%,var(--card))"></i>Cắt</span><span><i class="sq" style="background:color-mix(in srgb,var(--blue) 34%,var(--card))"></i>Gia công</span><span><i class="sq" style="background:color-mix(in srgb,var(--push) 45%,var(--card))"></i>Sơn</span><span><i class="sq" style="background:color-mix(in srgb,var(--blue) 52%,var(--card))"></i>Đóng gói</span></div>'+
+    '<p class="note">Định luật Little đọc thẳng trên hình: '+runs.map(([nm,z])=>nm+' có WIP trung bình '+H.fmt(z.wipAvg)+' sp, làm '+H.fmt(z.th)+' sp/giờ, nên lead time ≈ '+H.fmt(z.wipAvg/z.th*60)+' phút').join('; ')+'.</p>';
+   const vr=runs.filter(([,z])=>z.va);if(vr.length){V.classList.remove('hidden');
+    const mx=Math.max(...vr.map(([,z])=>z.va.lt)),seg=(w,c,t)=>w>0?'<i style="width:'+(w/mx*100).toFixed(2)+'%;background:'+c+'" title="'+t+'"></i>':'';
+    V.innerHTML='<div class="lab">Tỷ lệ thời gian có giá trị</div><p class="note">Một sp nằm trên chuyền bao lâu thì bao nhiêu phần là đang được gia công, bao nhiêu phần là nằm chờ.</p>'+vr.map(([nm,z])=>{const v=z.va,wq=v.w.reduce((a,x)=>a+x,0),bi=v.w.reduce((a,x,i)=>x>v.w[a]?i:a,0);
+     return '<div class="var"><div class="vat"><b>'+nm+'</b><span>'+H.fmt(v.pt/v.lt*100,0)+'% thời gian có giá trị</span></div><div class="vab">'+seg(v.pt,'var(--blue)','Gia công')+seg(wq,'var(--push)','Chờ trong hàng')+seg(v.oth,'var(--idle)','Chờ gom lô, xe hoặc bị chặn')+'</div>'+
+      '<p class="note">Mỗi sp mất '+H.fmt(v.lt/60)+' phút: gia công '+H.fmt(v.pt/60)+' phút, chờ trong hàng '+H.fmt(wq/60)+' phút'+(v.oth>30?', chờ gom lô, xe hoặc bị chặn '+H.fmt(v.oth/60)+' phút':'')+'. Chờ lâu nhất là trước '+FLOW.ST[bi].n+': '+H.fmt(v.w[bi]/60)+' phút.</p></div>'}).join('')+
+     '<div class="wleg"><span><i class="sq" style="background:var(--blue)"></i>Gia công</span><span><i class="sq" style="background:var(--push)"></i>Chờ trong hàng</span><span><i class="sq" style="background:var(--idle)"></i>Chờ gom lô, xe hoặc bị chặn</span></div>'}else V.classList.add('hidden');
+   if(b&&p){Mo.classList.remove('hidden');Mo.innerHTML=money(b,p,nmP)}else Mo.classList.add('hidden')}
+  const MAT=200000,PRICE=350000,HOLD=2000,tr=x=>Math.abs(x)<1e6?H.fmt(Math.round(x/1000)*1000,0)+' đ':H.fmt(x/1e6,1)+' triệu đ';
+  function money(b,p,nmP){const f=z=>{const hrs=z.T/3600,dt=z.out*PRICE,mat=z.rel*MAT,end=z.wipEnd*MAT,hold=z.wipAvg*hrs*HOLD;return {rel:z.rel,out:z.out,dt,mat,end,cap:z.wipAvg*MAT,hold,book:dt-(z.rel-z.wipEnd)*MAT-hold,cash:dt-mat-hold,wend:z.wipEnd}},x=f(b),y=f(p);
+   const row=(t,a,c,dd)=>'<tr><td>'+t+'</td><td class="num">'+a+'</td><td class="num">'+c+'</td><td class="num">'+(dd||'')+'</td></tr>',df=(a,c)=>Math.abs(c-a)<500?'0':(c-a>0?'+':'−')+tr(Math.abs(c-a));
+   return '<div class="lab">Góc nhìn tiền</div><p class="note">Giả định: nguyên liệu '+tr(MAT)+' mỗi sp, giá bán '+tr(PRICE)+' mỗi sp, giữ một sp dở trên chuyền tốn '+H.fmt(HOLD,0)+' đ mỗi giờ (vốn, mặt bằng, hư hỏng). Nhân công và máy như nhau ở hai cách nên không tính.</p>'+
+    '<div class="scroll"><table class="tbl"><thead><tr><th></th><th class="num">Đẩy</th><th class="num">'+nmP+'</th><th class="num">Chênh</th></tr></thead><tbody>'+
+    row('Nguyên liệu đã thả vào chuyền',x.rel+' sp · '+tr(x.mat),y.rel+' sp · '+tr(y.mat),df(x.mat,y.mat))+row('Sp giao khách',x.out+' sp · '+tr(x.dt),y.out+' sp · '+tr(y.dt),df(x.dt,y.dt))+
+    row('Hàng dở còn trên chuyền cuối ca',x.wend+' sp · '+tr(x.end),y.wend+' sp · '+tr(y.end),df(x.end,y.end))+row('Vốn nằm trong WIP trung bình',tr(x.cap),tr(y.cap),df(x.cap,y.cap))+row('Chi phí giữ hàng dở',tr(x.hold),tr(y.hold),df(x.hold,y.hold))+
+    '<tr class="hl"><td>Lãi theo sổ sách (hàng dở tính là tài sản)</td><td class="num">'+tr(x.book)+'</td><td class="num">'+tr(y.book)+'</td><td class="num">'+df(x.book,y.book)+'</td></tr>'+
+    '<tr class="hl"><td>Tiền mặt còn lại sau ca</td><td class="num">'+tr(x.cash)+'</td><td class="num">'+tr(y.cash)+'</td><td class="num">'+df(x.cash,y.cash)+'</td></tr></tbody></table></div>'+
+    '<p class="note">Trên sổ sách, hàng dở cuối ca được tính là tài sản, nên lãi hai cách gần nhau. Nhưng tiền mua nguyên liệu cho '+x.wend+' sp dở của Đẩy đã chi ra mà chưa bán được: '+(x.cash<y.cash?'tiền mặt của '+nmP+' nhiều hơn '+tr(y.cash-x.cash)+' sau một ca.':'ở ca này hai cách giữ tiền mặt gần như nhau.')+'</p>'}
+  /* ---- tự tay thả việc: tổng kết ---- */
+  function manReport(r){const b=r.push,p=r.pull,rt=(p.cfg&&p.cfg.rt)||[],c=FLOW.cmp(p,b);
+   const gaps=rt.slice(1).map((t,i)=>t-rt[i]),avg=rt.length>1?(rt[rt.length-1]-rt[0])/(rt.length-1):0,sd=gaps.length?Math.sqrt(gaps.reduce((a,g)=>a+(g-avg)**2,0)/gaps.length):0,bigB=gaps.filter(g=>g<1).length;
+   const verdict=!rt.length?'Bạn chưa thả sp nào':p.out>=b.out*0.95&&p.wipAvg<=b.wipAvg*0.75?'Bạn thả đúng nhịp: giữ được sản lượng mà WIP thấp hơn hẳn Đẩy':p.out<b.out*0.9?'Bạn thả chậm hơn Sơn, Sơn bị đói việc':p.wipAvg>b.wipAvg*0.9?'Bạn thả nhanh hơn Sơn, hàng dồn trước Sơn như Đẩy':'Khá sát nhịp Sơn';
+   const items=['Nhịp thả trung bình của bạn: 1 sp mỗi '+H.fmt(avg,0)+' giây, Sơn cần khoảng 60 giây. Khoảng cách giữa hai lần thả dao động ±'+H.fmt(sd,0)+' giây.'+(bigB?' Có '+bigB+' lần bạn thả nhiều sp cùng lúc: thả theo lô làm hàng dồn rồi lại cạn.':''),
+    'Đẩy chính thức thả 1 sp mỗi 55 giây, nhanh hơn Sơn, nên sau 1 giờ đã có '+b.wipEnd+' sp dở trên chuyền.',
+    'Muốn thả đúng nhịp mà không cần canh liên tục, chuyền cần một tín hiệu tự động từ Sơn: đó là kanban hoặc dây trong thử thách Trống, đệm, dây.'];
+   ctx.done(0,'<h3>'+verdict+'</h3><p class="note">Thử thách này không tính sao.</p><p class="meta">Ca số '+d.seed+' · 1 giờ chạy chuyền · '+cfgText(p.cfg)+'</p><div class="cmp">'+
+    ['Sản phẩm hoàn thành|out|sp|0','Lead time trung bình mỗi sp|lt|phút|1','Hàng dở dang trung bình|wipAvg|sp|1'].map(q=>{const [lab,k,u,dd]=q.split('|'),a=b[k],z=p[k],mx=Math.max(a,z,1e-9);return '<div><div class="m">'+lab+'</div><div class="row"><span>Đẩy</span><div class="t"><div class="f" style="width:'+(a/mx*100)+'%;background:var(--push)"></div></div><span class="v">'+H.fmt(a,+dd)+' '+u+'</span></div><div class="row"><span>Bạn</span><div class="t"><div class="f" style="width:'+(z/mx*100)+'%;background:var(--blue)"></div></div><span class="v">'+H.fmt(z,+dd)+' '+u+'</span></div></div>'}).join('')+'</div>'+H.lesson(items))}
+  /* ---- xuất kết quả cho giảng viên ---- */
+  function rows(){const o=[['Nhóm','Thử thách','Lần','Cách vận hành','Thiết lập','Ca số','Hoàn thành (sp)','Lead time TB (phút)','WIP TB (sp)','Sao của thử thách']];
+   CH.forEach(C=>{(d.hist[C.id]||[]).forEach((h,i)=>o.push([d.team||'',C.t,i+1,h.m==='push'?'Đẩy':C.man?'Tự tay thả':C.pushOnly?'Đẩy có điều khiển':'Kéo',h.t,h.seed,h.out,H.fmt(h.lt,1),H.fmt(h.wip,1),C.free||C.man?'':(d.st[C.id]||0)]))});return o}
+  function csv(){const o=rows(),q=v=>'"'+String(v).replace(/"/g,'""')+'"',txt='\ufeff'+o.map(r=>r.map(q).join(',')).join('\r\n'),n=$('fExpN');
+   if(o.length<2){if(n)n.textContent='Chưa có lượt chơi nào để tải.';return}
+   try{const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([txt],{type:'text/csv;charset=utf-8'}));a.download='xuong-lean-man1-'+(d.team||'ket-qua').replace(/[^\w\u00C0-\u1EF9-]+/g,'-')+'.csv';document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},500);if(n)n.textContent='Đã tải file có '+(o.length-1)+' lượt chơi.'}catch(e){if(n)n.textContent='Trình duyệt này không tải file được. Hãy dùng nút Sao chép tóm tắt.'}}
+  function copySum(){const o=rows(),n=$('fExpN');if(o.length<2){if(n)n.textContent='Chưa có lượt chơi nào để sao chép.';return}
+   const txt='Xưởng Lean · Màn 1 Đẩy và kéo'+(d.team?' · '+d.team:'')+'\n'+CH.filter(C=>(d.hist[C.id]||[]).length).map(C=>{const hs=d.hist[C.id],l=hs[hs.length-1];return C.t+(C.free||C.man?'':' ('+(d.st[C.id]||0)+' sao)')+': lượt cuối '+(l.m==='push'?'Đẩy':'Kéo')+', '+l.t+', '+l.out+' sp, lead time '+H.fmt(l.lt)+' phút, WIP '+H.fmt(l.wip)+' sp'}).join('\n');
+   const done=()=>{if(n)n.textContent='Đã sao chép tóm tắt, dán vào tin nhắn hoặc trang chiếu được.'};
+   if(navigator.clipboard&&navigator.clipboard.writeText)navigator.clipboard.writeText(txt).then(done,()=>{if(n)n.textContent=txt});else if(n)n.textContent=txt}
   /* ---- kiểm tra độ bền ---- */
   const wil=(k,n)=>{const z=1.96,p=k/n,dd=1+z*z/n,c=(p+z*z/(2*n))/dd,h=z*Math.sqrt(p*(1-p)/n+z*z/(4*n*n))/dd;return H.fmt(Math.max(0,c-h)*100,0)+'% đến '+H.fmt(Math.min(1,c+h)*100,0)+'%'};
-  function robBox(){const r=d.res[d.ch],R0=d.rob[d.ch],R=R0&&R0.key===robKey()?R0:null;const can=r&&r.pull&&!stale();
+  function robBox(){if(ch().man){$('fR').classList.add('hidden');return}$('fR').classList.remove('hidden');const r=d.res[d.ch],R0=d.rob[d.ch],R=R0&&R0.key===robKey()?R0:null;const can=r&&r.pull&&!stale();
    $('fR').innerHTML='<div class="lab">Kiểm tra độ bền</div><p class="note">Chạy cùng thiết lập '+(can?'('+cfgText(r.pull.cfg)+') ':'')+'trên nhiều ca khác nhau, mỗi ca so với Đẩy chính thức của chính ca đó. Bộ ca kiểm tra cố định và giống nhau cho mọi người, nên đổi ca mới không làm thay đổi kết quả kiểm tra. Sao thứ 3 cần đạt ở ít nhất 90% trong 30 ca.</p><div class="btns"><button class="btn" data-n="30"'+(can?'':' disabled')+'>Chạy 30 ca</button><button class="btn" data-n="100"'+(can?'':' disabled')+'>Chạy 100 ca</button></div><div id="fRp"></div>'+
     (R?'<div class="robres'+(R.ok/R.n>=ROB?' good':'')+'"><b>'+R.ok+'/'+R.n+' ca đạt đủ tiêu chí 3 sao</b>'+(R.ok/R.n>=ROB?' · Bền vững':'')+'<br>Khoảng tin cậy 95% của tỷ lệ đạt: '+wil(R.ok,R.n)+'<br>Năng suất thấp nhất '+H.fmt(R.minTh*100)+'% · lead time giảm trung bình '+H.fmt(R.avgLt*100,0)+'% · WIP giảm trung bình '+H.fmt(R.avgW*100,0)+'%<br><span class="note">Thiết lập: '+R.txt+'</span></div>':'')}
   function robust(n){const r=d.res[d.ch];if(!r||!r.pull||stale())return;const chId=d.ch,pc=playerCfg(),bc=baseCfg(),key=robKey(),s0=d.seed;let i=0,ok=0,ths=[],lts=[],ws=[];clearTimeout(robTimer);
@@ -806,9 +899,10 @@ LV[1]=(()=>{
     if(i<n){robTimer=setTimeout(tick,0);return}
     d.rob[chId]={n,ok,minTh:Math.min(...ths),avgLt:lts.reduce((a,b)=>a+b,0)/n,avgW:ws.reduce((a,b)=>a+b,0)/n,key,txt:cfgText(pc)};ctx.save();robBox();report()};
    tick()}
-  function hist(){const hs=d.hist[d.ch]||[];$('fH').innerHTML='<div class="lab">Lịch sử các lượt chơi ở '+(ch().id==='main'?'nhiệm vụ chính':'thử thách này')+'</div>'+(hs.length?'<div class="scroll"><table class="tbl"><thead><tr><th>Lần</th><th>Ca</th><th>Thiết lập</th><th>Hoàn thành</th><th>Lead time</th><th>WIP TB</th></tr></thead><tbody>'+hs.map((h,i)=>'<tr><td>'+(i+1)+'</td><td>'+h.seed+'</td><td>'+h.t+'</td><td>'+h.out+' sp</td><td>'+H.fmt(h.lt)+' ph</td><td>'+H.fmt(h.wip)+' sp</td></tr>').reverse().join('')+'</tbody></table></div>':'<p class="note">Chưa có lượt nào.</p>')}
+  function hist(){const hs=d.hist[d.ch]||[];$('fH').innerHTML='<div class="lab">Lịch sử các lượt chơi ở '+(ch().id==='main'?'nhiệm vụ chính':'thử thách này')+'</div>'+
+   '<div class="exp"><label>Tên nhóm hoặc người chơi<input id="fTeam" maxlength="40" value="'+String(d.team||'').replace(/[&<>"]/g,'')+'" placeholder="Ví dụ: Nhóm 3"></label><div class="btns"><button class="btn" id="fCsv">Tải kết quả (CSV)</button><button class="btn" id="fCopy">Sao chép tóm tắt</button></div><p class="note" id="fExpN">File CSV có mọi lượt chơi ở mọi thử thách của màn này, mở được bằng Excel. Giảng viên gom file của các nhóm để so khi tổng kết.</p></div>'+(hs.length?'<div class="scroll"><table class="tbl"><thead><tr><th>Lần</th><th>Ca</th><th>Thiết lập</th><th>Hoàn thành</th><th>Lead time</th><th>WIP TB</th></tr></thead><tbody>'+hs.map((h,i)=>'<tr><td>'+(i+1)+'</td><td>'+h.seed+'</td><td>'+h.t+'</td><td>'+h.out+' sp</td><td>'+H.fmt(h.lt)+' ph</td><td>'+H.fmt(h.wip)+' sp</td></tr>').reverse().join('')+'</tbody></table></div>':'<p class="note">Chưa có lượt nào.</p>')}
   /* ---- sự kiện ---- */
-  function all(){tabs();story();modes();params();seed();speed();fresh();draw();robBox();hist();ctx.hideDebrief();report();extra();wcBox()}
+  function all(){tabs();story();modes();params();seed();speed();fresh();draw();robBox();hist();ctx.hideDebrief();report();extra();wcBox();anal();predBox()}
   ctx.body.addEventListener('click',e=>{const t=e.target;
    const c=t.closest('[data-ch]');if(c&&!c.disabled){d.ch=c.dataset.ch;ctx.save();all();return}
    if(t.closest('#fAll')){d.all=true;ctx.save();tabs();return}
@@ -818,8 +912,13 @@ LV[1]=(()=>{
    const rb=t.closest('#fR [data-n]');if(rb&&!rb.disabled){robust(+rb.dataset.n);return}
    if(t.closest('#fWgo')){wcRun();return}
    if(t.closest('#fNew')){d.seed=1+Math.floor(Math.random()*9000);ctx.save();seed();ctx.hideDebrief();fresh();draw();robBox();return}
+   const pq=t.closest('[data-pq]');if(pq){const pk=d.ch+'_'+d.mode;d.pred=d.pred||{};const P=d.pred[pk]=d.pred[pk]||{};P[pq.dataset.pq]=+pq.dataset.pv;ctx.save();predBox();return}
+   if(t.closest('#fRel')||t.closest('#fRel5')){if(!S||S.c.mode!=='man'||S.fin)return;if(S.t===0&&!running)play();const n=t.closest('#fRel5')?5:1;if(S.t<S.T)for(let k=0;k<n;k++)S.c.rt.push(S.t);if(!running){S.step();draw()}else relNote();return}
+   if(t.closest('#fCsv')){csv();return}
+   if(t.closest('#fCopy')){copySum();return}
    if(t.closest('#fPlay'))play();else if(t.closest('#fFF'))ff();else if(t.closest('#fRs')){fresh();draw()}});
   ctx.body.addEventListener('input',e=>{const t=e.target;if(t.id==='fSpd'){d.sp=+t.value;ctx.save();speed();return}
+   if(t.id==='fTeam'){d.team=t.value.slice(0,40);ctx.save();return}
    const fm=/^p([MS])(\d)$/.exec(t.id);
    if(fm){const c=cfg();c.st[+fm[2]][fm[1]==='M'?0:1]=+t.value;if(c.pre){c.pre=null;story()}ctx.save();const v=ctx.body.querySelector('#'+t.id+'v');if(v)v.textContent=t.value+' giây';fresh();draw();report();robBox();wcBox();return}
    if(t.id==='pRelF'){cfg().rel=+t.value;ctx.save();ctx.body.querySelector('#pRelFv').textContent=t.value+' giây';fresh();draw();report();robBox();return}
