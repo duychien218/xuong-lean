@@ -362,6 +362,19 @@ button.slot{border:0;width:100%;cursor:pointer}.slot.sel{outline:3px solid var(-
 .dnotes{margin:10px 0 0;padding-left:20px}.dnotes li{margin:4px 0}
 .mtb p{margin:12px 0 6px}
 /* hết màn 12 */
+/* màn 12 · thử thách */
+.note.bad{color:var(--red)}
+.gbars{display:flex;flex-direction:column;gap:4px;margin:8px 0}
+.gbar{display:grid;grid-template-columns:minmax(64px,auto) 1fr 52px;gap:8px;align-items:center;min-height:36px;padding:4px 8px;border:1px solid var(--line);border-radius:8px;background:var(--card);color:var(--ink);font:inherit;font-size:14px;text-align:left;cursor:pointer}
+.gbar .gt{height:12px;background:var(--soft);border-radius:6px;overflow:hidden}.gbar .gt i{display:block;height:100%;background:var(--mut);border-radius:6px}
+.gbar.big .gt i{background:var(--blue)}.gbar.big .gn{font-weight:700}.gbar b{text-align:right;font-variant-numeric:tabular-nums}
+.gbar[aria-pressed=true]{outline:3px solid var(--yel);outline-offset:1px}
+.gseq{display:flex;flex-wrap:wrap;gap:4px;margin:6px 0}.gseq span{display:flex;flex-direction:column;align-items:center;min-width:44px;padding:4px;border-radius:6px;font-size:13px;font-weight:700;border:1px solid var(--line)}
+.gseq small{font-size:11px;font-weight:400;color:var(--mut)}.gseq .a5{background:var(--soft)}.gseq .nb{margin-left:10px;box-shadow:-7px 0 0 -4px var(--red)}
+.gres{width:100%;max-width:480px;height:auto;display:block;margin:6px 0}.gres circle{fill:var(--blue)}.gres .z{stroke:var(--mut);stroke-dasharray:4 4}.gres text{fill:var(--mut);font-size:11px}
+.gconf{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,200px),1fr));gap:10px}
+.gcf{display:flex;flex-direction:column;gap:4px;padding:10px;border:1px solid var(--line);border-radius:10px;font-size:14px}.gcf .ok{color:var(--green);font-weight:700}.gcf .no{color:var(--red);font-weight:700}
+/* hết màn 12 · thử thách */
 .dashrow{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,150px),1fr));gap:10px;margin:12px 0}
 .dash{background:var(--bg);border-radius:12px;padding:10px 12px;border-left:4px solid var(--idle)}
 .dash span{display:block;font-size:13px;color:var(--mut)}.dash b{display:block;font-size:30px;font-weight:800;line-height:1.15}.dash small{font-size:13px;color:var(--mut)}
@@ -4209,21 +4222,273 @@ const makeM=H=>{
   const far=Math.round((Math.max(...runs.map(r=>r.d))+90)/10)*10;
   const Q3={q:'Thùng đặt ở '+far+' cm, xa hơn mọi lượt bạn đã bắn. Dùng phương trình thế nào?',o:['Cứ tính theo phương trình rồi bắn, chắc chắn trúng','Tính theo phương trình nhưng coi là ngoại suy: bắn thử xác nhận, hoặc mở rộng thiết kế tới vùng đó','Phương trình không dùng được nữa, phải đoán'],ok:1,why:'Phương trình chỉ được kiểm chứng trong vùng đã thử. Ra ngoài vùng là ngoại suy: có thể vẫn đúng nếu quan hệ thật là thẳng, nhưng phải xác nhận trước khi tin.'};
   return [Q1,Q2,Q3]}
+ /* ===== thư viện các thử thách mở rộng màn 12 (tất định theo hạt giống) ===== */
+ const G={};
+ G.gs=seed=>{const r=H.rng(seed>>>0);return ()=>{let u=0;while(!u)u=r();const v=r();return Math.sqrt(-2*Math.log(u))*Math.cos(2*Math.PI*v)}};
+ G.inv=A=>{const n=A.length,W=A.map((r,i)=>[...r,...A.map((_,j)=>i===j?1:0)]);
+  for(let c=0;c<n;c++){let p=c;for(let r=c+1;r<n;r++)if(Math.abs(W[r][c])>Math.abs(W[p][c]))p=r;if(Math.abs(W[p][c])<1e-12)return null;[W[c],W[p]]=[W[p],W[c]];
+   const v=W[c][c];for(let j=0;j<2*n;j++)W[c][j]/=v;for(let r=0;r<n;r++)if(r!==c){const f=W[r][c];if(f)for(let j=0;j<2*n;j++)W[r][j]-=f*W[c][j]}}
+  return W.map(r=>r.slice(n))};
+ /* hồi quy bình phương nhỏ nhất: trả hệ số, sai số chuẩn, p */
+ G.ols=(X,y)=>{const n=y.length,p=X[0].length,XtX=[...Array(p)].map((_,i)=>[...Array(p)].map((_,j)=>X.reduce((s,r)=>s+r[i]*r[j],0))),Xty=[...Array(p)].map((_,i)=>X.reduce((s,r,k)=>s+r[i]*y[k],0));
+  const Ci=G.inv(XtX);if(!Ci)return null;const b=Ci.map(r=>r.reduce((s,v,j)=>s+v*Xty[j],0)),yh=X.map(r=>r.reduce((s,v,j)=>s+v*b[j],0)),res=y.map((v,k)=>v-yh[k]);
+  const SSE=res.reduce((s,v)=>s+v*v,0),df=n-p,s=df>0?Math.sqrt(SSE/df):NaN,se=Ci.map((r,j)=>Math.sqrt(s*s*r[j])),pv=b.map((c,j)=>df>0?M.pval(Math.abs(c/se[j]),df):NaN);
+  const ybar=y.reduce((a,c)=>a+c,0)/n,SST=y.reduce((a,v)=>a+(v-ybar)**2,0);return {b,se,pv,s,df,yh,res,Ci,R2:SST>0?1-SSE/SST:1}};
+ G.mean=a=>a.reduce((s,v)=>s+v,0)/a.length;
+ G.corr=(a,b)=>{const ma=G.mean(a),mb=G.mean(b);let sab=0,sa=0,sb=0;a.forEach((v,i)=>{sab+=(v-ma)*(b[i]-mb);sa+=(v-ma)**2;sb+=(b[i]-mb)**2});return sa&&sb?sab/Math.sqrt(sa*sb):0};
+
+ /* 1. Điểm sao: CCD quanh vùng lực 40 đến 80 %, góc 30 đến 60° */
+ const CC={seed:512,fm:60,fh:20,am:45,ah:15,T:520,
+  fac:[[-1,-1],[1,-1],[-1,1],[1,1]],ctr:3,
+  types:{ccc:{n:'Ngoại tiếp (CCC), α = 1,414',a:Math.SQRT2,sc:1},ccf:{n:'Trên mặt (CCF), α = 1',a:1,sc:1},cci:{n:'Nội tiếp (CCI), thu nhỏ vùng góc',a:Math.SQRT2,sc:1/Math.SQRT2}}};
+ CC.FA=(x1,x2)=>({F:CC.fm+CC.fh*x1,A:CC.am+CC.ah*x2});
+ CC.shot=(k,x1,x2)=>{const p=CC.FA(x1,x2);return {...p,x1,x2,d:M.shot(CC.seed,k,p.F,p.A)}};
+ CC.base=()=>{const o=[];let k=0;CC.fac.forEach(([a,b])=>o.push({...CC.shot(k++,a,b),kind:'g'}));for(let i=0;i<CC.ctr;i++)o.push({...CC.shot(k++,0,0),kind:'c'});return o};
+ CC.curv=()=>{const B=CC.base(),g=B.filter(r=>r.kind==='g').map(r=>r.d),c=B.filter(r=>r.kind==='c').map(r=>r.d),mg=G.mean(g),mc=G.mean(c);
+  const sc=Math.sqrt(c.reduce((s,v)=>s+(v-mc)**2,0)/(c.length-1)),t=(mc-mg)/(sc*Math.sqrt(1/g.length+1/c.length));return {mg,mc,diff:mc-mg,p:M.pval(Math.abs(t),c.length-1)}};
+ /* điểm của từng kiểu CCD, tọa độ mã hóa theo vùng 40 đến 80 %, 30 đến 60° */
+ CC.points=t=>{const T=CC.types[t],a=T.a*T.sc,f=T.sc;const st=[[-a,0],[a,0],[0,-a],[0,a]],o={star:st.map(([x,y])=>({x1:x,x2:y}))};
+  o.fac=t==='cci'?CC.fac.map(([x,y])=>({x1:x*f,x2:y*f})):null;o.all=[...(o.fac||[]),...o.star].map(p=>({...p,...CC.FA(p.x1,p.x2)}));
+  o.bad=o.all.filter(p=>!M.inMach(p.F,p.A));return o};
+ CC.run=t=>{const P=CC.points(t);if(P.bad.length)return null;const B=CC.base();let k=50;
+  const keep=t==='cci'?B.filter(r=>r.kind==='c'):B,add=[...(P.fac||[]).map(p=>({...CC.shot(k++,p.x1,p.x2),kind:'g'})),...P.star.map(p=>({...CC.shot(k++,p.x1,p.x2),kind:'s'}))],R=[...keep,...add];
+  const X=R.map(r=>[1,r.x1,r.x2,r.x1*r.x2,r.x1*r.x1,r.x2*r.x2]),m=G.ols(X,R.map(r=>r.d));
+  const pred=(F,A)=>{const x1=(F-CC.fm)/CC.fh,x2=(A-CC.am)/CC.ah,b=m.b;return b[0]+b[1]*x1+b[2]*x2+b[3]*x1*x2+b[4]*x1*x1+b[5]*x2*x2};
+  const bestA=F=>{let bA=30,bv=-1e9;for(let A=30;A<=60.001;A+=0.5){const v=pred(F,A);if(v>bv){bv=v;bA=A}}return bA};
+  let lo=40,hi=80;for(let i=0;i<50;i++){const mid=(lo+hi)/2;pred(mid,bestA(mid))<CC.T?lo=mid:hi=mid}
+  const F=Math.round((lo+hi))/2,A=bestA(F);return {R,add,m,pred,F,A,ok:pred(80,bestA(80))>=CC.T}};
+ /* phương trình bậc nhất từ 4 góc và điểm tâm: cần lực bao nhiêu ở góc tốt nhất */
+ CC.lin=()=>{const B=CC.base(),m=G.ols(B.map(r=>[1,r.x1,r.x2,r.x1*r.x2]),B.map(r=>r.d)),b=m.b;let best=null;
+  for(const x2 of [-1,1]){const den=b[1]+b[3]*x2,x1=(CC.T-b[0]-b[2]*x2)/den;if(!best||x1<best.x1)best={x1,x2}}return {...CC.FA(best.x1,best.x2)}};
+ CC.conf=(F,A)=>[0,1,2].map(i=>M.shot(CC.seed,90+i,F,A));
+
+ /* 2. Sàng lọc 5 yếu tố */
+ const SC={f:['A','B','C','D','E'],fn:{A:'Lực kéo',B:'Góc bắn',C:'Chiều dài tay',D:'Độ cao móc dây',E:'Vị trí chốt chặn'},
+  b0:320,eff:{A:60,B:3,C:45,D:70,E:2,AD:25},sd:9,nc:4,seeds:{full:2,half:1,qtr:1},
+  des:{full:{n:'Đủ 2⁵: 32 lượt + 4 điểm tâm',runs:36,res:'đủ'},half:{n:'Một nửa 2⁵⁻¹ (E = ABCD): 16 lượt + 4 điểm tâm',runs:20,res:'V'},qtr:{n:'Một phần tư 2⁵⁻² (D = AB, E = AC): 8 lượt + 4 điểm tâm',runs:12,res:'III'}}};
+ SC.truth=x=>{let y=SC.b0;for(const k in SC.eff)y+=SC.eff[k]*[...k].reduce((p,c)=>p*x[c],1);return y};
+ SC.rows=t=>{const o=[];const n=t==='full'?32:t==='half'?16:8;for(let i=0;i<n;i++){const x={};
+   if(t==='qtr'){x.A=i&1?1:-1;x.B=i&2?1:-1;x.C=i&4?1:-1;x.D=x.A*x.B;x.E=x.A*x.C}
+   else if(t==='half'){x.A=i&1?1:-1;x.B=i&2?1:-1;x.C=i&4?1:-1;x.D=i&8?1:-1;x.E=x.A*x.B*x.C*x.D}
+   else SC.f.forEach((f,j)=>x[f]=i>>j&1?1:-1);o.push(x)}return o};
+ SC.run=t=>{const g=G.gs(SC.seeds[t]),R=SC.rows(t).map(x=>({x,y:SC.truth(x)+SC.sd*g()})),C=[...Array(SC.nc)].map(()=>SC.b0+SC.sd*g());
+  const mc=G.mean(C),s=Math.sqrt(C.reduce((a,v)=>a+(v-mc)**2,0)/(SC.nc-1)),N=R.length,thr=M.tcrit(SC.nc-1)*2*s/Math.sqrt(N);
+  const terms=t==='qtr'?[['A','BD'],['B','AD'],['C','AE'],['D','AB'],['E','AC']].map(([k,al])=>({k,al})):[...SC.f.map(k=>({k})),...SC.f.flatMap((a,i)=>SC.f.slice(i+1).map(b=>({k:a+b})))];
+  terms.forEach(T=>{T.e=2*G.mean(R.map(r=>r.y*[...T.k].reduce((p,c)=>p*r.x[c],1)));T.big=Math.abs(T.e)>thr});
+  terms.sort((a,b)=>Math.abs(b.e)-Math.abs(a.e));return {R,C,s,thr,terms,runs:SC.des[t].runs}};
+ SC.key=['A','C','D','AD'];
+
+ /* 3. Ngẫu nhiên và khối: mỗi dây chun dùng được 8 lượt, dây thứ hai mạnh hơn */
+ const RB={F:[50,70],A:[40,50],drift:-1.6,band2:12,sd:5,
+  plans:{conv:'Thứ tự tiện tay: bắn hết góc 40° rồi mới chỉnh sang 50°',rand:'Ngẫu nhiên hoàn toàn cả 16 lượt',blk:'Hai khối theo dây chun, mỗi khối đủ 2 lần lặp, ngẫu nhiên trong khối'}};
+ RB.cells=()=>{const o=[];for(const a of [-1,1])for(const f of [-1,1])o.push({f,a});return o};
+ RB.order=p=>{const c=RB.cells();if(p==='conv'){const L=[];for(const a of [-1,1])for(let r=0;r<8;r++)L.push({f:r%2?1:-1,a});return L}
+  if(p==='rand')return H.shuffle([...c,...c,...c,...c],H.rng(4242));
+  return [...H.shuffle([...c,...c],H.rng(4243)),...H.shuffle([...c,...c],H.rng(4244))]};
+ RB.run=p=>{const g=G.gs(808),L=RB.order(p).map((r,i)=>{const band=i<8?0:1,pos=i%8,F=r.f<0?RB.F[0]:RB.F[1],A=r.a<0?RB.A[0]:RB.A[1];
+   return {...r,i:i+1,band,F,A,y:M.truth(F,A)+RB.drift*pos+(band?RB.band2:0)+RB.sd*g()}});
+  const X=L.map(r=>p==='blk'?[1,r.f,r.a,r.f*r.a,r.band?1:-1]:[1,r.f,r.a,r.f*r.a]),m=G.ols(X,L.map(r=>r.y));
+  return {L,m,fe:2*m.b[1],ae:2*m.b[2],ap:m.pv[2],fp:m.pv[1],s:m.s}};
+ RB.q={t:'Bắn theo thứ tự tiện tay, góc trông như có ảnh hưởng. Vì sao?',o:['Góc thật sự làm bóng bay xa hơn','Lúc đổi sang dây chun mới trùng với lúc chỉnh góc, nên ảnh hưởng của dây bị tính cho góc','Vì bắn quá ít lượt'],a:1};
+
+ /* 4. Yếu tố khó đổi: chiều dài tay phải tháo lắp, mỗi lần 10 phút */
+ const SP={eff:{F:120,A:4,C:40},b0:330,sd:6,chg:10,shot:1,
+  off:{grp:[11,-10],sp:[7,-9,5,-4]},osd:9,oseed:3000,
+  plans:{rand:'Ngẫu nhiên hoàn toàn 16 lượt, đổi tay khi cần',grp:'Gom theo tay: lắp tay ngắn bắn 8 lượt, rồi tay dài 8 lượt, phân tích như ngẫu nhiên',sp:'Thiết kế chia ô: 4 lần lắp tay (ngắn, dài, dài, ngắn), mỗi lần bắn 4 tổ hợp lực và góc theo thứ tự ngẫu nhiên'}};
+ SP.order=p=>{const e=[];for(const a of [-1,1])for(const f of [-1,1])e.push({f,a});
+  if(p==='rand'){const all=[];for(const c of [-1,1])for(let r=0;r<2;r++)e.forEach(x=>all.push({...x,c}));let w=-1,pc=null;return H.shuffle(all,H.rng(5151)).map(x=>{if(x.c!==pc){w++;pc=x.c}return {...x,w}})}
+  if(p==='grp')return [-1,1].flatMap((c,j)=>H.shuffle([...e,...e],H.rng(5152+j)).map(x=>({...x,c,w:j})));
+  return [-1,1,1,-1].flatMap((c,j)=>H.shuffle(e,H.rng(5160+j)).map(x=>({...x,c,w:j})))};
+ SP.run=p=>{const g=G.gs(909),go=G.gs(SP.oseed),O=SP.order(p),nA=O[O.length-1].w+1,off=SP.off[p]||[...Array(nA)].map(()=>SP.osd*go());
+  const L=O.map(r=>({...r,asm:r.w,y:SP.b0+SP.eff.F/2*r.f+SP.eff.A/2*r.a+SP.eff.C/2*r.c+off[r.w]+SP.sd*g()}));
+  const time=L.length*SP.shot+(nA-1)*SP.chg;let est,se,df;
+  if(p==='sp'){const W=[...Array(nA)].map((_,j)=>{const R=L.filter(r=>r.asm===j);return {c:R[0].c,m:G.mean(R.map(r=>r.y))}}),mL=G.mean(W.filter(w=>w.c<0).map(w=>w.m)),mH=G.mean(W.filter(w=>w.c>0).map(w=>w.m));
+   const ss=W.reduce((s,w)=>s+(w.m-(w.c<0?mL:mH))**2,0);df=nA-2;const s2=ss/df;est=mH-mL;se=Math.sqrt(s2*(2/W.filter(w=>w.c<0).length))}
+  else{const m=G.ols(L.map(r=>[1,r.f,r.a,r.c]),L.map(r=>r.y));est=2*m.b[3];se=2*m.se[3];df=m.df}
+  const h=M.tcrit(df)*se;return {L,nA,time,est,lo:est-h,hi:est+h,df,cover:est-h<=SP.eff.C&&SP.eff.C<=est+h}};
+ SP.q={t:'Trong thiết kế chia ô, ảnh hưởng của chiều dài tay được so với sai số nào?',o:['Chênh lệch giữa các lượt bắn trong cùng một lần lắp','Chênh lệch giữa các lần lắp tay','Không cần sai số vì tay chỉ có 2 mức'],a:1};
+
+ /* 5. Phần dư và biến đổi log: máy có lò xo, tầm xa tăng nhanh hơn lực */
+ const RS={a:0.9,k:1.55,cv:0.04,seed:623,Fs:[30,40,50,60,70,80,90],F0:15,
+  mods:{lin:'Khoảng cách theo lực',sqrt:'Căn bậc hai khoảng cách theo lực',log:'log khoảng cách theo log lực'}};
+ RS.data=()=>{const g=G.gs(RS.seed),o=[];RS.Fs.forEach(F=>{for(let r=0;r<2;r++)o.push({F,y:RS.a*F**RS.k*Math.exp(RS.cv*g())})});return o};
+ RS.fit=t=>{const D=RS.data(),tx=F=>t==='log'?Math.log(F):F,ty=y=>t==='log'?Math.log(y):t==='sqrt'?Math.sqrt(y):y,back=v=>t==='log'?Math.exp(v):t==='sqrt'?Math.max(0,v)**2*Math.sign(v):v;
+  const m=G.ols(D.map(r=>[1,tx(r.F)]),D.map(r=>ty(r.y))),fv=m.yh,res=m.res,fc=G.mean(fv);
+  const curve=G.corr(res,fv.map(v=>(v-fc)**2)),funnel=G.corr(res.map(Math.abs),fv),p=F=>back(m.b[0]+m.b[1]*tx(F));
+  const raw=t==='lin'?NaN:null;return {D,m,fv,res,curve,funnel,p,lowF:t==='lin'?m.b[0]+m.b[1]*RS.F0:p(RS.F0),neg:m.b[0]+m.b[1]*tx(RS.F0)<0,raw}};
+ RS.q={t:'Cần bắn trúng thùng ở 60 cm, thấp hơn mọi lượt đã thử (lượt gần nhất khoảng 175 cm). Nên làm gì?',o:['Dùng lực mà phương trình log tính ra','Bắn thêm vài lượt ở vùng lực thấp rồi dựng lại phương trình','Dùng phương trình bậc nhất vì R² rất cao'],a:1};
+
+ /* 6. Bắn xác nhận: phương trình bậc nhất từ lực 40 đến 70 % trên máy lò xo */
+ const CF={Fs:[40,50,60,70],rep:3,n5:5,tg:[{k:'g',n:'Thùng gần',T:300},{k:'v',n:'Thùng vừa',T:500},{k:'x',n:'Thùng xa',T:900}],
+  acts:['Bắn thêm thí nghiệm ở vùng lực 75 đến 90 % rồi dựng lại phương trình','Cộng thêm một số bù cho thùng xa rồi dùng tiếp','Thùng gần và vừa đã đạt, nên dùng phương trình cho mọi khoảng cách'],act:0};
+ CF.model=()=>{const g=G.gs(717),D=[];CF.Fs.forEach(F=>{for(let r=0;r<CF.rep;r++)D.push({F,y:RS.a*F**RS.k*Math.exp(0.03*g())})});
+  const m=G.ols(D.map(r=>[1,r.F]),D.map(r=>r.y)),n=D.length,xb=G.mean(D.map(r=>r.F)),Sxx=D.reduce((s,r)=>s+(r.F-xb)**2,0),t=M.tcrit(m.df);
+  return {D,m,F:T=>(T-m.b[0])/m.b[1],pi:F=>t*m.s*Math.sqrt(1/CF.n5+1/n+(F-xb)**2/Sxx),inR:F=>F>=40&&F<=70}};
+ CF.shoot=k=>{const C=CF.model(),T=CF.tg.find(x=>x.k===k),F=Math.round(C.F(T.T)*2)/2,g=G.gs(720+CF.tg.indexOf(T)),y=[...Array(CF.n5)].map(()=>RS.a*F**RS.k*Math.exp(0.03*g())),mean=G.mean(y),pr=C.m.b[0]+C.m.b[1]*F,h=C.pi(F);
+  return {k,F,y,mean,pr,lo:pr-h,hi:pr+h,ok:mean>=pr-h&&mean<=pr+h,inR:C.inR(F)}};
  return {M,eqText,quizzes,
- goal:'<p>Máy bắn đá có hai nút chỉnh: <b>lực kéo</b> dây chun (%) và <b>góc bắn</b> (°). Bạn cần tìm <b>phương trình</b> nối hai yếu tố này với khoảng cách bóng rơi, rồi dùng nó để bắn trúng thùng đặt ở vị trí bất kỳ.</p><ul><li><b>Bước 1:</b> kéo thanh lực và góc, bắn thử vào thùng cố định ở '+FIX+' cm.</li><li><b>Bước 2:</b> lập thiết kế 2² (có thể thêm lặp lại và điểm tâm) và bắn đủ các lượt.</li><li><b>Bước 3:</b> đọc bảng hệ số, phương trình và đồ thị tương tác kiểu Minitab.</li><li><b>Bước 4:</b> thùng được đặt ngẫu nhiên. Dùng phương trình tính ra lực hoặc góc, mỗi thùng chỉ bắn một lần.</li></ul>',
+ goal:'<p>Máy bắn đá có hai nút chỉnh: <b>lực kéo</b> dây chun (%) và <b>góc bắn</b> (°). Bạn cần tìm <b>phương trình</b> nối hai yếu tố này với khoảng cách bóng rơi, rồi dùng nó để bắn trúng thùng đặt ở vị trí bất kỳ.</p><ul><li><b>Bước 1:</b> kéo thanh lực và góc, bắn thử vào thùng cố định ở '+FIX+' cm.</li><li><b>Bước 2:</b> lập thiết kế 2² (có thể thêm lặp lại và điểm tâm) và bắn đủ các lượt.</li><li><b>Bước 3:</b> đọc bảng hệ số, phương trình và đồ thị tương tác kiểu Minitab.</li><li><b>Bước 4:</b> thùng được đặt ngẫu nhiên. Dùng phương trình tính ra lực hoặc góc, mỗi thùng chỉ bắn một lần.</li></ul><p>Có thêm 6 thử thách: điểm sao cho phương trình bậc hai, sàng lọc 5 yếu tố, thứ tự ngẫu nhiên và chia khối, yếu tố khó đổi, phần dư và biến đổi log, bắn xác nhận.</p>',
  stars:['Bắn đủ các lượt của thiết kế và có phương trình','Thêm điều kiện: trúng ít nhất 3 trong 5 thùng ngẫu nhiên, mỗi thùng bắn một lần','Thêm điều kiện: thiết kế có lặp lại hoặc điểm tâm, trúng ít nhất 4 trong 5 thùng và trả lời đúng 3 câu hỏi đọc kết quả'],
- know:'<p><b>Thiết kế 2²</b> thử mỗi yếu tố ở 2 mức, đủ 4 tổ hợp. Lặp lại cả bộ giúp ước lượng sai số. <b>Điểm tâm</b> là các lượt ở giữa hai mức: chúng kiểm tra quan hệ có cong không (số hạng Ct Pt) và cho thêm bậc tự do.</p><p><b>Hệ số mã hóa</b> tính trên thang −1 đến +1, nên so được với nhau. <b>Hiệu ứng</b> = 2 × hệ số = thay đổi trung bình khi đi từ mức thấp lên mức cao. <b>P</b> nhỏ hơn 0,05 nghĩa là hiệu ứng khó do ngẫu nhiên.</p><p><b>Phương trình theo đơn vị gốc</b> dùng thẳng số % và độ. Có số hạng Lực*Góc nên tác dụng của lực đổi theo góc: đó là <b>tương tác</b>, thấy rõ khi hai đường trên đồ thị tương tác không song song.</p><p><b>Tính ngược:</b> giữ một yếu tố, giải yếu tố kia từ phương trình. Ví dụ giữ góc: Lực = (Khoảng cách − b0 − b2·Góc) ÷ (b1 + b3·Góc). Kết quả nằm ngoài vùng đã thử là <b>ngoại suy</b>, cần bắn xác nhận.</p>',
+ know:'<p><b>Thiết kế 2²</b> thử mỗi yếu tố ở 2 mức, đủ 4 tổ hợp. Lặp lại cả bộ giúp ước lượng sai số. <b>Điểm tâm</b> là các lượt ở giữa hai mức: chúng kiểm tra quan hệ có cong không (số hạng Ct Pt) và cho thêm bậc tự do.</p><p><b>Hệ số mã hóa</b> tính trên thang −1 đến +1, nên so được với nhau. <b>Hiệu ứng</b> = 2 × hệ số = thay đổi trung bình khi đi từ mức thấp lên mức cao. <b>P</b> nhỏ hơn 0,05 nghĩa là hiệu ứng khó do ngẫu nhiên.</p><p><b>Phương trình theo đơn vị gốc</b> dùng thẳng số % và độ. Có số hạng Lực*Góc nên tác dụng của lực đổi theo góc: đó là <b>tương tác</b>, thấy rõ khi hai đường trên đồ thị tương tác không song song.</p><p><b>Tính ngược:</b> giữ một yếu tố, giải yếu tố kia từ phương trình. Ví dụ giữ góc: Lực = (Khoảng cách − b0 − b2·Góc) ÷ (b1 + b3·Góc). Kết quả nằm ngoài vùng đã thử là <b>ngoại suy</b>, cần bắn xác nhận.</p><p><b>Mặt phản hồi</b>: khi điểm tâm lệch xa trung bình các góc, quan hệ bị cong. Thêm <b>điểm sao</b> trên trục từng yếu tố (thiết kế hỗn hợp tâm, CCD) để dựng phương trình bậc hai. Kiểu ngoại tiếp (CCC) đưa điểm ra ngoài vùng cũ; khi giới hạn máy là giới hạn thật thì dùng nội tiếp (CCI) hoặc trên mặt (CCF).</p><p><b>Sàng lọc</b>: thiết kế một phần (2<sup>k−p</sup>) tiết kiệm lượt nhưng làm các số hạng lẫn với nhau. Độ phân giải III: ảnh hưởng chính lẫn với tương tác hai yếu tố; độ phân giải V: không lẫn.</p><p><b>Ngẫu nhiên và khối</b>: xếp thứ tự ngẫu nhiên để những thứ trôi theo thời gian không lẫn vào yếu tố; chia khối khi biết trước có thay đổi (dây mới, ngày mới). <b>Yếu tố khó đổi</b> dùng thiết kế chia ô: so yếu tố đó với chênh lệch giữa các lần lắp.</p><p><b>Kiểm tra mô hình</b>: xem đồ thị phần dư; nếu cong hoặc loe, thử biến đổi log. Phương trình chỉ đáng tin trong vùng đã thử, và luôn kết thúc bằng bắn xác nhận.</p><p class="note"><b>Nguồn tham khảo:</b> NIST/SEMATECH e-Handbook of Statistical Methods, chương 5.3 (thiết kế ngẫu nhiên hoàn toàn, độ phân giải, thiết kế hỗn hợp tâm) và mục 5.4.7.2 (ví dụ máy bắn đá 5 yếu tố); T. Muehlenstaedt, M. Lanzerath, bài về dạy thiết kế chia ô bằng hộp ném boomerang (arXiv 1907.10684, 2019).</p>',
  talk:['Ở xưởng mình, có thông số nào đang chỉnh bằng kinh nghiệm mà có thể lập phương trình như thế này?','Vùng thông số nào đã được thử thật, và chỗ nào mình đang ngoại suy mà không biết?','Hai yếu tố nào ở xưởng có thể tương tác, tức là tác dụng của cái này đổi theo mức của cái kia?'],
  mount(ctx){
   const d=ctx.data;if(d.v!==4){for(const k of Object.keys(d))delete d[k];d.v=4}
   if(!d.seed)d.seed=2026;if(d.k==null)d.k=0;if(d.F==null)d.F=60;if(d.A==null)d.A=35;d.step=d.step||1;d.free=d.free||[];d.marks=d.marks||[];
   d.des=d.des||{...M.DES};d.ed=d.ed||{...d.des};d.runs=d.runs||M.runsOf(d.des,d.seed);d.set=d.set||0;d.tg=d.tg||null;d.sets=d.sets||[];d.hm=d.hm||'A';d.hold=d.hold||{A:(d.des.al+d.des.ah)/2,F:(d.des.fl+d.des.fh)/2};
   const $=id=>ctx.body.querySelector('#'+id);let raf=0,phase=d.last?'shot':'aim';
-  ctx.body.innerHTML='<div class="box"><div class="lab">Máy bắn đá</div><div id="dF" class="dfield"></div>'+
+  /* ===== các thử thách mở rộng của màn 12, vẽ vào #dZ ===== */
+  d.zm=d.zm||'main';d.zx=d.zx||{};d.zst=d.zst||{};const Z=()=>$('dZ'),xs=id=>(d.zx[id]=d.zx[id]||{});
+  const MODES=[['main','Máy bắn đá 2 yếu tố'],['ccd','Điểm sao'],['scr','Sàng lọc 5 yếu tố'],['rand','Ngẫu nhiên và khối'],['split','Yếu tố khó đổi'],['res','Phần dư và log'],['conf','Bắn xác nhận']];
+  const setSt=(id,s)=>{if(s>(d.zst[id]||0)){d.zst[id]=s;zmodes()}ctx.save()};
+  const crit=a=>'<ul class="crit">'+a.map((x,k)=>'<li>'+'★'.repeat(k+1)+' '+x+'</li>').join('')+'</ul>';
+  const kp=(l,v,u)=>'<div class="kpi"><span>'+l+'</span><b>'+v+'</b>'+(u?' <small>'+u+'</small>':'')+'</div>';
+  const fin=(h,st,items)=>ctx.done(0,'<h3>'+h+'</h3><p class="stars">'+H.stars(st)+'</p>'+H.lesson(items));
+  const ch=(attr,val,cur,txt)=>'<button class="chip" '+attr+'="'+val+'" aria-pressed="'+(String(cur)===String(val))+'">'+txt+'</button>';
+  const pv=p=>p<0.001?'< 0,001':nf(p,3),pe=p=>'p '+(p<0.001?'< 0,001':'= '+nf(p,3));
+  const qz=(id,Q)=>H.quizHtml(id,Q,xs(d.zm)[id]);
+  function zmodes(){$('dZM').innerHTML=MODES.map(([id,t])=>{const s=d.zst[id]||0;return '<button class="chip" data-gz="'+id+'" aria-pressed="'+(d.zm===id)+'">'+t+(id==='main'?'':' <span class="mini">'+'★'.repeat(s)+'<i>'+'★'.repeat(3-s)+'</i></span>')+'</button>'}).join('')}
+  const P12={};
+  const quizClick=(t,s,self)=>{const b=t.closest('[data-qi]'),q=b&&b.closest('[data-quiz]');if(!q)return false;s[q.dataset.quiz]=+b.dataset.qi;ctx.save();self.render();return true};
+
+  /* 1. Điểm sao */
+  const CCQ={lin:'Phương trình bậc nhất',ctr:'Bắn thêm điểm tâm',star:'Thêm điểm sao'};
+  P12.ccd={render(){const s=xs('ccd'),B=CC.base(),cv=CC.curv(),L=CC.lin();
+    let h='<div class="box"><div class="lab">Thêm điểm sao khi mặt phản hồi bị cong</div><p>Đội đã bắn thiết kế 2²: lực 40 và 80 %, góc 30 và 60°, thêm 3 điểm tâm (lực 60 %, góc 45°). Khách cần bóng rơi vào thùng ở <b>'+CC.T+' cm</b>, xa hơn mọi lượt đã bắn. Bạn chọn bước tiếp theo.</p>'+
+     crit(['Dựng được phương trình bậc hai từ điểm sao mà máy bắn được','Bắn trúng thùng '+CC.T+' cm ít nhất 2 trong 3 lượt kiểm tra','Trúng cả 3 lượt, và chọn thêm điểm sao ngay từ lần quyết định đầu'])+'</div>'+
+     '<div class="box"><div class="scroll"><table class="tbl"><thead><tr><th>Lượt</th><th>Lực</th><th>Góc</th><th>Khoảng cách</th></tr></thead><tbody>'+
+     B.map((r,i)=>'<tr><td>'+(i+1)+(r.kind==='c'?' (tâm)':'')+'</td><td>'+nf(r.F,0)+' %</td><td>'+nf(r.A,0)+'°</td><td>'+cm(r.d)+'</td></tr>').join('')+'</tbody></table></div>'+
+     '<div class="kpis">'+kp('Trung bình 4 góc',cm(cv.mg))+kp('Trung bình điểm tâm',cm(cv.mc))+kp('Điểm tâm cao hơn',cm(cv.diff),pe(cv.p))+'</div>'+
+     '<p><b>Bước tiếp theo?</b></p><div class="chips">'+Object.keys(CCQ).map(k=>ch('data-gc',k,s.c,CCQ[k])).join('')+'</div>';
+    if(s.c==='lin')h+='<p class="note">Phương trình bậc nhất (có tương tác) nói cần lực <b>'+nf(L.F,1)+' %</b> ở góc '+nf(L.A,0)+'°, vượt giới hạn 80 % của máy. Điểm tâm cao hơn trung bình 4 góc '+cm(cv.diff)+' ('+pe(cv.p)+'): mặt phản hồi cong, đỉnh nằm ở giữa vùng mà phương trình bậc nhất không thấy.</p>';
+    if(s.c==='ctr')h+='<p class="note">Thêm điểm tâm chỉ làm chắc hơn rằng mặt phản hồi cong. Nó không cho biết cong theo lực hay theo góc, vì mọi điểm tâm đều nằm ở cùng một chỗ. Cần các điểm trên trục của từng yếu tố.</p>';
+    if(s.c==='star'){h+='<p><b>Kiểu điểm sao</b></p><div class="chips">'+Object.keys(CC.types).map(k=>ch('data-gt',k,s.t,CC.types[k].n)).join('')+'</div>';
+     if(s.t){const P=CC.points(s.t);h+='<p class="note">Điểm mới: '+P.all.map(p=>nf(p.F,1)+' % / '+nf(p.A,1)+'°').join(', ')+'.</p>';
+      if(P.bad.length)h+='<p class="note bad">Máy chỉ chỉnh góc từ '+AMIN+' đến '+AMAX+'°, nên không bắn được '+P.bad.map(p=>nf(p.A,1)+'°').join(', ')+'. Khi giới hạn của máy là giới hạn thật, dùng kiểu nội tiếp (CCI: thu nhỏ khối, điểm sao nằm đúng ở giới hạn) hoặc kiểu trên mặt (CCF: điểm sao nằm trên mặt khối).</p>';
+      else h+='<p class="note">'+(s.t==='cci'?'Phải bắn lại 4 góc ở vùng thu nhỏ và 4 điểm sao, giữ 3 điểm tâm: 8 lượt mới, tổng 11 lượt.':'Giữ 7 lượt cũ, bắn thêm 4 điểm sao: tổng 11 lượt. Mỗi yếu tố có 3 mức.')+'</p>'}
+     h+='<div class="btns"><button class="btn pri" id="ccR"'+(s.t&&!CC.points(s.t).bad.length?'':' disabled')+'>Bắn các điểm mới</button></div>'}
+    h+='</div>';
+    const r=s.run&&CC.run(s.run);
+    if(r){const nm=['Hằng số','Lực','Góc','Lực × Góc','Lực²','Góc²'];
+     h+='<div class="box"><div class="lab">Phương trình bậc hai ('+r.R.length+' lượt)</div><div class="scroll"><table class="tbl"><thead><tr><th>Số hạng</th><th>Hệ số (mã hóa)</th><th>p</th></tr></thead><tbody>'+
+      r.m.b.map((b,j)=>'<tr'+(j===5?' class="hl"':'')+'><td>'+nm[j]+'</td><td>'+nf(b,1)+'</td><td>'+pv(r.m.pv[j])+'</td></tr>').join('')+'</tbody></table></div>'+
+      '<p class="note">Hệ số Góc² âm và có ý nghĩa: khoảng cách đạt đỉnh ở giữa vùng góc. Lực² không có ý nghĩa, nên theo lực thì tăng gần như thẳng.</p>'+
+      '<div class="kpis">'+kp('Đặt lực',nf(r.F,1),'%')+kp('Đặt góc',nf(r.A,1)+'°')+kp('Phương trình dự đoán',cm(r.pred(r.F,r.A)))+'</div>'+
+      '<div class="btns"><button class="btn pri" id="ccS"'+(s.conf?' disabled':'')+'>Bắn 3 lượt kiểm tra</button></div>';
+     if(s.conf){const hit=s.conf.filter(v=>Math.abs(v-CC.T)<=TOL).length;h+='<p>Bóng rơi ở '+s.conf.map(v=>'<b>'+cm(v)+'</b>').join(', ')+': trúng '+hit+'/3 (thùng rộng ±'+TOL+' cm).</p><div class="btns"><button class="btn pri" id="ccG">Chốt</button></div>'}
+     h+='</div>'}
+    Z().innerHTML=h},
+   click(t){const s=xs('ccd');let b=t.closest('[data-gc]');if(b){s.c=b.dataset.gc;if(!s.first)s.first=s.c;ctx.hideDebrief();ctx.save();this.render();return true}
+    b=t.closest('[data-gt]');if(b){s.t=b.dataset.gt;ctx.save();this.render();return true}
+    if(t.closest('#ccR')){s.run=s.t;s.conf=null;ctx.hideDebrief();ctx.save();this.render();return true}
+    if(t.closest('#ccS')){const r=CC.run(s.run);s.conf=CC.conf(r.F,r.A);ctx.save();this.render();return true}
+    if(!t.closest('#ccG'))return false;const hit=s.conf.filter(v=>Math.abs(v-CC.T)<=TOL).length,st=hit>=3&&s.first==='star'?3:hit>=2?2:1;setSt('ccd',st);
+    fin('Trúng '+hit+'/3 lượt ở thùng '+CC.T+' cm',st,['Điểm tâm cao hơn trung bình các góc là dấu hiệu mặt phản hồi cong. Chỉ điểm tâm thì không biết cong theo yếu tố nào, nên thêm điểm sao trên trục của từng yếu tố để dựng phương trình bậc hai.',
+     'Kiểu ngoại tiếp (CCC) đưa điểm sao ra ngoài vùng cũ. Khi giới hạn máy là giới hạn thật, dùng kiểu nội tiếp (CCI) hoặc trên mặt (CCF, chỉ cần 3 mức mỗi yếu tố).',
+     'Phương trình bậc nhất đòi lực vượt 80 %, còn phương trình bậc hai tìm ra góc tốt nhất ở giữa và chỉ cần khoảng '+nf(CC.run(s.run).F,0)+' %.'+(s.first==='star'?'':' Lần sau, khi điểm tâm đã cho thấy cong, chọn thêm điểm sao ngay.')]);return true}};
+
+  /* 2. Sàng lọc 5 yếu tố */
+  const tlab=k=>[...k].map(c=>SC.fn[c]).join(' × ');
+  P12.scr={render(){const s=xs('scr');s.pk=s.pk||[];
+    let h='<div class="box"><div class="lab">Sàng lọc 5 yếu tố</div><p>Máy bắn đá mới có 5 nút chỉnh: '+SC.f.map(k=>'<b>'+k+'</b> '+SC.fn[k].toLowerCase()).join(', ')+'. Mỗi lượt bắn mất 1 phút. Chọn thiết kế, xem độ lớn ảnh hưởng, rồi chạm vào những số hạng bạn cho là quan trọng.</p>'+
+     crit(['Chạy một thiết kế và chốt danh sách','Chọn đúng các số hạng thật sự quan trọng','Đúng với thiết kế một nửa (20 lượt)'])+
+     '<div class="chips">'+Object.keys(SC.des).map(k=>ch('data-gd',k,s.t,SC.des[k].n)).join('')+'</div></div>';
+    if(s.t){const r=SC.run(s.t),mx=Math.max(...r.terms.map(T=>Math.abs(T.e)));
+     h+='<div class="box"><div class="kpis">'+kp('Số lượt',r.runs)+kp('Thời gian',r.runs,'phút')+kp('Độ phân giải',SC.des[s.t].res)+kp('Ngưỡng ý nghĩa','±'+nf(r.thr,1),'cm')+'</div>'+
+      '<p class="note">Ngưỡng tính từ 4 điểm tâm. Thanh vượt ngưỡng tô đậm. '+(s.t==='qtr'?'Thiết kế độ phân giải III: mỗi ảnh hưởng chính bị lẫn với một tương tác hai yếu tố, ghi trong ngoặc.':s.t==='half'?'Độ phân giải V: ảnh hưởng chính và tương tác hai yếu tố không lẫn với nhau.':'Đủ mọi tổ hợp, không có lẫn.')+'</p><div class="gbars">'+
+      r.terms.map(T=>'<button class="gbar'+(T.big?' big':'')+'" data-gk="'+T.k+'" aria-pressed="'+s.pk.includes(T.k)+'"><span class="gn">'+T.k+(T.al?' (lẫn '+T.al+')':'')+'</span><span class="gt"><i style="width:'+Math.max(2,Math.abs(T.e)/mx*100).toFixed(1)+'%"></i></span><b>'+nf(T.e,1)+'</b></button>').join('')+'</div>'+
+      '<p class="note">Đã chọn: '+(s.pk.length?s.pk.map(k=>k+' ('+tlab(k)+')').join(', '):'chưa có')+'.</p><div class="btns"><button class="btn pri" id="scG"'+(s.pk.length?'':' disabled')+'>Chốt danh sách</button><button class="btn" id="scC">Bỏ chọn</button></div></div>'}
+    Z().innerHTML=h},
+   click(t){const s=xs('scr');let b=t.closest('[data-gd]');if(b){s.t=b.dataset.gd;s.pk=[];ctx.hideDebrief();ctx.save();this.render();return true}
+    b=t.closest('[data-gk]');if(b){const k=b.dataset.gk,i=s.pk.indexOf(k);i>=0?s.pk.splice(i,1):s.pk.push(k);ctx.save();this.render();return true}
+    if(t.closest('#scC')){s.pk=[];ctx.hideDebrief();ctx.save();this.render();return true}
+    if(!t.closest('#scG'))return false;const ok=s.pk.length===SC.key.length&&SC.key.every(k=>s.pk.includes(k)),st=!ok?1:s.t==='half'?3:2;setSt('scr',st);
+    fin(ok?'Đúng các số hạng quan trọng':'Danh sách chưa đúng',st,['Số hạng thật sự quan trọng: A lực kéo, C chiều dài tay, D độ cao móc dây và tương tác AD (lực × độ cao móc dây). Góc và vị trí chốt chặn gần như không ảnh hưởng.',
+     'Thiết kế một phần tư (độ phân giải III) chỉ 12 lượt nhưng B lẫn với AD: thanh B lớn thực ra là tương tác AD, nên dễ kết luận nhầm rằng góc quan trọng.',
+     'Thiết kế một nửa 2⁵⁻¹ (độ phân giải V) với 16 lượt cộng 4 điểm tâm tách được cả ảnh hưởng chính lẫn tương tác hai yếu tố, chỉ bằng hơn nửa thời gian thiết kế đủ (36 lượt).']);return true}};
+
+  /* 3. Ngẫu nhiên và khối */
+  const RBQ={q:RB.q.t,o:RB.q.o,ok:RB.q.a,why:'Dây chun thứ hai mạnh hơn khoảng 12 cm. Bắn hết góc 40° với dây thứ nhất rồi góc 50° với dây thứ hai thì phần chênh của dây bị tính cho góc.'};
+  P12.rand={render(){const s=xs('rand');
+    let h='<div class="box"><div class="lab">Thứ tự bắn ngẫu nhiên và chia khối</div><p>Thiết kế 2² (lực 50 và 70 %, góc 40 và 50°), lặp 4 lần: 16 lượt. Mỗi dây chun chỉ dùng được 8 lượt và yếu dần sau mỗi lượt; lượt 9 phải thay dây mới. Bạn chọn cách xếp thứ tự bắn.</p>'+
+     crit(['Không để góc trông như có ảnh hưởng giả','Tách được ảnh hưởng của việc thay dây chun','Trả lời đúng vì sao thứ tự tiện tay đánh lừa'])+
+     '<div class="chips">'+Object.keys(RB.plans).map(k=>ch('data-gp',k,s.p,RB.plans[k])).join('')+'</div></div>';
+    if(s.p){const r=RB.run(s.p);
+     h+='<div class="box"><div class="lab">Thứ tự bắn</div><div class="gseq">'+r.L.map(x=>'<span class="'+(x.a>0?'a5':'a4')+(x.i===9?' nb':'')+'">'+x.i+'<small>'+x.F+'% '+x.A+'°</small></span>').join('')+'</div><p class="note">Đường kẻ trước lượt 9 là lúc thay dây chun.</p>'+
+      '<div class="kpis">'+kp('Ảnh hưởng của lực',cm(r.fe,1),pe(r.fp))+kp('Ảnh hưởng của góc',cm(r.ae,1),pe(r.ap))+kp('Sai số S',cm(r.s,1))+'</div>'+
+      (s.p==='blk'?'<p class="note">Mô hình có thêm số hạng khối (dây chun), nên phần chênh giữa hai dây không còn nằm trong sai số.</p>':'')+qz('rq',RBQ)+
+      '<div class="btns"><button class="btn pri" id="rbG"'+(s.rq==null?' disabled':'')+'>Chốt</button></div></div>'}
+    Z().innerHTML=h},
+   click(t){const s=xs('rand');const b=t.closest('[data-gp]');if(b){s.p=b.dataset.gp;ctx.hideDebrief();ctx.save();this.render();return true}
+    if(quizClick(t,s,this))return true;if(!t.closest('#rbG'))return false;
+    const r=RB.run(s.p),st=s.p==='conv'?0:s.p==='rand'?1:s.rq===RBQ.ok?3:2;if(st)setSt('rand',st);
+    fin(s.p==='conv'?'Góc trông như có ảnh hưởng, nhưng đó là dây chun':'Ảnh hưởng của góc: '+cm(r.ae,1)+', '+pe(r.ap),st,['Ở góc 40° và 50°, tầm xa gần như bằng nhau (cùng cách 45° như nhau), nên góc thật sự không ảnh hưởng trong vùng này.',
+     'Bắn theo thứ tự tiện tay làm việc thay dây trùng với lúc đổi góc. Xếp ngẫu nhiên giúp những thứ trôi theo thời gian, như dây chun mỏi, không lẫn vào một yếu tố.',
+     'Khi biết trước có một lần thay đổi (dây mới, ngày mới, người mới), chia khối: mỗi khối chứa đủ một bộ thí nghiệm, ngẫu nhiên trong khối, rồi đưa khối vào mô hình. Sai số S nhỏ hơn so với ngẫu nhiên hoàn toàn.']);return true}};
+
+  /* 4. Yếu tố khó đổi */
+  const SPQ={q:SP.q.t,o:SP.q.o,ok:SP.q.a,why:'Mỗi lần lắp tay lệch đi một chút. Ảnh hưởng của tay phải so với chênh lệch giữa các lần lắp, không phải chênh lệch giữa các lượt trong cùng một lần lắp.'};
+  P12.split={render(){const s=xs('split');
+    let h='<div class="box"><div class="lab">Yếu tố khó đổi: chiều dài tay</div><p>Thí nghiệm 2³: lực, góc và chiều dài tay (ngắn hoặc dài), lặp 2 lần: 16 lượt. Lực và góc chỉnh trong vài giây, còn đổi tay phải tháo lắp mất '+SP.chg+' phút, và mỗi lần lắp lại tay lệch đi một chút. Bạn muốn biết tay dài bắn xa hơn tay ngắn bao nhiêu.</p>'+
+     crit(['Khoảng tin cậy chứa giá trị thật','Dùng thiết kế chia ô: ít lần lắp mà vẫn đúng','Trả lời đúng tay được so với sai số nào'])+
+     '<div class="chips">'+Object.keys(SP.plans).map(k=>ch('data-gs',k,s.p,SP.plans[k])).join('')+'</div></div>';
+    if(s.p){const r=SP.run(s.p);
+     h+='<div class="box"><div class="kpis">'+kp('Số lần lắp tay',r.nA)+kp('Thời gian',r.time,'phút')+kp('Tay dài xa hơn',cm(r.est,1))+kp('Khoảng tin cậy 95 %',nf(r.lo,0)+' đến '+nf(r.hi,0),'cm')+'</div>'+
+      '<p class="note">'+(s.p==='sp'?'Phân tích chia ô: so tay với chênh lệch giữa '+r.nA+' lần lắp (bậc tự do '+r.df+'), nên khoảng tin cậy rộng mà trung thực.':'Phân tích như ngẫu nhiên hoàn toàn: so tay với chênh lệch giữa từng lượt bắn (bậc tự do '+r.df+').')+'</p>'+qz('sq',SPQ)+
+      '<div class="btns"><button class="btn pri" id="spG"'+(s.sq==null?' disabled':'')+'>Chốt</button></div></div>'}
+    Z().innerHTML=h},
+   click(t){const s=xs('split');const b=t.closest('[data-gs]');if(b){s.p=b.dataset.gs;ctx.hideDebrief();ctx.save();this.render();return true}
+    if(quizClick(t,s,this))return true;if(!t.closest('#spG'))return false;
+    const r=SP.run(s.p),st=!r.cover?0:s.p!=='sp'?1:s.sq===SPQ.ok?3:2;if(st)setSt('split',st);
+    fin('Thật ra tay dài xa hơn '+SP.eff.C+' cm. Kế hoạch của bạn ước lượng '+cm(r.est,1)+(r.cover?', khoảng tin cậy chứa giá trị thật':', khoảng tin cậy không chứa giá trị thật'),st,['Ngẫu nhiên hoàn toàn đúng nhưng phải lắp tay '+SP.run('rand').nA+' lần, mất '+SP.run('rand').time+' phút.',
+     'Gom theo tay rồi phân tích như ngẫu nhiên chỉ mất '+SP.run('grp').time+' phút, nhưng độ lệch của 2 lần lắp lẫn hết vào ảnh hưởng của tay, khoảng tin cậy hẹp mà sai.',
+     'Thiết kế chia ô lắp tay '+SP.run('sp').nA+' lần ('+SP.run('sp').time+' phút) và so tay với chênh lệch giữa các lần lắp. Muốn khoảng tin cậy hẹp hơn thì thêm lần lắp, không phải thêm lượt bắn trong một lần lắp.']);return true}};
+
+  /* 5. Phần dư và log */
+  const RSQ={q:RS.q.t,o:RS.q.o,ok:RS.q.a,why:'Mọi phương trình chỉ đáng tin trong vùng đã thử. Lực cho 60 cm nằm ngoài vùng 30 đến 90 %, nên cần vài lượt ở vùng thấp trước khi tin.'};
+  const resSvg=r=>{const W=320,Hh=150,pd=26,xs_=r.fv,ys=r.res,x0=Math.min(...xs_),x1=Math.max(...xs_),ym=Math.max(...ys.map(Math.abs))*1.15||1,X=v=>pd+(v-x0)/(x1-x0||1)*(W-pd-8),Y=v=>Hh/2-v/ym*(Hh/2-10);
+   return '<svg class="gres" viewBox="0 0 '+W+' '+Hh+'" role="img" aria-label="Phần dư theo giá trị dự đoán"><line x1="'+pd+'" x2="'+(W-8)+'" y1="'+Hh/2+'" y2="'+Hh/2+'" class="z"/>'+xs_.map((v,i)=>'<circle cx="'+X(v).toFixed(1)+'" cy="'+Y(ys[i]).toFixed(1)+'" r="4"/>').join('')+'<text x="'+(W-8)+'" y="'+(Hh-4)+'" text-anchor="end">giá trị dự đoán</text><text x="4" y="12">phần dư</text></svg>'};
+  P12.res={render(){const s=xs('res');
+    let h='<div class="box"><div class="lab">Kiểm tra phần dư và biến đổi log</div><p>Máy có thêm lò xo, nên tầm xa tăng nhanh hơn lực. Đội bắn 14 lượt ở lực 30 đến 90 % (góc 45°). Chọn cách dựng phương trình rồi xem đồ thị phần dư: phần dư tốt nằm rải đều quanh 0, không cong, không loe ra.</p>'+
+     crit(['Không dùng phương trình thẳng khi phần dư cong','Chọn được phương trình có phần dư rải đều','Biết phương trình dùng được tới đâu'])+
+     '<div class="chips">'+Object.keys(RS.mods).map(k=>ch('data-gm',k,s.m,RS.mods[k])).join('')+'</div></div>';
+    if(s.m){const r=RS.fit(s.m),pat=[Math.abs(r.curve)>0.4?'hình cong':'',r.funnel>0.4?'hình phễu (loe dần)':''].filter(Boolean);
+     h+='<div class="box">'+resSvg(r)+'<div class="kpis">'+kp('R²',nf(r.m.R2*100,2),'%')+kp('Dự đoán ở lực '+RS.F0+' %',cm(r.lowF))+kp('Phần dư',pat.length?pat.join(', '):'rải đều')+'</div>'+
+      (r.neg?'<p class="note bad">Phương trình thẳng dự đoán khoảng cách âm ở lực '+RS.F0+' %: không thể có trong thực tế. R² cao không có nghĩa là phương trình đúng.</p>':'')+qz('eq',RSQ)+
+      '<div class="btns"><button class="btn pri" id="rsG"'+(s.eq==null?' disabled':'')+'>Chốt</button></div></div>'}
+    Z().innerHTML=h},
+   click(t){const s=xs('res');const b=t.closest('[data-gm]');if(b){s.m=b.dataset.gm;ctx.hideDebrief();ctx.save();this.render();return true}
+    if(quizClick(t,s,this))return true;if(!t.closest('#rsG'))return false;
+    const st=s.m==='lin'?0:s.m==='sqrt'?1:s.eq===RSQ.ok?3:2;if(st)setSt('res',st);
+    fin('Phương trình: '+RS.mods[s.m].toLowerCase(),st,['Phương trình thẳng có R² 99 % mà phần dư vẫn cong và dự đoán khoảng cách âm ở lực thấp. Luôn xem đồ thị phần dư, không chỉ R².',
+     'Lấy log cả hai vế biến quan hệ lũy thừa thành đường thẳng, và sai số tỉ lệ (lượt xa lệch nhiều hơn) thành sai số đều. Căn bậc hai đỡ hơn đường thẳng nhưng phần dư vẫn cong và loe.',
+     'Phương trình chỉ đáng tin trong vùng đã thử (lực 30 đến 90 %). Ngoài vùng đó là ngoại suy: bắn thêm vài lượt trước khi dùng.']);return true}};
+
+  /* 6. Bắn xác nhận */
+  P12.conf={render(){const s=xs('conf');s.sh=s.sh||{};s.mk=s.mk||[];const C=CF.model(),all=CF.tg.every(x=>s.sh[x.k]);
+    let h='<div class="box"><div class="lab">Bắn xác nhận</div><p>Đội dựng phương trình bậc nhất trên máy lò xo từ 12 lượt ở lực 40 đến 70 %: <b>Khoảng cách = '+nf(C.m.b[0],1)+' + '+nf(C.m.b[1],2)+' × Lực</b>. Trước khi giao cho xưởng, bắn 5 lượt ở mỗi thùng và xem trung bình có nằm trong khoảng dự đoán 95 % không.</p>'+
+     crit(['Bắn xác nhận đủ 3 thùng','Chỉ ra đúng thùng không đạt','Chọn đúng việc cần làm tiếp'])+'</div><div class="box"><div class="gconf">';
+    CF.tg.forEach(x=>{const r=s.sh[x.k];h+='<div class="gcf"><b>'+x.n+' '+x.T+' cm</b>'+(r?'<span>Lực '+nf(r.F,1)+' %'+(r.inR?'':' (ngoài vùng 40 đến 70 %)')+'</span><span>Dự đoán '+nf(r.lo,0)+' đến '+nf(r.hi,0)+' cm</span><span>Trung bình 5 lượt <b>'+cm(r.mean)+'</b></span><span class="'+(r.ok?'ok':'no')+'">'+(r.ok?'Nằm trong khoảng':'Ngoài khoảng dự đoán')+'</span>':'<button class="btn" data-gf="'+x.k+'">Chỉnh máy theo phương trình, bắn 5 lượt</button>')+'</div>'});
+    h+='</div>';
+    if(all)h+='<p><b>Thùng nào không đạt?</b></p><div class="chips">'+CF.tg.map(x=>'<button class="chip" data-gx="'+x.k+'" aria-pressed="'+s.mk.includes(x.k)+'">'+x.n+'</button>').join('')+'</div>'+
+     '<p><b>Việc cần làm tiếp</b></p><div class="chips">'+CF.acts.map((a,i)=>ch('data-ga',i,s.a,a)).join('')+'</div>'+
+     '<div class="btns"><button class="btn pri" id="cfG"'+(s.a==null?' disabled':'')+'>Chốt</button></div>';
+    Z().innerHTML=h+'</div>'},
+   click(t){const s=xs('conf');let b=t.closest('[data-gf]');if(b){s.sh[b.dataset.gf]=CF.shoot(b.dataset.gf);ctx.save();this.render();return true}
+    b=t.closest('[data-gx]');if(b){const k=b.dataset.gx,i=s.mk.indexOf(k);i>=0?s.mk.splice(i,1):s.mk.push(k);ctx.hideDebrief();ctx.save();this.render();return true}
+    b=t.closest('[data-ga]');if(b){s.a=+b.dataset.ga;ctx.hideDebrief();ctx.save();this.render();return true}
+    if(!t.closest('#cfG'))return false;const bad=CF.tg.filter(x=>!s.sh[x.k].ok).map(x=>x.k),okm=bad.length===s.mk.length&&bad.every(k=>s.mk.includes(k)),st=!okm?1:s.a===CF.act?3:2;setSt('conf',st);
+    const X=s.sh.x;fin(okm?'Đúng: thùng xa không đạt':'Chưa chỉ đúng thùng không đạt',st,['Thùng gần và thùng vừa nằm trong vùng đã thử, trung bình 5 lượt rơi trong khoảng dự đoán.',
+     'Thùng xa cần lực '+nf(X.F,1)+' %, ngoài vùng 40 đến 70 %. Phương trình dự đoán '+cm(X.pr)+' nhưng bóng rơi trung bình '+cm(X.mean)+': quan hệ thật cong lên, đường thẳng không thấy.',
+     'Bắn xác nhận là bước cuối của DOE. Khi một điểm không đạt, mở rộng thí nghiệm quanh vùng đó rồi dựng lại phương trình; cộng một số bù chỉ che đi lỗi của mô hình.']);return true}};
+
+  function zbind(){Z().addEventListener('click',e=>{const p=P12[d.zm];if(p&&p.click&&p.click(e.target))e.stopPropagation()});
+  $('dZM').addEventListener('click',e=>{const m=e.target.closest('[data-gz]');if(!m)return;e.stopPropagation();d.zm=m.dataset.gz;ctx.hideDebrief();ctx.save();zall()})}
+  function zall(){zmodes();if(d.zm!=='main'){$('dMain').hidden=true;Z().hidden=false;P12[d.zm].render();return}$('dMain').hidden=false;Z().hidden=true;draw()}
+  ctx.body.innerHTML='<div class="chips chtabs" id="dZM" role="tablist" aria-label="Thử thách"></div><div id="dMain"><div class="box"><div class="lab">Máy bắn đá</div><div id="dF" class="dfield"></div>'+
    '<div class="dctl"><label class="sl"><span>Lực kéo</span><b id="dFv"></b><input type="range" id="dFr" min="'+FMIN+'" max="'+FMAX+'" step="0.5" aria-label="Lực kéo (%)"></label>'+
    '<label class="sl"><span>Góc bắn</span><b id="dAv"></b><input type="range" id="dAr" min="'+AMIN+'" max="'+AMAX+'" step="0.5" aria-label="Góc bắn (độ)"></label>'+
    '<div class="dfire"><button class="btn pri" id="dFire">Bắn</button><span id="dFx"></span></div></div><p id="dRes" class="dres" aria-live="polite"></p></div>'+
-   '<div class="chips dsteps" id="dS"><button class="chip" data-st="1">1 · Bắn thử</button><button class="chip" data-st="2">2 · Thiết kế thí nghiệm</button><button class="chip" data-st="3">3 · Phương trình</button><button class="chip" data-st="4">4 · Thùng ngẫu nhiên</button></div><div id="dP"></div>';
+   '<div class="chips dsteps" id="dS"><button class="chip" data-st="1">1 · Bắn thử</button><button class="chip" data-st="2">2 · Thiết kế thí nghiệm</button><button class="chip" data-st="3">3 · Phương trình</button><button class="chip" data-st="4">4 · Thùng ngẫu nhiên</button></div><div id="dP"></div></div><div id="dZ" hidden></div>';
   const fit=()=>M.fit(d.runs,d.des);
   const curT=()=>d.step===4&&d.tg&&d.tg.i<NT?d.tg.T[d.tg.i]:FIX;
   function draw(){$('dF').innerHTML=fieldSvg({F:d.F,A:d.A,T:curT(),marks:d.marks.slice(-12),last:d.last,phase,nar:($('dF').clientWidth||900)<640})}
@@ -4341,7 +4606,7 @@ const makeM=H=>{
   $('dS').onclick=e=>{const b=e.target.closest('[data-st]');if(b&&!b.disabled)go(+b.dataset.st)};
   const onS=(el,k)=>{el.oninput=()=>{d[k]=+el.value;sliders();phase='aim';draw()};el.onchange=()=>ctx.save()};onS($('dFr'),'F');onS($('dAr'),'A');
   $('dFire').onclick=shoot;
-  sliders();draw();result(d.step===4?null:d.last,FIX,d.last&&d.last.run?d.last:null);panel();if(fit())stars();
+  sliders();draw();result(d.step===4?null:d.last,FIX,d.last&&d.last.run?d.last:null);panel();if(fit())stars();zbind();zall();
   return ()=>cancelAnimationFrame(raf)}
  }})();
 
