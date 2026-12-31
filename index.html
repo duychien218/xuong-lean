@@ -287,6 +287,16 @@ button.slot{border:0;width:100%;cursor:pointer}.slot.sel{outline:3px solid var(-
 .seedrow{display:flex;align-items:center;gap:10px;margin-top:8px;font-size:14px;color:var(--mut);flex-wrap:wrap}
 #fC{height:200px;margin:6px 0}
 .tbl tr.hl td{font-weight:700;background:var(--soft)}
+/* màn 2 · phân tích thêm */
+.tin{width:5.5em;min-height:36px;border:1px solid var(--line);border-radius:8px;padding:0 6px;font:inherit;background:var(--card);color:var(--ink)}
+.kbd{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,210px),1fr));gap:10px}.kbc{border:1px solid var(--line);border-radius:10px;padding:8px}
+.kbr{display:flex;flex-wrap:wrap;gap:4px;align-items:center;margin-top:6px}.kbr small{flex-basis:100%;color:var(--mut);font-size:12px}
+.kcard{display:inline-grid;place-items:center;min-width:24px;height:24px;padding:0 4px;border-radius:5px;font-size:12px;font-weight:700}
+.kcard.kfree{border:1.5px dashed var(--blue);color:var(--blue)}.kcard.kwork{background:var(--yel);color:#1b1b1b}.kcard.kstk{background:var(--blue);color:#fff}
+.kcard.p1.kstk{background:var(--push)}.kcard.p2.kstk{background:var(--ink);color:var(--card)}.kcard.p1.kfree{border-color:var(--push);color:var(--push)}.kcard.p2.kfree{border-color:var(--ink);color:var(--ink)}
+.bme{background:var(--soft);border-radius:10px;padding:10px 12px;margin-top:10px}.bme p{margin:0 0 8px}
+.dinp1{display:flex;flex-direction:column;font-size:14px;font-weight:700;gap:4px}.dinp1 input{width:7em;min-height:44px;border:1px solid var(--line);border-radius:10px;padding:0 10px;font:inherit;background:var(--card);color:var(--ink)}
+/* hết màn 2 · phân tích thêm */
 /* màn 1 · phân tích thêm */
 .pd .seg{margin-top:6px}.pd b{font-size:15px}
 .pdv{margin-top:10px;padding:10px 12px;border-radius:10px;background:var(--soft)}.pdv ul{margin:4px 0 0;padding-left:20px}.pdv.good{outline:2px solid var(--blue)}
@@ -949,22 +959,33 @@ LV[2]=(()=>{
     o: dem (phút giữa hai đơn), cv (dao động ±), ps (xác suất dừng ngắn), m (thời gian chuẩn 4 trạm), brk (trạm hay hỏng) */
  function mk(cards,seed=7,o={}){
   const R=H.rng(seed),rs=ST.map((s,i)=>H.rng(seed*13+i*101)),dem=o.dem||DEM,cv=o.cv??0.4,ps=o.ps??0.08,ms=o.m||ST.map(s=>s.m);
+  const mixc=o.mix||null,mp=o.mp||MP,RP=H.rng(seed*17+5);if(mixc)cards=cards.slice(0,3).concat([mixc.reduce((a,b)=>a+b,0)]);
   const S={cards:cards.slice(),o,t:0,buf:cards.slice(),st:ms.map(m=>({m,left:0,busy:false,busyT:0,downT:0,sT:0})),back:[],next:0,
-   area:0,fgA:0,boA:0,maxBo:0,dOrd:new Array(ND).fill(0),dFill:new Array(ND).fill(0),delays:[],fg:[],bo:[],wp:[],downs:ST.map(()=>[]),fin:false,served:0,lastServe:-1};
+   area:0,fgA:0,boA:0,maxBo:0,dOrd:new Array(ND).fill(0),dFill:new Array(ND).fill(0),delays:[],fg:[],bo:[],wp:[],downs:ST.map(()=>[]),fin:false,served:0,lastServe:-1,
+   mixc,awayA:[0,0,0,0],freeA:[0,0,0,0],comp:[0,0,0,0],ltS:[0,0,0,0],ltN:[0,0,0,0],ltM:[0,0,0,0],K:{free:[[],[],[],[]],stk:[[],[],[],[]]},wid:[0,0,0,0],fat:[{},{},{},{}],cp:{},ordK:[0,0,0],fillK:[0,0,0],fgK:[0,0,0],fgKA:[0,0,0],backK:[]};
+  for(let i=0;i<4;i++)for(let k=1;k<=cards[i];k++)S.K.stk[i].push(k);
+  if(mixc){let id=1;mixc.forEach((n,k)=>{for(let j=0;j<n;j++)S.cp[id++]=k});S.fgK=mixc.slice()}
+  const pick=()=>{const u=RP();return u<mp[0]?0:u<mp[0]+mp[1]?1:2};
+  /* thẻ: lấy sp khỏi kho thì thẻ rảnh ra; trạm bắt đầu làm thì cầm một thẻ rảnh; làm xong thì thẻ cùng sp vào kho */
+  const take=(i,k)=>{const L=S.K.stk[i];const ix=k==null?0:L.findIndex(id=>S.cp[id]===k);const id=L.splice(ix,1)[0];S.K.free[i].push(id);S.fat[i][id]=S.t;S.buf[i]--;if(k!=null)S.fgK[k]--};
+  const put=i=>{const id=S.wid[i];S.K.stk[i].push(id);S.buf[i]++;const f=S.fat[i][id];if(f!=null&&S.t>=W){const lt=S.t-f;S.ltS[i]+=lt;S.ltN[i]++;if(lt>S.ltM[i])S.ltM[i]=lt}if(mixc&&i===3)S.fgK[S.cp[id]]++;return id};
   const exp=()=>-Math.log(1-R())*dem,cyc=(m,r)=>{let c=m*(1-cv+2*cv*r());if(r()<ps)c+=m;return c};
   S.next=exp();
   if(o.brk!=null){const r=H.rng(seed*31+977);let t=20+r()*60;while(t<T){const d=10+r()*10;S.downs[o.brk].push([t,t+d]);t+=d+100+r()*80}}
   const down=(i,t)=>{for(const x of S.downs[i])if(t>=x[0]&&t<x[1])return true;return false};
   S.isDown=i=>down(i,S.t);
   S.step=()=>{if(S.fin)return;const t=S.t,buf=S.buf,st=S.st;
-   while(t>=S.next&&S.next<T){const ms=S.next>=W,dd=Math.min(ND-1,Math.floor((S.next-W)/DAY));if(ms)S.dOrd[dd]++;if(buf[3]>0){buf[3]--;if(ms){S.dFill[dd]++;S.delays.push(0)}S.served++;S.lastServe=t}else S.back.push(S.next);S.next+=exp()}
+   while(t>=S.next&&S.next<T){const ms=S.next>=W,dd=Math.min(ND-1,Math.floor((S.next-W)/DAY)),k=mixc?pick():null;if(ms){S.dOrd[dd]++;if(mixc)S.ordK[k]++}
+    if(mixc?S.fgK[k]>0:buf[3]>0){take(3,k);if(ms){S.dFill[dd]++;S.delays.push(0);if(mixc)S.fillK[k]++}S.served++;S.lastServe=t}else{S.back.push(S.next);if(mixc)S.backK.push(k)}S.next+=exp()}
    for(let i=3;i>=0;i--){const s=st[i],dn=down(i,t);
-    if(s.busy&&!dn){s.left-=DT;if(t>=W)s.busyT+=DT;if(s.left<=0){s.busy=false;buf[i]++;if(i===3)while(S.back.length&&buf[3]>0){buf[3]--;const a=S.back.shift();if(a>=W)S.delays.push(t-a);S.served++;S.lastServe=t}}}
+    if(s.busy&&!dn){s.left-=DT;if(t>=W)s.busyT+=DT;if(s.left<=0){s.busy=false;const id=put(i);if(t>=W)S.comp[i]++;
+     if(i===3){if(!mixc){while(S.back.length&&buf[3]>0){take(3,null);const a=S.back.shift();if(a>=W)S.delays.push(t-a);S.served++;S.lastServe=t}}
+      else{const k=S.cp[id],j=S.backK.indexOf(k);if(j>=0){take(3,k);const a=S.back.splice(j,1)[0];S.backK.splice(j,1);if(a>=W)S.delays.push(t-a);S.served++;S.lastServe=t}}}}}
     if(dn&&t>=W)s.downT+=DT;
-    if(!s.busy&&!dn&&buf[i]<S.cards[i]&&(i===0||buf[i-1]>0)){if(i>0)buf[i-1]--;s.busy=true;s.left=cyc(s.m,rs[i])}
+    if(!s.busy&&!dn&&buf[i]<S.cards[i]&&(i===0||buf[i-1]>0)){if(i>0)take(i-1,null);S.wid[i]=S.K.free[i].shift();s.busy=true;s.left=cyc(s.m,rs[i])}
     if(!s.busy&&!dn&&i>0&&buf[i-1]===0&&buf[i]<S.cards[i]&&t>=W)s.sT+=DT}
    let w=buf[0]+buf[1]+buf[2];for(const s of st)if(s.busy)w++;
-   if(t>=W){S.area+=w*DT;S.fgA+=buf[3]*DT;S.boA+=S.back.length*DT;if(S.back.length>S.maxBo)S.maxBo=S.back.length}S.t+=DT;
+   if(t>=W){S.area+=w*DT;S.fgA+=buf[3]*DT;S.boA+=S.back.length*DT;if(S.back.length>S.maxBo)S.maxBo=S.back.length;for(let i=0;i<4;i++){S.awayA[i]+=(S.cards[i]-buf[i])*DT;S.freeA[i]+=S.K.free[i].length*DT}if(mixc)for(let k=0;k<3;k++)S.fgKA[k]+=S.fgK[k]*DT}S.t+=DT;
    if(S.t>W&&Math.floor((S.t-W)/4+1e-9)>=S.fg.length){S.fg.push(buf[3]);S.bo.push(S.back.length);S.wp.push(w)}
    if(S.t>=T-1e-9)S.fin=true};
   S.stats=()=>stats(S);
@@ -974,10 +995,12 @@ LV[2]=(()=>{
   const pq=p=>all.length?all[Math.min(all.length-1,Math.floor(p*all.length))]:0;
   return {orders,filled,fill:orders?filled/orders:1,dayFill:df,worst:Math.min(...df),wd:df.indexOf(Math.min(...df)),
    wipAvg:S.area/t,fgAvg:S.fgA/t,invAvg:(S.area+S.fgA)/t,late:late.length,lateWait:late.length?late.reduce((a,b)=>a+b,0)/late.length:0,p95:pq(0.95),
-   backEnd:S.back.length,maxBo:S.maxBo,expo:S.boA/60,fg:S.fg.slice(),bo:S.bo.slice(),wp:S.wp.slice(),util:S.st.map(s=>s.busyT/t),starve:S.st.map(s=>s.sT/t),down:S.st.map(s=>s.downT/t),cards:S.cards.slice(),total:S.cards.reduce((a,b)=>a+b,0)}}
+   backEnd:S.back.length,maxBo:S.maxBo,expo:S.boA/60,boAvg:S.boA/t,score:(S.area+S.fgA)/t+3*S.boA/t,
+   lt:S.ltN.map((n,i)=>n?S.ltS[i]/n:null),ltMax:S.ltM.slice(),trips:S.ltN.slice(),freeAvg:S.freeA.map(x=>x/t),thr:S.comp.map(x=>x/t*60),
+   mix:S.mixc?{c:S.mixc.slice(),ord:S.ordK.slice(),fill:S.ordK.map((o,k)=>o?S.fillK[k]/o:1),fg:S.fgKA.map(x=>x/t)}:null,fg:S.fg.slice(),bo:S.bo.slice(),wp:S.wp.slice(),util:S.st.map(s=>s.busyT/t),starve:S.st.map(s=>s.sT/t),down:S.st.map(s=>s.downT/t),cards:S.cards.slice(),total:S.cards.reduce((a,b)=>a+b,0)}}
  function sim(cards,seed=7,o={}){const S=mk(cards,seed,o);while(!S.fin)S.step();return stats(S)}
  /* ---- thử thách ---- */
- const VAL=[...Array(100)].map((_,i)=>40000+i*97),MAXC=12;
+ const VAL=[...Array(100)].map((_,i)=>40000+i*97),MAXC=12,MP=[0.6,0.3,0.1],PN=['Ghế A','Ghế B','Ghế C'];
  const KZ=[{id:'A',t:'Chuẩn hóa thao tác',d:'Dao động ±40% → ±20% ở mọi trạm',p:30,o:{cv:0.2}},
   {id:'B',t:'Bảo trì phòng ngừa',d:'Dừng ngắn 8% → 3% ở mọi trạm',p:35,o:{ps:0.03}},
   {id:'C',t:'Cải tiến Sơn',d:'Sơn 5,0 → 4,5 phút',p:50,st:2,v:4.5},
@@ -999,28 +1022,36 @@ LV[2]=(()=>{
   {id:'cap',t:'Nhu cầu vượt công suất',init:[5,5,5,12],o:{dem:5.0},
    story:'Khách đặt nhiều hơn: 1 đơn mỗi 5 phút, tức 12 sp mỗi giờ, trong khi Sơn chỉ làm được khoảng 11 sp mỗi giờ. Thử thêm thẻ trước. Sau đó bạn được tuyển thêm tối đa 2 người cho các trạm.',
    crit:['Giao ngay ít nhất 75% số đơn','Giao ngay ít nhất 85%','Giao ngay ít nhất 90% với tổng số thẻ không quá 22'],
-   star:v=>v.fill>=0.9&&v.total<=22?3:v.fill>=0.85?2:v.fill>=0.75?1:0,hint:'Kanban kiểm soát tồn kho và quyền sản xuất, nhưng không tạo thêm công suất.'}];
+   star:v=>v.fill>=0.9&&v.total<=22?3:v.fill>=0.85?2:v.fill>=0.75?1:0,hint:'Kanban kiểm soát tồn kho và quyền sản xuất, nhưng không tạo thêm công suất.'},
+  {id:'mix',t:'Nhiều mã hàng',init:[2,2,3,10],mixInit:[4,3,3],
+   story:'Chuyền giờ làm 3 loại ghế dùng chung Cắt, Hàn, Sơn. Đến Lắp ráp mới thành từng loại. Ghế A chiếm 60% số đơn, ghế B 30%, ghế C chỉ 10%. Kho thành phẩm có thẻ riêng cho từng loại: mỗi khi khách lấy một chiếc, thẻ của loại đó quay về và Lắp ráp làm đúng loại đó theo thứ tự thẻ về.',
+   crit:['Giao ngay ít nhất 90% số đơn','Giao ngay ít nhất 95%, và loại nào cũng từ 90% trở lên','Như mức 2 sao, với kho thành phẩm trung bình không quá 8,5 sp'],
+   star:v=>{const ok2=v.fill>=0.95&&v.minK>=0.9;return ok2&&v.fg<=8.5?3:ok2?2:v.fill>=0.9?1:0},hint:'Chia thẻ đều cho 3 loại thì hàng bán chậm chất đầy kho, còn hàng bán chạy lại thiếu.'},
+  {id:'beer',t:'Beer Game',beer:true,init:[5,5,5,5],story:'',crit:[],star:()=>0,hint:''}];
  const SPD=[1,2,5,10,20,40,80,160],SPD0=3;
  const fm=(x,dd=1)=>H.fmt(x,dd),pc=x=>H.fmt(x*100,x<0.995&&x>0.94?1:0)+'%';
  const even=n=>{const b=Math.floor(n/4),r=n-4*b,c=[b,b,b,b];for(let i=0;i<r;i++)c[3-i]++;return c.map(x=>Math.max(1,x))};
  return {sim,mk,VAL,CH,
- goal:'<p>Khách đặt hàng ngẫu nhiên. Mỗi vòng kanban có một số thẻ: trạm chỉ được làm khi còn thẻ rảnh, và thẻ đi theo sp từ lúc bắt đầu làm cho tới khi công đoạn sau lấy sp khỏi kho. Hãy đặt số thẻ cho 4 vòng để giao hàng ngay mà không tồn quá nhiều. Mỗi lần chạy là <b>một tuần 5 ngày liên tục</b>, sau một ngày làm nóng. Sao được chấm trên 100 tuần kiểm chứng. Có 3 thử thách mở dần sau nhiệm vụ chính.</p>',
+ goal:'<p>Khách đặt hàng ngẫu nhiên. Mỗi vòng kanban có một số thẻ: trạm chỉ được làm khi còn thẻ rảnh, và thẻ đi theo sp từ lúc bắt đầu làm cho tới khi công đoạn sau lấy sp khỏi kho. Hãy đặt số thẻ cho 4 vòng để giao hàng ngay mà không tồn quá nhiều. Mỗi lần chạy là <b>một tuần 5 ngày liên tục</b>, sau một ngày làm nóng. Sao được chấm trên 100 tuần kiểm chứng. Có 4 thử thách mở dần sau nhiệm vụ chính, thêm một Beer Game về chuỗi cung ứng 4 tầng luôn mở sẵn.</p>',
  stars:['Nhiệm vụ chính: giao ngay ít nhất 90% số đơn trên 100 tuần kiểm chứng','Giao ngay ít nhất 95%','Giao ngay ít nhất 95% với tổng số thẻ không quá 16'],
- know:'<p><b>Kanban</b> là tấm thẻ cho phép sản xuất. Ở đây mỗi vòng dùng thẻ sản xuất: trạm lấy một thẻ rảnh để bắt đầu làm, thẻ đi cùng sp vào kho sau trạm, và quay về khi công đoạn sau lấy sp đi. Vì vậy sp đang làm cộng sp trong kho của một vòng không bao giờ vượt số thẻ, và hàng trên chuyền không bao giờ vượt tổng số thẻ.</p><p>Công thức gợi ý số thẻ: N = Nhu cầu × Thời gian bổ sung × (1 + hệ số an toàn) ÷ Số sp mỗi thẻ. Đây chỉ là điểm khởi đầu, cần kiểm chứng bằng chạy thử.</p><p><b>Hạ mực nước để lộ đá:</b> tồn kho như mực nước che các tảng đá là vấn đề của chuyền (máy hay dừng, thao tác không chuẩn). Rút bớt thẻ làm lộ đá, cải tiến để dọn đá, rồi rút tiếp.</p><p>Kanban kiểm soát tồn kho và quyền sản xuất, nhưng không tạo thêm công suất. Khi nhu cầu vượt công suất nút thắt, thêm thẻ chỉ làm chậm ngày thiếu hàng.</p><p class="note">Thông số gốc: Cắt 3,6 · Hàn 4,2 · Sơn 5,0 · Lắp ráp 4,0 phút, dao động ±40%, và 8% số lần bị dừng ngắn làm mất gấp đôi thời gian. Khách đặt trung bình 1 đơn mỗi 6,5 phút. Đầu tuần các kho đầy theo số thẻ, rồi chạy một ngày làm nóng không tính điểm. Ngoài giờ không có đơn, sp làm dở được làm tiếp sáng hôm sau.</p>',
+ know:'<p><b>Kanban</b> là tấm thẻ cho phép sản xuất. Ở đây mỗi vòng dùng thẻ sản xuất: trạm lấy một thẻ rảnh để bắt đầu làm, thẻ đi cùng sp vào kho sau trạm, và quay về khi công đoạn sau lấy sp đi. Vì vậy sp đang làm cộng sp trong kho của một vòng không bao giờ vượt số thẻ, và hàng trên chuyền không bao giờ vượt tổng số thẻ.</p><p>Công thức gợi ý số thẻ: N = Nhu cầu × Thời gian bổ sung × (1 + hệ số an toàn) ÷ Số sp mỗi thẻ. Đây chỉ là điểm khởi đầu, cần kiểm chứng bằng chạy thử.</p><p><b>Hạ mực nước để lộ đá:</b> tồn kho như mực nước che các tảng đá là vấn đề của chuyền (máy hay dừng, thao tác không chuẩn). Rút bớt thẻ làm lộ đá, cải tiến để dọn đá, rồi rút tiếp.</p><p><b>Hiệu ứng roi da (bullwhip):</b> trong chuỗi nhiều tầng, mỗi tầng đặt hàng theo dự báo từ đơn của tầng sau, nên một thay đổi nhỏ ở khách biến thành dao động rất lớn ở nhà máy. Kanban chỉ bổ sung đúng lượng đã dùng, nên đơn không bị phóng to.</p><p>Kanban kiểm soát tồn kho và quyền sản xuất, nhưng không tạo thêm công suất. Khi nhu cầu vượt công suất nút thắt, thêm thẻ chỉ làm chậm ngày thiếu hàng.</p><p class="note">Thông số gốc: Cắt 3,6 · Hàn 4,2 · Sơn 5,0 · Lắp ráp 4,0 phút, dao động ±40%, và 8% số lần bị dừng ngắn làm mất gấp đôi thời gian. Khách đặt trung bình 1 đơn mỗi 6,5 phút. Đầu tuần các kho đầy theo số thẻ, rồi chạy một ngày làm nóng không tính điểm. Ngoài giờ không có đơn, sp làm dở được làm tiếp sáng hôm sau.</p>',
  talk:['Ở xưởng mình, chỗ nào đang tồn hàng nhiều nhất giữa hai công đoạn? Nếu đặt kanban ở đó thì cần bao nhiêu thẻ?','Khi rút bớt một thẻ, vấn đề nào sẽ lộ ra đầu tiên: máy hay dừng, chất lượng, hay nhà cung cấp giao trễ?','Ai nên được quyền thay đổi số thẻ kanban, và nên xem lại bao lâu một lần?'],
  mount(ctx){
   const d=ctx.data;if(d.v!==3){for(const k of Object.keys(d))delete d[k];d.v=3}
   d.ch=d.ch||'main';d.wk=d.wk||1;d.val=d.val||{};d.hist=d.hist||{};d.st=d.st||{};d.c=d.c||{};d.kz=d.kz||[];d.pp=d.pp||[];if(!(d.sp>=0&&d.sp<SPD.length))d.sp=SPD0;
   const $=id=>ctx.body.querySelector('#'+id),ch=()=>CH.find(c=>c.id===d.ch),cards=()=>(d.c[d.ch]=d.c[d.ch]||ch().init.slice());
-  const unlocked=i=>d.all||i===0||(d.st[CH[i-1].id]||0)>=1;
+  const unlocked=i=>CH[i].beer||d.all||i===0||(d.st[CH[i-1].id]||0)>=1;
   const kzPts=()=>d.kz.reduce((a,k)=>a+KZ.find(x=>x.id===k).p,0);
   const opts=()=>{const C=ch(),o=Object.assign({},C.o||{});
    if(C.id==='kz'){const m=ST.map(s=>s.m);for(const k of d.kz){const z=KZ.find(x=>x.id===k);if(z.o)Object.assign(o,z.o);if(z.st!=null)m[z.st]=z.v}o.m=m}
    if(C.id==='cap'){const m=ST.map(s=>s.m);for(const i of d.pp)m[i]=PP[i].v;o.m=m}
+   if(C.id==='mix')o.mix=mixC().slice();
    return o};
-  const vkey=()=>d.ch+'|'+cards().join('-')+'|'+JSON.stringify(opts());
+  const mixC=()=>(d.mx=d.mx||CH.find(c=>c.id==='mix').mixInit.slice());
+  const lc=()=>{const c=cards();return ch().id==='mix'?c.slice(0,3).concat([mixC().reduce((a,b)=>a+b,0)]):c};
+  const vkey=()=>d.ch+'|'+lc().join('-')+'|'+JSON.stringify(opts());
   ctx.body.innerHTML='<div class="chips chtabs" id="k2T" role="tablist"></div><div class="box" id="k2S"></div>'+
-   '<div class="two"><div class="box"><div class="lab">Số thẻ kanban của từng vòng</div>'+
+   '<div class="two" id="k2Main"><div class="box"><div class="lab">Số thẻ kanban của từng vòng</div>'+
    LOOPS.map((n,i)=>'<label class="sl"><span>'+n+'</span><b id="k2v'+i+'"></b><input type="range" min="1" max="'+MAXC+'" step="1" id="k2r'+i+'" aria-label="Số thẻ vòng '+n+'"></label>').join('')+
    '<div class="sum">Tổng: <b id="k2tot"></b> thẻ, nên trên chuyền và trong kho không bao giờ quá <b id="k2tot2"></b> sp</div><div id="k2X"></div><div id="k2Cap"></div></div>'+
    '<div class="box"><div class="lab">Chuyền và các vòng thẻ</div><canvas id="k2a" style="height:210px"></canvas>'+
@@ -1029,26 +1060,29 @@ LV[2]=(()=>{
    '<div class="btns"><button class="btn pri" id="k2play">Chạy tuần</button><button class="btn" id="k2ff">Chạy nhanh hết tuần</button><button class="btn" id="k2re">Làm lại</button></div>'+
    '<label class="sl" style="margin-top:8px"><span>Tốc độ mô phỏng</span><b id="k2spv"></b><input type="range" id="k2sp" min="0" max="'+(SPD.length-1)+'" step="1" aria-label="Tốc độ mô phỏng"></label>'+
    '<div class="seedrow"><span id="k2wk"></span><button class="btn" id="k2new">Tuần mới</button></div></div></div>'+
+   '<div class="box" style="margin-top:12px" id="k2F"></div>'+
    '<div class="box" style="margin-top:12px"><div class="lab">Kết quả tuần đang xem</div><div class="kpis k3" id="k2k"></div><div class="days" id="k2d"></div>'+
    '<div class="lab">Kho thành phẩm và đơn đang chờ, cả tuần</div><canvas id="k2c" style="height:150px"></canvas><div class="note">Đường xanh là hàng có sẵn trong kho thành phẩm, đường đỏ là số đơn đang phải chờ.</div></div>'+
+   '<div class="box" style="margin-top:12px" id="k2B"></div><div class="box" style="margin-top:12px" id="k2SC"></div>'+
    '<div class="box" style="margin-top:12px" id="k2V"></div>'+
-   '<div class="box" style="margin-top:12px"><div class="lab" id="k2Hl"></div><div class="scroll"><table class="tbl"><thead><tr><th>Lần</th><th>Thẻ (4 vòng)</th><th>Tổng</th><th id="k2Hx">Thêm</th><th>Tuần đang xem</th><th>100 tuần kiểm chứng</th><th>Sao</th></tr></thead><tbody id="k2h"></tbody></table></div></div>';
+   '<div class="box" style="margin-top:12px"><div class="lab" id="k2Hl"></div><div class="scroll"><table class="tbl"><thead><tr><th>Lần</th><th>Thẻ (4 vòng)</th><th>Tổng</th><th id="k2Hx">Thêm</th><th>Tuần đang xem</th><th>100 tuần kiểm chứng</th><th>Điểm chi phí</th><th>Sao</th></tr></thead><tbody id="k2h"></tbody></table></div></div><div class="box hidden" id="k2Beer"></div>';
   let S=null,running=false,raf=0,last=0,acc=0,vt=0,res=null;
   /* ---- vẽ phần điều khiển ---- */
-  function tabs(){$('k2T').innerHTML=CH.map((c,i)=>{const u=unlocked(i),s=d.st[c.id]||0;return '<button class="chip" role="tab" data-ch="'+c.id+'" aria-pressed="'+(c.id===d.ch)+'"'+(u?'':' disabled')+'>'+(i?'Thử thách '+i+': ':'')+c.t+' <span class="mini">'+(u?'★'.repeat(s)+'<i>'+'★'.repeat(3-s)+'</i>':'khóa')+'</span></button>'}).join('')+(d.all?'':'<button class="linkb" id="k2All">Mở hết thử thách (cho giảng viên)</button>')}
-  function story(){const C=ch(),i=CH.indexOf(C);$('k2S').innerHTML='<div class="lab">'+(i?'Thử thách '+i+' · '+C.t:'Nhiệm vụ chính · '+C.t)+'</div><p>'+C.story+'</p><ul class="crit">'+C.crit.map((x,k)=>'<li>'+'★'.repeat(k+1)+' '+x+(k?'':', tính trên 100 tuần kiểm chứng')+'</li>').join('')+'</ul><p class="note">Gợi ý: '+C.hint+'</p>'}
-  function sync(){const c=cards();c.forEach((v,i)=>{$('k2r'+i).value=v;$('k2v'+i).textContent=v+' thẻ'});const t=c.reduce((a,b)=>a+b,0);$('k2tot').textContent=t;$('k2tot2').textContent=t;
+  function tabs(){$('k2T').innerHTML=CH.map((c,i)=>{const u=unlocked(i),s=d.st[c.id]||0;return '<button class="chip" role="tab" data-ch="'+c.id+'" aria-pressed="'+(c.id===d.ch)+'"'+(u?'':' disabled')+'>'+(i&&!c.beer?'Thử thách '+i+': ':'')+c.t+' <span class="mini">'+(c.beer?'':u?'★'.repeat(s)+'<i>'+'★'.repeat(3-s)+'</i>':'khóa')+'</span></button>'}).join('')+(d.all?'':'<button class="linkb" id="k2All">Mở hết thử thách (cho giảng viên)</button>')}
+  function story(){const C=ch(),i=CH.indexOf(C);if(C.beer){$('k2S').innerHTML='<div class="lab">Beer Game · chuỗi cung ứng 4 tầng</div><p>Khách mua ở cửa hàng bán lẻ. Mỗi tầng chỉ thấy đơn của tầng ngay sau mình, đặt hàng cho tầng ngay trước mình, và hàng mất 2 tuần mới tới. Từ tuần 5, khách mua tăng từ 4 lên 8 thùng mỗi tuần và giữ nguyên tới cuối. Hãy xem đơn đặt hàng phình to dần khi đi ngược về nhà máy, rồi so với kanban.</p><p class="note">Thử thách này không tính sao.</p>';return}$('k2S').innerHTML='<div class="lab">'+(i?'Thử thách '+i+' · '+C.t:'Nhiệm vụ chính · '+C.t)+'</div><p>'+C.story+'</p><ul class="crit">'+C.crit.map((x,k)=>'<li>'+'★'.repeat(k+1)+' '+x+(k?'':', tính trên 100 tuần kiểm chứng')+'</li>').join('')+'</ul><p class="note">Gợi ý: '+C.hint+'</p>'}
+  function sync(){const c=lc(),isM=ch().id==='mix';c.forEach((v,i)=>{$('k2r'+i).value=v;$('k2v'+i).textContent=v+' thẻ';$('k2r'+i).closest('.sl').classList.toggle('hidden',isM&&i===3)});const t=c.reduce((a,b)=>a+b,0);$('k2tot').textContent=t;$('k2tot2').textContent=t;
    const C=ch();let x='';
    if(C.id==='kz'){const used=kzPts();x='<div class="lab" style="margin-top:12px">Điểm cải tiến: đã dùng '+used+'/100</div><div class="kzs">'+KZ.map(z=>{const on=d.kz.includes(z.id),can=on||used+z.p<=100;return '<button class="kz" data-kz="'+z.id+'" aria-pressed="'+on+'"'+(can?'':' disabled')+'><b>'+z.t+' · '+z.p+' điểm</b><span>'+z.d+'</span></button>'}).join('')+'</div>'}
    if(C.id==='cap'){x='<div class="lab" style="margin-top:12px">Tuyển thêm người: '+d.pp.length+'/2</div><div class="kzs">'+PP.map((p,i)=>{const on=d.pp.includes(i),can=on||d.pp.length<2;return '<button class="kz" data-pp="'+i+'" aria-pressed="'+on+'"'+(can?'':' disabled')+'><b>Thêm 1 người ở '+p.t+'</b><span>'+fm(ST[i].m)+' → '+fm(p.v)+' phút mỗi sp</span></button>'}).join('')+'</div>'}
-   $('k2X').innerHTML=x;capBox();$('k2wk').textContent='Tuần số '+d.wk+'. Sao không phụ thuộc tuần đang xem.';
+   if(C.id==='mix'){const mc=mixC();x='<div class="lab" style="margin-top:12px">Thẻ kho thành phẩm theo loại ghế: '+mc.reduce((a,b)=>a+b,0)+' thẻ</div>'+mc.map((v,k)=>'<label class="sl"><span>'+PN[k]+' · '+Math.round(MP[k]*100)+'% số đơn</span><b id="k2mv'+k+'">'+v+' thẻ</b><input type="range" min="1" max="'+MAXC+'" step="1" id="k2m'+k+'" value="'+v+'" aria-label="Số thẻ '+PN[k]+'"></label>').join('')}
+   $('k2X').innerHTML=x;capBox();calc();$('k2wk').textContent='Tuần số '+d.wk+'. Sao không phụ thuộc tuần đang xem.';
    $('k2spv').textContent='1 giây = '+SPD[d.sp]+' phút';$('k2sp').value=d.sp}
   function capBox(){const o=opts(),m=o.m||ST.map(s=>s.m),ps=o.ps??0.08,dem=o.dem||DEM,dh=60/dem,caps=m.map(x=>60/(x*(1+ps))),mx=Math.max(dh,...caps)*1.1,bn=caps.indexOf(Math.min(...caps));
    $('k2Cap').innerHTML='<div class="lab" style="margin-top:12px">Nhu cầu so với công suất (sp mỗi giờ)</div>'+m.map((x,i)=>'<div class="row wide"><span>'+ST[i].n+(i===bn?' (nút thắt)':'')+'</span><div class="t"><div class="f" style="width:'+(caps[i]/mx*100)+'%;background:var('+(caps[i]<dh?'--red':i===bn?'--yel':'--blue')+')"></div></div><span class="v">'+fm(caps[i])+'</span></div>').join('')+
     '<div class="row wide"><span><b>Nhu cầu khách</b></span><div class="t"><div class="f" style="width:'+(dh/mx*100)+'%;background:var(--ink)"></div></div><span class="v">'+fm(dh)+'</span></div><p class="note">Công suất đã trừ dừng ngắn. Nút thắt bận khoảng '+pc(dh/Math.min(...caps))+' thời gian nếu nhu cầu đều.'+(o.brk!=null?' Hàn còn mất thêm khoảng 10% thời gian vì hỏng máy.':'')+'</p>'}
   function speed(){$('k2spv').textContent='1 giây = '+SPD[d.sp]+' phút';const sec=T/SPD[d.sp];$('k2sp').value=d.sp}
   /* ---- hoạt hình ---- */
-  function fresh(){running=false;cancelAnimationFrame(raf);S=mk(cards(),1000+d.wk*7919,opts());ui();draw();live()}
+  function fresh(){running=false;cancelAnimationFrame(raf);S=mk(lc(),1000+d.wk*7919,opts());ui();draw();live();board()}
   function ui(){$('k2play').textContent=running?'Tạm dừng':(S&&S.t>0&&!S.fin?'Chạy tiếp':'Chạy tuần')}
   function clock(){if(!S)return '';const t=S.t;if(t<W)return 'Ngày làm nóng, không tính · '+hh(t);const k=Math.min(ND-1,Math.floor((t-W)/DAY));return 'Ngày '+(k+1)+' · '+hh(t-W-k*DAY)}
   const hh=t=>{const m=Math.floor(t%DAY);return String(7+Math.floor(m/60)).padStart(2,'0')+':'+String(m%60).padStart(2,'0')};
@@ -1070,31 +1104,31 @@ LV[2]=(()=>{
    for(let k=0;k<Math.min(nb,12);k++){x.fillStyle=rd;x.beginPath();x.arc(x3+6+(k%6)*13,y0+16+Math.floor(k/6)*13,5,0,7);x.fill()}
    if(nb>12){x.fillStyle=rd;x.fillText('+'+(nb-12),x3+80,y0+30)}
    x.fillStyle=mut;x.textAlign='left';x.fillText(clock(),pad,h-8);x.textAlign='right';x.fillText('Đã giao '+S.served+' đơn',Wd-pad,h-8)}
-  function loop(now){const dt=Math.min(0.1,(now-last)/1000);last=now;acc+=dt*SPD[d.sp];while(acc>=DT&&!S.fin){S.step();acc-=DT}draw();live();if(S.fin){running=false;finish();return}raf=requestAnimationFrame(loop)}
+  function loop(now){const dt=Math.min(0.1,(now-last)/1000);last=now;acc+=dt*SPD[d.sp];while(acc>=DT&&!S.fin){S.step();acc-=DT}draw();live();board();if(S.fin){running=false;finish();return}raf=requestAnimationFrame(loop)}
   function play(){if(!S||S.fin)fresh();running=!running;if(running){last=performance.now();acc=0;raf=requestAnimationFrame(loop)}else cancelAnimationFrame(raf);ui()}
-  function ff(){if(!S||S.fin)fresh();running=false;cancelAnimationFrame(raf);while(!S.fin)S.step();draw();live();finish()}
+  function ff(){if(!S||S.fin)fresh();running=false;cancelAnimationFrame(raf);while(!S.fin)S.step();draw();live();board();finish()}
   /* ---- kết quả ---- */
-  function finish(){ui();const r=S.stats(),c=cards().slice(),C=ch();res={r,key:vkey(),wk:d.wk};const hs=d.hist[C.id]=d.hist[C.id]||[];
-   hs.push({cards:c,total:r.total,fill:r.fill,wk:d.wk,key:vkey(),x:extraTxt()});if(hs.length>12)hs.shift();ctx.save();show(r);chart(r);hist();debrief();valBox();
+  function finish(){ui();const r=S.stats(),c=lc().concat(ch().id==='mix'?['('+mixC().join('/')+')']:[]),C=ch();res={r,key:vkey(),wk:d.wk};const hs=d.hist[C.id]=d.hist[C.id]||[];
+   hs.push({cards:c,total:r.total,fill:r.fill,sc:r.score,wk:d.wk,key:vkey(),x:extraTxt()});if(hs.length>12)hs.shift();ctx.save();show(r);chart(r);hist();debrief();valBox();board();calc();curveBox();
    const k=vkey();validate(()=>{if(res&&res.key===k){debrief();valBox()}hist();tabs()})}
   const extraTxt=()=>ch().id==='kz'?(d.kz.length?d.kz.join('+')+' ('+kzPts()+' điểm)':'chưa'):ch().id==='cap'?(d.pp.length?d.pp.map(i=>PP[i].t).join(', '):'chưa'):'';
-  function show(r){$('k2k').innerHTML=[['Giao ngay cả tuần',pc(r.fill)],['Ngày khó nhất',pc(r.worst)],['WIP giữa chuyền',fm(r.wipAvg)+' sp'],['Kho thành phẩm TB',fm(r.fgAvg)+' sp'],['Đơn trễ chờ TB',r.late?fm(r.lateWait,0)+' phút':'0'],['Đơn còn chờ cuối tuần',r.backEnd]].map(([a,b])=>'<div class="kpi"><span>'+a+'</span><b>'+b+'</b></div>').join('');
+  function show(r){$('k2k').innerHTML=[['Giao ngay cả tuần',pc(r.fill)],['Ngày khó nhất',pc(r.worst)],['WIP giữa chuyền',fm(r.wipAvg)+' sp'],['Kho thành phẩm TB',fm(r.fgAvg)+' sp'],['Đơn trễ chờ TB',r.late?fm(r.lateWait,0)+' phút':'0'],['Đơn còn chờ cuối tuần',r.backEnd],['Điểm chi phí (thấp là tốt)',fm(r.score)]].map(([a,b])=>'<div class="kpi"><span>'+a+'</span><b>'+b+'</b></div>').join('');
    $('k2d').innerHTML=r.dayFill.map((x,i)=>'<span class="day'+(i===r.wd?' w':'')+'"><i style="height:'+Math.round(x*100)+'%"></i><small>Ngày '+(i+1)+'<br>'+Math.round(x*100)+'%</small></span>').join('')}
-  function blank(){$('k2k').innerHTML=['Giao ngay cả tuần','Ngày khó nhất','WIP giữa chuyền','Kho thành phẩm TB','Đơn trễ chờ TB','Đơn còn chờ cuối tuần'].map(a=>'<div class="kpi"><span>'+a+'</span><b>–</b></div>').join('');$('k2d').innerHTML='';chart(null)}
+  function blank(){$('k2k').innerHTML=['Giao ngay cả tuần','Ngày khó nhất','WIP giữa chuyền','Kho thành phẩm TB','Đơn trễ chờ TB','Đơn còn chờ cuối tuần','Điểm chi phí (thấp là tốt)'].map(a=>'<div class="kpi"><span>'+a+'</span><b>–</b></div>').join('');$('k2d').innerHTML='';chart(null)}
   const XL=[0,1,2,3,4].map(i=>[i*120+60,'Ngày '+(i+1)]);
   function chart(r){H.line($('k2c'),150,r?[{h:r.fg,c:'--blue',label:'Kho'},{h:r.bo,c:'--red',label:'Chờ'}]:[{h:[0],c:'--blue'}],{xmax:600,xlab:XL})}
   function hist(){const C=ch(),hs=d.hist[C.id]||[],ex=C.id==='kz'?'Cải tiến':C.id==='cap'?'Thêm người':'';$('k2Hl').textContent='Các lần đã thử ở '+(C.id==='main'?'nhiệm vụ chính':'thử thách này');$('k2Hx').textContent=ex;$('k2Hx').style.display=ex?'':'none';
-   $('k2h').innerHTML=hs.map((r,i)=>{const v=d.val[r.key];return '<tr><td>'+(i+1)+'</td><td>'+r.cards.join(' · ')+'</td><td>'+r.total+'</td>'+(ex?'<td>'+r.x+'</td>':'')+'<td>'+pc(r.fill)+' (tuần '+r.wk+')</td><td>'+(v?pc(v.fill):'–')+'</td><td class="stars">'+(v?H.stars(C.star(v)):'')+'</td></tr>'}).reverse().join('')||'<tr><td colspan="7">Chưa chạy lần nào</td></tr>'}
+   $('k2h').innerHTML=hs.map((r,i)=>{const v=d.val[r.key];return '<tr><td>'+(i+1)+'</td><td>'+r.cards.join(' · ')+'</td><td>'+r.total+'</td>'+(ex?'<td>'+r.x+'</td>':'')+'<td>'+pc(r.fill)+' (tuần '+r.wk+')</td><td>'+(v?pc(v.fill):'–')+'</td><td>'+(v&&v.score!=null?fm(v.score):r.sc!=null?fm(r.sc)+' (tuần)':'–')+'</td><td class="stars">'+(v?H.stars(C.star(v)):'')+'</td></tr>'}).reverse().join('')||'<tr><td colspan="7">Chưa chạy lần nào</td></tr>'}
   /* kiểm chứng 100 tuần, chạy dần để không treo trang */
   function valBox(){const v=d.val[vkey()],el=$('k2V');
    el.innerHTML='<div class="lab">Kiểm chứng trên 100 tuần khác</div><p class="note">Sao được tính ở đây, trên một bộ 100 tuần đơn hàng cố định mà tuần đang xem không nằm trong đó, nên không thể đạt sao nhờ gặp một tuần dễ.</p><div id="k2Vp"></div>'+
     (v?'<div class="robres'+(ch().star(v)>=2?' good':'')+'"><b>'+v.cards.join(' · ')+': giao ngay '+pc(v.fill)+' số đơn của 100 tuần</b> '+H.stars(ch().star(v))+'<br>10% tuần tệ nhất chỉ giao ngay dưới '+pc(v.p10)+'. Có '+v.bad+' tuần mà hơn 5% số đơn phải chờ quá 30 phút. WIP giữa chuyền '+fm(v.wip)+' sp, kho thành phẩm '+fm(v.fg)+' sp.</div>':'')}
-  function validate(done){const k=vkey(),c=cards().slice(),o=opts(),C=ch();if(d.val[k]){done&&done();return}clearTimeout(vt);let i=0,od=0,f=0,w=0,g=0,bad=0;const fs=[];
-   const tick=()=>{if(vkey()!==k){return}const t0=performance.now();while(i<VAL.length&&performance.now()-t0<40){const r=sim(c,VAL[i],o);od+=r.orders;f+=r.filled;w+=r.wipAvg;g+=r.fgAvg;fs.push(r.fill);if(r.p95>30)bad++;i++}
+  function validate(done){const k=vkey(),c=lc(),o=opts(),C=ch();if(d.val[k]){done&&done();return}clearTimeout(vt);let i=0,od=0,f=0,w=0,g=0,bad=0,sc=0,mo=[0,0,0],mf=[0,0,0];const fs=[];
+   const tick=()=>{if(vkey()!==k){return}const t0=performance.now();while(i<VAL.length&&performance.now()-t0<40){const r=sim(c,VAL[i],o);od+=r.orders;f+=r.filled;w+=r.wipAvg;g+=r.fgAvg;sc+=r.score;fs.push(r.fill);if(r.p95>30)bad++;if(r.mix)for(let q=0;q<3;q++){mo[q]+=r.mix.ord[q];mf[q]+=r.mix.fill[q]*r.mix.ord[q]}i++}
     const p=$('k2Vp');if(p)p.innerHTML=i<VAL.length?'<div class="pbtrack"><span style="width:'+(i/VAL.length*100)+'%"></span></div><span class="note">Đang kiểm chứng '+i+'/'+VAL.length+' tuần</span>':'';
     if(i<VAL.length){vt=setTimeout(tick,0);return}
     fs.sort((a,b)=>a-b);{const ks=Object.keys(d.val);if(ks.length>60)delete d.val[ks[0]]}
-    const v=d.val[k]={cards:c,total:c.reduce((a,b)=>a+b,0),fill:f/od,p10:fs[Math.floor(fs.length*0.1)],wip:w/VAL.length,fg:g/VAL.length,bad};
+    const fk=o.mix?mo.map((x,q)=>x?mf[q]/x:1):null;const v=d.val[k]={cards:c,total:c.reduce((a,b)=>a+b,0),fill:f/od,p10:fs[Math.floor(fs.length*0.1)],wip:w/VAL.length,fg:g/VAL.length,bad,score:sc/VAL.length,fk,minK:fk?Math.min(...fk):1};
     const s=C.star(v);if(s>(d.st[C.id]||0))d.st[C.id]=s;ctx.save();done&&done()};
    tick()}
   function debrief(){if(!res)return;const r=res.r,C=ch(),v=d.val[res.key],s=v?C.star(v):0,items=[],o=opts(),wk=1000+res.wk*7919;
@@ -1111,19 +1145,124 @@ LV[2]=(()=>{
    if(C.id==='cap'){const m=o.m,ps=0.08,caps=m.map(x=>60/(x*(1+ps))),bn=caps.indexOf(Math.min(...caps));items.push('Giao ngay theo từng ngày: '+r.dayFill.map(x=>pc(x)).join(', ')+'. '+(caps[bn]<12?'Nhu cầu 12 sp mỗi giờ vượt công suất của '+ST[bn].n+' ('+fm(caps[bn])+' sp mỗi giờ), nên đơn chờ cứ dài ra mỗi ngày. Thêm thẻ chỉ làm chậm ngày thiếu hàng, không thay đổi được kết cục.':'Công suất chậm nhất giờ là '+ST[bn].n+' với '+fm(caps[bn])+' sp mỗi giờ, đã vượt nhu cầu 12 sp mỗi giờ.'));
     if(d.pp.length&&!d.pp.includes(2))items.push('Bạn đã thêm người nhưng không phải ở Sơn. Thêm công suất ở trạm không phải nút thắt không làm ra thêm sp.');
     else if(d.pp.includes(2)&&caps[bn]<13.5)items.push('Sau khi thêm người ở Sơn, nút thắt chuyển sang '+ST[bn].n+'. Đây là điều thường gặp: gỡ một nút thắt thì nút thắt tiếp theo lộ ra.')}
+   if(C.id==='mix'&&r.mix){const m=r.mix,bad=m.fill.map((x,k)=>[x,k]).sort((a,b)=>a[0]-b[0])[0];items.push('Theo từng loại ghế: '+PN.map((n,k)=>n+' '+m.c[k]+' thẻ, giao ngay '+pc(m.fill[k])+', tồn TB '+fm(m.fg[k])).join('; ')+'.');
+    items.push(PN[bad[1]]+' thiếu hàng nhiều nhất. '+(m.fg[2]/Math.max(0.1,m.c[2])>0.7?'Ghế C bán chậm nên thẻ của nó gần như lúc nào cũng nằm yên trong kho: đó là tồn kho chết, trong khi ghế A bán chạy lại hết hàng.':'Hãy chia thẻ theo nhu cầu của từng loại nhân với thời gian bổ sung, không chia đều.'))}
    if(v&&s===3)items.push('Bạn đã vượt '+(C.id==='main'?'nhiệm vụ chính':'thử thách này')+'. Lưu ý đáp án đúng với bộ thông số này. Đổi điều kiện thì chỗ cần đệm cũng đổi.');
    ctx.done(C.id==='main'?s:0,'<h3>'+h3+'</h3>'+(v?'<p class="stars">'+H.stars(s)+'</p>':'<p class="note">Đang kiểm chứng trên 100 tuần để chấm sao...</p>')+H.lesson(items))}
-  function all(){tabs();story();sync();fresh();if(res&&res.key===vkey()&&res.wk===d.wk){show(res.r);chart(res.r);debrief()}else{res=null;blank();ctx.hideDebrief()}valBox();hist()}
-  const changed=()=>{ctx.save();sync();valBox();fresh();if(res&&res.key!==vkey()){ctx.hideDebrief()}};
+
+  /* ---- máy tính số thẻ: N = Nhu cầu × Thời gian bổ sung × (1 + hệ số an toàn) ---- */
+  const F=()=>{d.fq=d.fq||{};return d.fq[d.ch]=d.fq[d.ch]||{}};
+  const dem0=()=>60/(opts().dem||DEM);
+  const LC={},defL=()=>{const C=ch(),o=opts(),init=C.id==='mix'?C.init.slice(0,3).concat([0]):C.init,k=d.ch+JSON.stringify(o);if(LC[k])return LC[k].slice();const L=[0,0,0,0];for(let i=0;i<5;i++){const r=sim(init,1000+i*7919,o);r.lt.forEach((x,j)=>L[j]+=(x||0)/5)}LC[k]=L.map(x=>Math.round(x*10)/10);return LC[k].slice()};
+  function calcN(){const D=F().D||dem0(),a=(F().A??50)/100,L=F().L||defL(),n=L.map(l=>Math.max(1,Math.min(MAXC,Math.ceil(D/60*(l||0)*(1+a)-1e-9)))),fk=MP.map(p=>Math.max(1,Math.min(MAXC,Math.ceil(D*p/60*(L[3]||0)*(1+a)-1e-9))));return {D,a,L,n,fk}}
+  function calc(){const el=$('k2F');if(!el||ch().beer)return;const N=calcN(),me=!!(res&&res.r.lt),isM=ch().id==='mix';
+   el.innerHTML='<div class="lab">Máy tính số thẻ</div><p class="note">N = Nhu cầu × Thời gian bổ sung × (1 + hệ số an toàn), làm tròn lên. Thời gian bổ sung là từ lúc thẻ rảnh ra tới lúc sp mới về lại kho. Mặc định là thời gian bổ sung đo được khi chạy bộ thẻ ban đầu của thử thách này trong 5 tuần, đã gồm lúc thẻ phải chờ.</p>'+
+    '<div class="dinp"><label>Nhu cầu (sp mỗi giờ)<input type="number" inputmode="decimal" id="k2FD" step="0.1" min="0.1" value="'+Math.round(N.D*100)/100+'"></label></div>'+
+    '<label class="sl" style="margin-top:8px"><span>Hệ số an toàn</span><b>'+Math.round(N.a*100)+'%</b><input type="range" id="k2Fa" min="0" max="150" step="5" value="'+Math.round(N.a*100)+'" aria-label="Hệ số an toàn"></label>'+
+    '<div class="scroll"><table class="tbl" id="k2Ft"></table></div>'+
+    '<div class="btns" style="margin-top:8px"><button class="btn pri" id="k2Fuse">Dùng bộ thẻ này</button>'+(me?'<button class="btn" id="k2Fme">Lấy thời gian bổ sung đo ở tuần vừa chạy</button>':'')+(F().L?'<button class="btn" id="k2Fdef">Về thời gian mặc định</button>':'')+'</div><p class="note" id="k2Fn"></p>';calcOut()}
+  function calcOut(){const t=$('k2Ft');if(!t)return;const N=calcN(),isM=ch().id==='mix';
+   const rows=LOOPS.map((n,i)=>isM&&i===3?'':'<tr><td>'+n+'</td><td><input class="tin" type="number" inputmode="decimal" step="0.1" min="0.1" id="k2FL'+i+'" value="'+N.L[i]+'" aria-label="Thời gian bổ sung '+n+'"> phút</td><td class="num">'+fm(N.D/60*N.L[i]*(1+N.a),2)+'</td><td class="num"><b>'+N.n[i]+'</b></td></tr>').join('')+
+    (isM?MP.map((p,k)=>'<tr><td>Kho TP · '+PN[k]+'</td><td>'+(k?'cùng thời gian':'<input class="tin" type="number" inputmode="decimal" step="0.1" min="0.1" id="k2FL3" value="'+N.L[3]+'" aria-label="Thời gian bổ sung kho thành phẩm"> phút')+'</td><td class="num">'+fm(N.D*p/60*N.L[3]*(1+N.a),2)+'</td><td class="num"><b>'+N.fk[k]+'</b></td></tr>').join(''):'');
+   t.innerHTML='<thead><tr><th>Vòng</th><th>Thời gian bổ sung</th><th class="num">Tính ra</th><th class="num">Số thẻ</th></tr></thead><tbody>'+rows+'</tbody>';
+   const tot=isM?N.n.slice(0,3).reduce((a,b)=>a+b,0)+N.fk.reduce((a,b)=>a+b,0):N.n.reduce((a,b)=>a+b,0),n=$('k2Fn');
+   const same=isM?lc().slice(0,3).join()===N.n.slice(0,3).join()&&mixC().join()===N.fk.join():lc().join()===N.n.join(),v=same&&d.val[vkey()];
+   if(n)n.textContent='Công thức gợi ý tổng '+tot+' thẻ. '+(v?'Bộ thẻ này giao ngay '+pc(v.fill)+' số đơn trên 100 tuần kiểm chứng. '+(v.fill<0.95?'Khách đặt hàng ngẫu nhiên, nên hệ số an toàn phải lớn hơn nhiều so với 10 đến 20% hay gặp trong sách.':'Công thức đã đủ, thử giảm hệ số an toàn xem còn giữ được không.'):same?'Chạy một tuần để kiểm chứng bộ thẻ này trên 100 tuần.':'Bấm Dùng bộ thẻ này rồi chạy kiểm chứng 100 tuần để xem công thức sát thực tế tới đâu.')+(res&&res.r.lt?' Ở tuần vừa chạy, thời gian bổ sung đo được: '+res.r.lt.map((x,i)=>LOOPS[i]+' '+(x==null?'–':fm(x)+' phút')).join(', ')+'.':'')}
+  /* ---- bảng thẻ: từng thẻ ở đâu ---- */
+  function board(){const el=$('k2B');if(!el||!S||ch().beer)return;
+   const cell=(ids,cls,i)=>ids.map(id=>'<span class="kcard '+cls+(S.mixc&&i===3?' p'+S.cp[id]:'')+'">'+id+'</span>').join('')||'<span class="note">–</span>';
+   let h='<div class="lab">Bảng thẻ kanban: mỗi thẻ đang ở đâu</div><div class="kbd">';
+   for(let i=0;i<4;i++){const wk=S.st[i].busy?[S.wid[i]]:[];h+='<div class="kbc"><b>'+LOOPS[i]+'</b><div class="kbr"><small>Rảnh, chờ trạm làm</small>'+cell(S.K.free[i],'kfree',i)+'</div><div class="kbr"><small>Đi theo sp đang làm ở '+ST[i].n+'</small>'+cell(wk,'kwork',i)+'</div><div class="kbr"><small>Gắn sp nằm trong kho</small>'+cell(S.K.stk[i],'kstk',i)+'</div></div>'}
+   h+='</div>'+(S.mixc?'<div class="wleg"><span><i class="sq" style="background:var(--blue)"></i>Ghế A</span><span><i class="sq" style="background:var(--push)"></i>Ghế B</span><span><i class="sq" style="background:var(--ink)"></i>Ghế C</span></div>':'');
+   const r=res&&res.key===vkey()?res.r:null;
+   if(r&&r.lt)h+='<div class="scroll" style="margin-top:8px"><table class="tbl"><thead><tr><th>Vòng</th><th class="num">Số thẻ</th><th class="num">Thẻ rảnh TB</th><th class="num">Thời gian bổ sung TB</th><th class="num">Lâu nhất</th><th class="num">Lượt quay mỗi thẻ</th></tr></thead><tbody>'+LOOPS.map((n,i)=>'<tr><td>'+n+'</td><td class="num">'+r.cards[i]+'</td><td class="num">'+fm(r.freeAvg[i])+'</td><td class="num">'+(r.lt[i]==null?'–':fm(r.lt[i])+' phút')+'</td><td class="num">'+fm(r.ltMax[i],0)+' phút</td><td class="num">'+fm(r.trips[i]/Math.max(1,r.cards[i]),0)+'</td></tr>').join('')+'</tbody></table></div><p class="note">Thẻ rảnh nhiều nghĩa là vòng đó đang chờ hàng từ trạm trước, thêm thẻ ở đó không giúp gì. Thời gian bổ sung đo được dài hơn thời gian làm của trạm vì thẻ phải chờ trạm rảnh hoặc chờ hàng.</p>';
+   el.innerHTML=h}
+  /* ---- đường cong mức phục vụ ---- */
+  let cvT=0;const LP=()=>{const l=d.lp??3;return ch().id==='mix'&&l===3?2:l};
+  function curveBox(){const el=$('k2SC');if(!el||ch().beer)return;const lp=LP(),C=d.cv&&d.cv.key===curveKey()?d.cv:null,isM=ch().id==='mix';
+   el.innerHTML='<div class="lab">Đường cong mức phục vụ: thêm thẻ tới đâu thì hết lợi?</div><p class="note">Giữ các vòng khác như hiện tại, cho số thẻ của một vòng chạy từ 1 đến '+MAXC+', mỗi mức chạy 20 tuần kiểm chứng đầu tiên.</p>'+
+    '<div class="seg sm2 wrap2" id="k2Clp">'+LOOPS.map((n,i)=>isM&&i===3?'':'<button data-lp="'+i+'" aria-pressed="'+(i===lp)+'">'+n+'</button>').join('')+'</div>'+
+    '<div class="btns" style="margin-top:8px"><button class="btn" id="k2Cgo">'+(C?'Vẽ lại':'Vẽ đường cong')+'</button></div><div id="k2Cp"></div>'+(C?curveSvg(C):'')}
+  const curveKey=()=>vkey()+'|'+LP();
+  function curveRun(){const lp=LP(),key=curveKey(),base=lc(),o=opts(),res2=[];let n=1;clearTimeout(cvT);if(ch().id==='mix'&&lp===3)return;
+   const tick=()=>{if(curveKey()!==key)return;const t0=performance.now();while(n<=MAXC&&performance.now()-t0<40){const c=base.slice();c[lp]=n;let od=0,f=0,inv=0,sc=0;for(let w=0;w<20;w++){const r=sim(c,VAL[w],o);od+=r.orders;f+=r.filled;inv+=r.invAvg;sc+=r.score}res2.push({n,fill:f/od,inv:inv/20,sc:sc/20});n++}
+    const p=$('k2Cp');if(p)p.innerHTML=n<=MAXC?'<div class="pbtrack"><span style="width:'+((n-1)/MAXC*100)+'%"></span></div>':'';
+    if(n<=MAXC){cvT=setTimeout(tick,0);return}d.cv={key,lp,res:res2,me:base[lp]};ctx.save();curveBox()};tick()}
+  function curveSvg(C){const W=520,Hh=230,L=46,Rr=46,T=12,B=40,px=n=>L+(W-L-Rr)*(n-1)/(MAXC-1),r=C.res,mxI=Math.max(...r.map(x=>x.inv))*1.1||1,lo=Math.max(0,Math.floor(Math.min(...r.map(x=>x.fill))*10)/10),py=v=>T+(Hh-T-B)*(1-(v-lo)/(1-lo)),pi=v=>T+(Hh-T-B)*(1-v/mxI);
+   const best=Math.max(...r.map(x=>x.fill)),kneeA=(r.find(x=>x.fill>=best-0.005)||r[r.length-1]).n,knee=kneeA,bs=r.reduce((a,x)=>x.sc<a.sc?x:a);
+   let s='<svg viewBox="0 0 '+W+' '+Hh+'" role="img" aria-label="Đường cong mức phục vụ theo số thẻ">';
+   for(let k=0;k<=4;k++){const v=lo+(1-lo)*k/4;s+='<line x1="'+L+'" x2="'+(W-Rr)+'" y1="'+py(v)+'" y2="'+py(v)+'" style="stroke:var(--line)"/><text x="'+(L-6)+'" y="'+(py(v)+4)+'" text-anchor="end" style="fill:var(--blue);font-size:12px">'+Math.round(v*100)+'%</text><text x="'+(W-Rr+6)+'" y="'+(py(v)+4)+'" style="fill:var(--push);font-size:12px">'+fm(mxI*k/4,0)+'</text>'}
+   for(let n=1;n<=MAXC;n++)s+='<text x="'+px(n)+'" y="'+(Hh-B+16)+'" text-anchor="middle" style="fill:var(--mut);font-size:12px">'+n+'</text>';
+   s+='<text x="'+((L+W-Rr)/2)+'" y="'+(Hh-6)+'" text-anchor="middle" style="fill:var(--mut);font-size:12px">Số thẻ của vòng '+LOOPS[C.lp]+'</text>';
+   s+='<line x1="'+px(C.me)+'" x2="'+px(C.me)+'" y1="'+T+'" y2="'+(Hh-B)+'" style="stroke:var(--yel);stroke-width:4;opacity:.8"/>';
+   s+='<polyline points="'+r.map(x=>px(x.n)+','+pi(x.inv)).join(' ')+'" style="fill:none;stroke:var(--push);stroke-width:2.5;stroke-dasharray:6 4"/><polyline points="'+r.map(x=>px(x.n)+','+py(x.fill)).join(' ')+'" style="fill:none;stroke:var(--blue);stroke-width:3"/>';
+   r.forEach(x=>{s+='<circle cx="'+px(x.n)+'" cy="'+py(x.fill)+'" r="3.5" style="fill:var(--blue)"/>'});
+   s+='</svg><div class="wleg"><span><i style="border-top-color:var(--blue)"></i>Giao ngay (trục trái)</span><span><i style="border-top:3px dashed var(--push)"></i>Tồn kho trung bình, sp (trục phải)</span><span><i style="border-top:4px solid var(--yel)"></i>Số thẻ hiện tại</span></div>';
+   const me=r.find(x=>x.n===C.me);
+   return s+H.lesson([(knee>=MAXC-1?'Tới '+MAXC+' thẻ giao ngay vẫn còn tăng ('+pc(best)+'). Vòng này đang bị giới hạn bởi số thẻ quá ít ở các vòng khác, hoặc bởi công suất.':'Từ '+knee+' thẻ trở lên, giao ngay gần như không tăng nữa ('+pc(best)+'), còn tồn kho cứ tăng theo từng thẻ.'),'Điểm chi phí thấp nhất ở '+bs.n+' thẻ ('+fm(bs.sc)+').'+(me?' Bạn đang để '+C.me+' thẻ: giao ngay '+pc(me.fill)+', điểm '+fm(me.sc)+'.':'')])}
+  /* ---- Beer Game ---- */
+  const BT=['Bán lẻ','Bán sỉ','Phân phối','Nhà máy'],BW=30,BL=2;
+  const bDem=w=>w<4?4:8;
+  function beerNew(mode,S0){return {mode,S0,w:0,inv:[12,12,12,12],bo:[0,0,0,0],pipe:BT.map(()=>Array(BL).fill(4)),inO:[4,4,4,4],exp:[4,4,4,4],ord:BT.map(()=>[]),invH:BT.map(()=>[]),boH:BT.map(()=>[]),dem:[],cost:[0,0,0,0],done:false}}
+  function beerPolicy(g,i,inc){if(g.mode==='kb')return inc;/* kanban: đặt đúng bằng lượng vừa được lấy đi, tổng thẻ cố định */
+   const th=0.3,Sx=12,al=0.5,be=0.15;g.exp[i]=th*inc+(1-th)*g.exp[i];const sl=g.pipe[i].reduce((a,b)=>a+b,0)+(i<3?g.inO[i+1]:0),net=g.inv[i]-g.bo[i];
+   return Math.max(0,Math.round(g.exp[i]+al*(Sx-net)+be*(g.exp[i]*(BL+1)-sl)))}
+  function beerWeek(g,myOrd){if(g.done)return;const w=g.w,D=bDem(w);g.dem.push(D);
+   for(let i=0;i<4;i++){g.inv[i]+=g.pipe[i].shift()}
+   const inc=[D,0,0,0];
+   for(let i=0;i<4;i++){if(i>0)inc[i]=g.inO[i];const need=inc[i]+g.bo[i],sh=Math.min(g.inv[i],need);g.inv[i]-=sh;g.bo[i]=need-sh;if(i>0)g.pipe[i-1].push(sh)}
+   for(let i=0;i<4;i++){let o=g.mode==='kb'?inc[i]:(i===0&&g.mode==='me'&&myOrd!=null?myOrd:beerPolicy(g,i,inc[i]));g.ord[i].push(o);if(i<3)g.inO[i+1]=o;else g.pipe[3].push(o)}
+   for(let i=0;i<4;i++){g.invH[i].push(g.inv[i]);g.boH[i].push(g.bo[i]);g.cost[i]+=0.5*g.inv[i]+1*g.bo[i]}
+   g.w++;if(g.w>=BW)g.done=true}
+  function beerRun(mode,S0){const g=beerNew(mode,S0);if(mode==='kb'){for(let i=0;i<4;i++)g.inv[i]=Math.max(0,12+S0-24)}while(!g.done)beerWeek(g);return g}
+  const sdv=a=>{const m=a.reduce((x,y)=>x+y,0)/a.length;return Math.sqrt(a.reduce((x,y)=>x+(y-m)**2,0)/a.length)};
+  function beerUI(){const el=$('k2Beer');d.bm=d.bm||'fc';if(d.bs==null)d.bs=24;if(!d.bg||d.bg.mode!==d.bm){d.bg=d.bm==='me'?beerNew('me',12):beerRun(d.bm,d.bs)}const g=d.bg;
+   let h='<div class="lab">Cách các tầng đặt hàng</div><div class="seg sm2 wrap2" id="k2bm"><button data-bm="fc" aria-pressed="'+(d.bm==='fc')+'">Cả chuỗi đặt theo dự báo</button><button data-bm="me" aria-pressed="'+(d.bm==='me')+'">Bạn làm bán lẻ, tự đặt hàng</button><button data-bm="kb" aria-pressed="'+(d.bm==='kb')+'">Cả chuỗi dùng kanban</button></div>';
+   if(d.bm==='fc')h+='<p class="note">Mỗi tầng dự báo nhu cầu từ đơn mình nhận, rồi đặt thêm để kéo tồn kho về mức mong muốn, nhưng ít để ý tới hàng đang trên đường về. Đây là cách người chơi Beer Game thật hay làm.</p>';
+   if(d.bm==='kb')h+='<label class="sl" style="margin-top:8px"><span>Số thẻ mỗi tầng (tồn kho cộng hàng trên đường)</span><b id="k2bSv">'+d.bs+' thùng</b><input type="range" id="k2bS" min="12" max="40" step="1" value="'+d.bs+'" aria-label="Số thẻ mỗi tầng"></label><p class="note">Mỗi tầng chỉ đặt đúng số thùng vừa bị lấy đi, nên đơn đi ngược chuỗi không bị phóng to. Số thẻ phải đủ cho nhu cầu mới × thời gian bổ sung: 8 thùng × 3 tuần = 24.</p>';
+   if(d.bm==='me'){if(!g.done){const D=bDem(g.w),onw=g.pipe[0].reduce((a,b)=>a+b,0);h+='<div class="bme"><p><b>Tuần '+(g.w+1)+' / '+BW+'.</b> Tồn kho của bạn: <b>'+g.inv[0]+'</b> thùng, đơn chưa giao: <b>'+g.bo[0]+'</b>, hàng đang trên đường về: <b>'+onw+'</b>. Tuần trước khách mua '+(g.w?g.dem[g.w-1]:4)+' thùng.</p>'+
+     '<div class="btns"><label class="dinp1">Đặt cho bán sỉ<input type="number" inputmode="numeric" min="0" step="1" id="k2bQ" value="'+(d.bq??4)+'"></label><button class="btn pri" id="bOrd">Đặt hàng tuần này</button><button class="btn" id="bAll">Chạy hết bằng số này</button></div></div>'}
+    else h+='<div class="btns"><button class="btn" id="bNew">Chơi lại từ tuần 1</button></div>'}
+   const n=g.w;if(n){const ser=BT.map((t,i)=>({h:g.ord[i],c:['--blue','--push','--ink','--red'][i],label:t}));
+    h+='<div class="lab" style="margin-top:12px">Đơn đặt hàng của từng tầng theo tuần</div><canvas id="k2bc" style="height:200px"></canvas><p class="note">Đường nét đứt là khách mua thật: 4 thùng, rồi 8 thùng từ tuần 5.</p>';
+    const tot=g.cost.reduce((a,b)=>a+b,0),dsd=Math.max(0.5,sdv(g.dem));
+    h+='<div class="scroll"><table class="tbl"><thead><tr><th>Tầng</th><th class="num">Đơn lớn nhất</th><th class="num">Độ phóng to</th><th class="num">Tồn kho cuối</th><th class="num">Nợ đơn lớn nhất</th><th class="num">Chi phí</th></tr></thead><tbody>'+BT.map((t,i)=>'<tr><td>'+t+'</td><td class="num">'+Math.max(...g.ord[i])+'</td><td class="num">×'+fm(sdv(g.ord[i])/dsd)+'</td><td class="num">'+g.inv[i]+'</td><td class="num">'+Math.max(...g.boH[i])+'</td><td class="num">'+fm(g.cost[i],0)+'</td></tr>').join('')+'<tr class="hl"><td>Cả chuỗi</td><td></td><td></td><td></td><td></td><td class="num">'+fm(tot,0)+'</td></tr></tbody></table></div><p class="note">Chi phí: 0,5 mỗi thùng tồn mỗi tuần, 1 mỗi thùng nợ khách mỗi tuần. Độ phóng to là độ dao động của đơn tầng đó so với dao động nhu cầu khách.</p>';
+    if(g.done){const fc=beerRun('fc',12),kb=beerRun('kb',24),L=[];
+     L.push('Khách chỉ tăng từ 4 lên 8 thùng một lần, nhưng khi đặt theo dự báo, nhà máy có tuần nhận đơn '+Math.max(...fc.ord[3])+' thùng. Mỗi tầng phản ứng thái quá với đơn của tầng sau, và quên hàng đang trên đường về: đó là hiệu ứng roi da.');
+     L.push('Với kanban 24 thẻ mỗi tầng, đơn ở mọi tầng chỉ đi từ 4 lên 8 thùng. Chi phí cả chuỗi: dự báo '+fm(fc.cost.reduce((a,b)=>a+b,0),0)+', kanban '+fm(kb.cost.reduce((a,b)=>a+b,0),0)+'.');
+     if(d.bm==='me')L.push('Bạn làm bán lẻ: đơn lớn nhất của bạn là '+Math.max(...g.ord[0])+' thùng, và nhà máy nhận đơn lớn nhất '+Math.max(...g.ord[3])+' thùng.');
+     if(d.bm==='kb'&&d.bs<24)L.push('Với '+d.bs+' thẻ mỗi tầng, chuỗi không đủ hàng khi nhu cầu lên 8 thùng: số thẻ phải tính lại khi nhu cầu đổi, như ở máy tính số thẻ.');
+     h+=H.lesson(L)}}
+   el.innerHTML=h;if(n){const ser=BT.map((t,i)=>({h:g.ord[i],c:['--blue','--push','--ink','--red'][i],label:t}));ser.push({h:g.dem,c:'--mut',label:'Khách',dash:[5,4]});const mx=Math.max(8,...g.ord.flat());H.line($('k2bc'),200,ser,{xmax:BW-1,xlab:[[0,'Tuần 1'],[9,'10'],[19,'20'],[29,'30']],ymax:Math.ceil(mx/5)*5})}}
+  function beerStep(all){const g=d.bg;if(!g||g.mode!=='me'||g.done)return;const q=Math.max(0,Math.min(99,Math.round(d.bq??4)));if(all){while(!g.done)beerWeek(g,q)}else beerWeek(g,q);ctx.save();beerUI()}
+  function all(){if(running){running=false;cancelAnimationFrame(raf)}const B=!!ch().beer;['k2Main','k2F','k2B','k2SC','k2V'].forEach(id=>$(id).classList.toggle('hidden',B));[...ctx.body.querySelectorAll('#k2k')].forEach(e=>e.closest('.box').classList.toggle('hidden',B));$('k2h').closest('.box').classList.toggle('hidden',B);$('k2Beer').classList.toggle('hidden',!B);
+   if(B){tabs();story();ctx.hideDebrief();beerUI();return}
+   tabs();story();sync();fresh();if(res&&res.key===vkey()&&res.wk===d.wk){show(res.r);chart(res.r);debrief()}else{res=null;blank();ctx.hideDebrief()}valBox();hist();curveBox();board()}
+  const changed=()=>{ctx.save();sync();valBox();fresh();curveBox();if(res&&res.key!==vkey()){ctx.hideDebrief()}};
   ctx.body.addEventListener('click',e=>{const t=e.target;
    const c=t.closest('[data-ch]');if(c&&!c.disabled){d.ch=c.dataset.ch;ctx.save();res=null;all();return}
    if(t.closest('#k2All')){d.all=true;ctx.save();tabs();return}
    const z=t.closest('[data-kz]');if(z&&!z.disabled){const k=z.dataset.kz;d.kz=d.kz.includes(k)?d.kz.filter(x=>x!==k):d.kz.concat(k);changed();return}
    const p=t.closest('[data-pp]');if(p&&!p.disabled){const k=+p.dataset.pp;d.pp=d.pp.includes(k)?d.pp.filter(x=>x!==k):d.pp.concat(k);changed();return}
+   const lp=t.closest('[data-lp]');if(lp){d.lp=+lp.dataset.lp;ctx.save();curveBox();return}
+   if(t.closest('#k2Cgo')){curveRun();return}
+   if(t.closest('#k2Fuse')){const n=calcN();if(ch().id==='mix'){const c=cards();for(let i=0;i<3;i++)c[i]=n.n[i];d.mx=n.fk.slice()}else{const c=cards();for(let i=0;i<4;i++)c[i]=n.n[i]}changed();return}
+   if(t.closest('#k2Fme')){if(res&&res.r.lt){const dl=defL();F().L=res.r.lt.map((x,i)=>x==null?dl[i]:Math.round(x*10)/10)}ctx.save();calc();return}
+   if(t.closest('#k2Fdef')){F().L=null;ctx.save();calc();return}
+   const bm=t.closest('[data-bm]');if(bm){d.bm=bm.dataset.bm;d.bg=null;ctx.save();beerUI();return}
+   if(t.closest('#bOrd')){beerStep();return}if(t.closest('#bAll')){beerStep(true);return}if(t.closest('#bNew')){d.bg=null;ctx.save();beerUI();return}
    if(t.closest('#k2play')){play();return}if(t.closest('#k2ff')){ff();return}if(t.closest('#k2re')){fresh();return}
    if(t.closest('#k2new')){d.wk++;ctx.save();sync();res=null;blank();ctx.hideDebrief();fresh();return}});
   ctx.body.addEventListener('input',e=>{const t=e.target;if(t.id==='k2sp'){d.sp=+t.value;ctx.save();speed();return}
-   const m=/^k2r(\d)$/.exec(t.id);if(m){cards()[+m[1]]=+t.value;changed()}});
+   const m=/^k2r(\d)$/.exec(t.id);if(m){cards()[+m[1]]=+t.value;changed();return}
+   const mm=/^k2m(\d)$/.exec(t.id);if(mm){mixC()[+mm[1]]=+t.value;changed();return}
+   if(t.id==='k2Fa'){F().A=+t.value;ctx.save();calc();return}
+   if(t.id==='k2bQ'){const v=Math.round(+t.value);if(v>=0)d.bq=v;return}
+   if(t.id==='k2bS'){d.bs=+t.value;const e=$('k2bSv');if(e)e.textContent=t.value+' thùng';d.bg=null;ctx.save();beerUI();return}});
+  ctx.body.addEventListener('change',e=>{const t=e.target;
+   if(t.id==='k2FD'){const v=parseFloat(String(t.value).replace(',','.'));if(isFinite(v)&&v>0){F().D=v;ctx.save();calcOut()}return}
+   const fl=/^k2FL(\d)$/.exec(t.id);if(fl){const v=parseFloat(String(t.value).replace(',','.'));if(isFinite(v)&&v>0){F().L=F().L||defL();F().L[+fl[1]]=v;ctx.save();calc()}return}
+   });
   all();
   const ro=new ResizeObserver(()=>{draw();if(res)chart(res.r);else chart(null)});ro.observe($('k2a'));
   return ()=>{running=false;cancelAnimationFrame(raf);clearTimeout(vt);ro.disconnect()};
