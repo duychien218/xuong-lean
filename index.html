@@ -454,7 +454,7 @@ button.tid{border:0;cursor:pointer;padding:0}.task.sel{background:var(--soft);bo
 @media (max-width:560px){.rcb{grid-template-columns:1fr auto}.rcb .rt{grid-column:1/-1;grid-row:2}}
 /* hết màn 9 */
 /* màn 10 · nhật ký, dừng ngắn, chu kỳ, TEEP, so sánh, họp đầu ca */
-.olog select{font:inherit;font-size:13px;padding:6px;border:1.5px solid var(--line);border-radius:6px;background:var(--card);color:var(--ink);max-width:14em}
+.olog select{font:inherit;font-size:13px;padding:6px;border:1.5px solid var(--line);border-radius:6px;background:var(--card);color:var(--ink);max-width:100%;margin-top:6px}
 .olog td{vertical-align:middle}#oZ .tog{display:flex;gap:8px;align-items:flex-start;margin:6px 0;font-size:15px}
 /* hết màn 10 */
 .guide{background:var(--soft);border-radius:10px;padding:10px 12px;font-size:15px;margin:10px 0 0}
@@ -3604,7 +3604,7 @@ function makeOEE(){
   P10.log={render(){const s=xs('log');s.c=s.c||{};const n=Object.keys(s.c).length,all=n===LOG.length,r=all?logOEE(s.c):null;
     Z().innerHTML='<div class="box"><div class="lab">Phân loại từ nhật ký máy</div><p>Đây là nhật ký một ca của máy ép (450 phút kế hoạch, chu kỳ chuẩn 30 giây). Hãy xếp mỗi dòng vào một trong sáu tổn thất. Quy ước: dừng từ 2 phút trở lên mà không phải chuyển đổi thì tính là hỏng máy hoặc dừng không kế hoạch; dừng ngắn hơn, người đứng máy tự xử lý được thì là dừng ngắn. Chờ vật tư, chờ người cũng là dừng không kế hoạch.</p>'+
      crit(['Xếp đúng ít nhất 8 trên 12 dòng','Xếp đúng ít nhất 10','Xếp đúng cả 12'])+'</div>'+
-     '<div class="box"><div class="note scroll"><table class="tbl olog"><thead><tr><th>Giờ</th><th>Ghi chép</th><th>Phút</th><th>Tổn thất</th></tr></thead><tbody>'+LOG.map((e,i)=>'<tr><td>'+e.t+'</td><td>'+e.n+'</td><td>'+H.fmt(e.m,1)+'</td><td><select data-ol="'+i+'" aria-label="Tổn thất của dòng '+e.t+'"><option value="">Chọn</option>'+L6.map((x,j)=>'<option value="'+j+'"'+(s.c[i]===j?' selected':'')+'>'+x+'</option>').join('')+'</select></td></tr>').join('')+'</tbody></table></div>'+
+     '<div class="box olog">'+LOG.map((e,i)=>'<div class="pkq"><b>'+e.t+'</b> · '+e.n+' <span class="note">('+H.fmt(e.m,1)+' phút)</span><br><select data-ol="'+i+'" aria-label="Tổn thất của dòng '+e.t+'"><option value="">Chọn tổn thất</option>'+L6.map((x,j)=>'<option value="'+j+'"'+(s.c[i]===j?' selected':'')+'>'+x+'</option>').join('')+'</select></div>').join('')+
      '<p class="note">Đã xếp '+n+'/'+LOG.length+' dòng.</p>'+(r?k4(r):'')+'<div class="btns"><button class="btn pri" id="lgGo"'+(all?'':' disabled')+'>Chốt phân loại</button></div></div>'},
    change(t){const s=xs('log');if(t.dataset.ol==null)return;const i=+t.dataset.ol;if(t.value==='')delete s.c[i];else s.c[i]=+t.value;ctx.save();this.render()},
    click(t){if(!t.closest('#lgGo'))return false;const s=xs('log'),ok=LOG.filter((e,i)=>s.c[i]===e.c).length,me=logOEE(s.c),tr=logOEE({}),st=ok>=12?3:ok>=10?2:ok>=8?1:0;if(st)setSt('log',st);
