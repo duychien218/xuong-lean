@@ -287,6 +287,13 @@ button.slot{border:0;width:100%;cursor:pointer}.slot.sel{outline:3px solid var(-
 .seedrow{display:flex;align-items:center;gap:10px;margin-top:8px;font-size:14px;color:var(--mut);flex-wrap:wrap}
 #fC{height:200px;margin:6px 0}
 .tbl tr.hl td{font-weight:700;background:var(--soft)}
+/* màn 4 · lật xu */
+.pnrow{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:8px;margin-top:10px}@media (max-width:640px){.pnrow{grid-template-columns:repeat(2,minmax(0,1fr))}.pnst.cust{grid-column:1/-1}}
+.pnst{border:1px solid var(--line);border-radius:10px;padding:8px;display:flex;flex-direction:column;gap:4px;min-height:130px;background:var(--card)}.pnst.on{border-color:var(--blue);box-shadow:0 0 0 2px light-dark(#d7e5ff,#1d3460)}.pnst.cust{background:var(--soft)}
+.pnst small{font-size:12px;color:var(--mut)}.cns{display:flex;flex-wrap:wrap;gap:3px;min-height:40px;align-content:flex-start}
+.cn{width:14px;height:14px;border-radius:50%;display:inline-block}.cn.tq{background:light-dark(#c9ccd1,#59606a)}.cn.td{background:#e0a800;box-shadow:inset 0 0 0 2px #b88900}
+.pnflip{min-width:200px;min-height:56px;font-size:18px}
+/* hết màn 4 · lật xu */
 /* màn 3 · thêm */
 .s5rd{display:flex;flex-wrap:wrap;gap:6px;margin:8px 0}.s5rd span{font-size:13px;padding:4px 10px;border-radius:99px;border:1px solid var(--line);color:var(--mut)}.s5rd span.on{border-color:var(--blue);color:var(--blue);font-weight:700}.s5rd span.ok{background:var(--soft);color:var(--ink)}
 .s5board.std .shelf{border-left:6px solid var(--c)}.s5board.std .tool{border-left:5px solid var(--c);border-style:solid}.sw{display:inline-block;width:12px;height:12px;border-radius:3px;background:var(--c);margin-right:6px;vertical-align:-1px}
@@ -1770,7 +1777,7 @@ function makeQ4(){
    $('pnR').innerHTML='<div class="box" style="margin-top:12px"><h3>'+(r.cad?'Chuyển theo nhịp':'Lô '+r.b+' xu')+': xu đầu tới khách ở '+H.fmt(r.first,1)+' giây, cả đơn xong ở '+H.fmt(r.total,1)+' giây</h3>'+
     '<div class="scroll"><table class="tbl"><thead><tr><th>Người</th><th class="num">Bắt đầu</th><th class="num">Thời gian làm</th><th class="num">Thực sự lật</th><th class="num">Chờ trong lúc đơn chạy</th></tr></thead><tbody>'+g.st.map((s,i)=>{const bz=i===0&&!C.auto?null:s.busy;return '<tr><td>'+PNM[i]+(i===0&&!C.auto?' (bạn)':'')+'</td><td class="num">'+H.fmt(s.first||0,1)+' giây</td><td class="num">'+H.fmt(r.sp[i],1)+' giây</td><td class="num">'+(bz==null?'–':H.fmt(bz,1)+' giây')+'</td><td class="num">'+(bz==null?'–':H.fmt(r.total-bz,1)+' giây')+'</td></tr>'}).join('')+'</tbody></table></div>'+H.lesson(L)+'</div>';
    $('pnMsg').textContent='Xong lượt. Đổi lô rồi chơi tiếp để so sánh.'}
-  function loop(ts){const dt=Math.min(0.1,(ts-last)/1000);last=ts;pStep(g,dt);draw();if(g.fin){end();return}raf=requestAnimationFrame(loop)}
+  function loop(ts){const dt=Math.max(0,Math.min(0.1,(ts-last)/1000));last=ts;pStep(g,dt);draw();if(g.fin){end();return}raf=requestAnimationFrame(loop)}
   function start(){cancelAnimationFrame(raf);g=pennyNew(Object.assign({},C,{seed:Date.now()%9973}));run=true;$('pnR').innerHTML='';$('pnMsg').textContent=C.auto?'Máy đang làm cả 4 người.':'Bấm Lật 1 xu liên tục cho tới khi hết xu ở người 1.';last=performance.now();
    if(H.smooth()==='auto'){while(!g.fin){if(!C.auto)pClick(g);pStep(g,0.05)}draw();end();return}raf=requestAnimationFrame(loop);draw()}
   el.addEventListener('click',e=>{const b=e.target.closest('button');if(!b||b.disabled)return;
@@ -1822,12 +1829,12 @@ function makeQ4(){
    if(!$('b4eS'))el.innerHTML='<div class="lab">Cỡ lô kinh tế: chuẩn bị nhiều lần hay giữ nhiều hàng</div><p class="note">Luôn có 2 phút chuẩn bị mỗi lô ở mỗi công đoạn, lô chuyển bằng lô sản xuất. Chi phí chuẩn bị = số lần chuẩn bị × chi phí một lần. Chi phí giữ hàng = tổng số phút 10 sp nằm trong xưởng × chi phí giữ một sp mỗi phút.</p>'+
     '<label class="sl"><span>Chi phí một lần chuẩn bị</span><b id="b4eSv"></b><input type="range" id="b4eS" min="0" max="150" step="5" value="'+d.eS+'" aria-label="Chi phí một lần chuẩn bị"></label>'+
     '<label class="sl"><span>Chi phí giữ một sp mỗi phút</span><b id="b4eHv"></b><input type="range" id="b4eH" min="0" max="10" step="0.5" value="'+d.eH+'" aria-label="Chi phí giữ một sp mỗi phút"></label>'+
-    '<canvas id="b4ec" style="height:180px"></canvas><p class="note" id="b4en"></p>'+
+    '<canvas id="b4ec" style="height:180px"></canvas><p class="note">Trục đứng: triệu đ. Trục ngang: cỡ lô từ 1 đến 10.</p><p class="note" id="b4en"></p>'+
     H.lesson(['Kéo chi phí một lần chuẩn bị xuống thấp, như khi làm SMED ở màn 7, thì cỡ lô có chi phí thấp nhất nhỏ dần. Đó là lý do Lean coi giảm thời gian chuẩn bị là điều kiện để làm lô nhỏ.','Công thức cỡ lô kinh tế cổ điển giữ thời gian chuẩn bị cố định và chỉ đi tìm điểm cân bằng. Lean làm ngược lại: giảm chính chi phí chuẩn bị để điểm cân bằng dịch về lô nhỏ.']);
    for(let b=1;b<=10;b++){const p=plan(b,b,2,sl),cs=p.setups*d.eS,ch=d.eH*p.lt*N;A.push(cs);B.push(ch);T.push(cs+ch)}
    const mn=Math.min(...T),bb=T.indexOf(mn)+1;$('b4eSv').textContent=f(d.eS);$('b4eHv').textContent=fh(d.eH);
    $('b4en').innerHTML='Cỡ lô có tổng chi phí thấp nhất là <b>'+bb+' sp</b>, tổng '+f(mn)+' (chuẩn bị '+f(A[bb-1])+', giữ hàng '+f(B[bb-1])+'). Lô 1 tốn '+f(T[0])+', lô 10 tốn '+f(T[9])+'.';
-   const mx=Math.max(...T);H.line($('b4ec'),180,[{h:T,c:'--ink',label:'Tổng'},{h:A,c:'--push',label:'Chuẩn bị',dash:[6,4]},{h:B,c:'--blue',label:'Giữ hàng',dash:[2,3]}],{xmax:9,xlab:[0,1,2,3,4,5,6,7,8,9].map(i=>[i,String(i+1)]),ymax:Math.ceil(mx/50)*50||50})}
+   const mx=Math.max(...T),k=v=>v.map(x=>x/1000);H.line($('b4ec'),180,[{h:k(T),c:'--ink',label:'Tổng'},{h:k(A),c:'--push',label:'Chuẩn bị',dash:[6,4]},{h:k(B),c:'--blue',label:'Giữ hàng',dash:[2,3]}],{xmax:9,xlab:[0,1,2,3,4,5,6,7,8,9].map(i=>[i,String(i+1)]),ymax:Math.max(2,2*Math.ceil(mx/2000))})}
   ctx.body.addEventListener('input',e=>{const t=e.target;if(t.id==='b4eS'){d.eS=+t.value;ctx.save();eoq()}else if(t.id==='b4eH'){d.eH=+t.value;ctx.save();eoq()}});
   function hist(){const rows=Object.entries(d.tried).sort((a,b)=>a[0].localeCompare(b[0],'en',{numeric:true}));
    $('b4h').innerHTML=rows.length?'<table class="tbl"><thead><tr><th>Lô sx</th><th>Lô chuyển</th><th>Chuẩn bị</th><th>Uốn</th><th>Chiếc đầu</th><th>Cả đơn</th><th>Lead time TB</th><th>Số lần chuẩn bị</th></tr></thead><tbody>'+rows.map(([k,v])=>{const [pb,tb,su,sl]=k.split('|');return '<tr><td>'+pb+'</td><td>'+tb+'</td><td>'+(su==='1'?'2 phút':'không')+'</td><td>'+(sl==='1'?'2 ph/sp':'1 ph/sp')+'</td><td>'+v.f+' ph</td><td>'+v.t+' ph</td><td>'+H.fmt(v.lt)+' ph</td><td>'+v.k+'</td></tr>'}).join('')+'</tbody></table>':'Chưa chạy lần nào'}
