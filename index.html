@@ -1105,8 +1105,9 @@ LV[2]=(()=>{
    const C=ch();let x='';
    if(C.id==='kz'){const used=kzPts();x='<div class="lab" style="margin-top:12px">Điểm cải tiến: đã dùng '+used+'/100</div><div class="kzs">'+KZ.map(z=>{const on=d.kz.includes(z.id),can=on||used+z.p<=100;return '<button class="kz" data-kz="'+z.id+'" aria-pressed="'+on+'"'+(can?'':' disabled')+'><b>'+z.t+' · '+z.p+' điểm</b><span>'+z.d+'</span></button>'}).join('')+'</div>'}
    if(C.id==='cap'){x='<div class="lab" style="margin-top:12px">Tuyển thêm người: '+d.pp.length+'/2</div><div class="kzs">'+PP.map((p,i)=>{const on=d.pp.includes(i),can=on||d.pp.length<2;return '<button class="kz" data-pp="'+i+'" aria-pressed="'+on+'"'+(can?'':' disabled')+'><b>Thêm 1 người ở '+p.t+'</b><span>'+fm(ST[i].m)+' → '+fm(p.v)+' phút mỗi sp</span></button>'}).join('')+'</div>'}
-   if(C.id==='mix'){const mc=mixC();x='<div class="lab" style="margin-top:12px">Thẻ kho thành phẩm theo loại ghế: '+mc.reduce((a,b)=>a+b,0)+' thẻ</div>'+mc.map((v,k)=>'<label class="sl"><span>'+PN[k]+' · '+Math.round(MP[k]*100)+'% số đơn</span><b id="k2mv'+k+'">'+v+' thẻ</b><input type="range" min="1" max="'+MAXC+'" step="1" id="k2m'+k+'" value="'+v+'" aria-label="Số thẻ '+PN[k]+'"></label>').join('')}
-   $('k2X').innerHTML=x;capBox();calc();$('k2wk').textContent='Tuần số '+d.wk+'. Sao không phụ thuộc tuần đang xem.';
+   if(C.id==='mix'&&$('k2m0')){const mc=mixC();mc.forEach((v,k)=>{$('k2m'+k).value=v;$('k2mv'+k).textContent=v+' thẻ'});$('k2mh').textContent='Thẻ kho thành phẩm theo loại ghế: '+mc.reduce((a,b)=>a+b,0)+' thẻ';x=null}
+   else if(C.id==='mix'){const mc=mixC();x='<div class="lab" style="margin-top:12px" id="k2mh">Thẻ kho thành phẩm theo loại ghế: '+mc.reduce((a,b)=>a+b,0)+' thẻ</div>'+mc.map((v,k)=>'<label class="sl"><span>'+PN[k]+' · '+Math.round(MP[k]*100)+'% số đơn</span><b id="k2mv'+k+'">'+v+' thẻ</b><input type="range" min="1" max="'+MAXC+'" step="1" id="k2m'+k+'" value="'+v+'" aria-label="Số thẻ '+PN[k]+'"></label>').join('')}
+   if(x!==null)$('k2X').innerHTML=x;capBox();calc();$('k2wk').textContent='Tuần số '+d.wk+'. Sao không phụ thuộc tuần đang xem.';
    $('k2spv').textContent='1 giây = '+SPD[d.sp]+' phút';$('k2sp').value=d.sp}
   function capBox(){const o=opts(),m=o.m||ST.map(s=>s.m),ps=o.ps??0.08,dem=o.dem||DEM,dh=60/dem,caps=m.map(x=>60/(x*(1+ps))),mx=Math.max(dh,...caps)*1.1,bn=caps.indexOf(Math.min(...caps));
    $('k2Cap').innerHTML='<div class="lab" style="margin-top:12px">Nhu cầu so với công suất (sp mỗi giờ)</div>'+m.map((x,i)=>'<div class="row wide"><span>'+ST[i].n+(i===bn?' (nút thắt)':'')+'</span><div class="t"><div class="f" style="width:'+(caps[i]/mx*100)+'%;background:var('+(caps[i]<dh?'--red':i===bn?'--yel':'--blue')+')"></div></div><span class="v">'+fm(caps[i])+'</span></div>').join('')+
@@ -1287,7 +1288,7 @@ LV[2]=(()=>{
   ctx.body.addEventListener('input',e=>{const t=e.target;if(t.id==='k2sp'){d.sp=+t.value;ctx.save();speed();return}
    const m=/^k2r(\d)$/.exec(t.id);if(m){cards()[+m[1]]=+t.value;changed();return}
    const mm=/^k2m(\d)$/.exec(t.id);if(mm){mixC()[+mm[1]]=+t.value;changed();return}
-   if(t.id==='k2Fa'){F().A=+t.value;ctx.save();calc();return}
+   if(t.id==='k2Fa'){F().A=+t.value;ctx.save();const b=t.closest('.sl').querySelector('b');if(b)b.textContent=t.value+'%';calcOut();return}
    if(t.id==='k2bQ'){const v=Math.round(+t.value);if(v>=0)d.bq=v;return}
    if(t.id==='k2bS'){d.bs=+t.value;const e=$('k2bSv');if(e)e.textContent=t.value+' thùng';d.bg=null;ctx.save();beerUI();return}});
   ctx.body.addEventListener('change',e=>{const t=e.target;
@@ -1726,9 +1727,61 @@ function makeQ4(){
   $('q4p').addEventListener('input',e=>{Q.pb=+e.target.value;ctx.save();sync()});$('q4t').addEventListener('input',e=>{Q.tb=+e.target.value;ctx.save();sync()});
   $('q4x').addEventListener('change',e=>{Q.nx=e.target.checked;ctx.save()});$('q4run').addEventListener('click',run);
   sync();hist()}
+ /* ---- Lật xu (Penny Game): 20 xu qua 4 người, bạn là người 1 ---- */
+ const PN=20,PB=0.6,PCAD=2,PNM=['Người 1','Người 2','Người 3','Người 4'];
+ function pennyNew(c){const R=H.rng(c.seed||7);return {c,t:0,R,next:PCAD,out:0,firstOut:null,lastOut:null,fin:false,
+  st:[0,1,2,3].map(i=>({inQ:i===0?PN:0,done:0,left:0,busy:0,first:null,last:null,cnt:0,wait0:null}))}}
+ const pTime=(g,i)=>(g.c.slow&&i===2?2:1)*PB*(g.c.vary?(1+Math.floor(g.R()*6))/3.5:1);
+ const upDone=(g,i)=>{for(let j=0;j<i;j++){const s=g.st[j];if(s.inQ>0||s.done>0)return false}return true};
+ function pPass(g,i){const s=g.st[i];if(!s.done)return;if(i<3)g.st[i+1].inQ+=s.done;else{g.out+=s.done;if(g.firstOut==null)g.firstOut=g.t;g.lastOut=g.t;if(g.out>=PN)g.fin=true}s.done=0}
+ function pFlip(g,i){const s=g.st[i];s.inQ--;s.done++;s.cnt++;s.last=g.t;if(!g.c.cad&&(s.done>=g.c.b||s.inQ===0&&upDone(g,i)))pPass(g,i)}
+ /* một người lật xu: bạn bấm tay ở người 1, hoặc máy lật nếu chọn để máy làm */
+ function pClick(g){const s=g.st[0];if(g.fin||s.inQ<=0||g.c.auto)return false;if(s.first==null)s.first=g.t;pFlip(g,0);return true}
+ function pStep(g,dt){if(g.fin)return;g.t+=dt;
+  for(let i=0;i<4;i++){if(i===0&&!g.c.auto)continue;const s=g.st[i];
+   if(s.left>0){s.left-=dt;s.busy+=dt;if(s.left<=1e-9){s.left=0;pFlip(g,i)}}
+   if(s.left===0&&s.inQ>s.done*0&&s.inQ>0){if(s.first==null)s.first=g.t;s.left=pTime(g,i)}}
+  if(g.c.cad&&g.t>=g.next-1e-9){for(let i=3;i>=0;i--)pPass(g,i);g.next+=PCAD}}
+ function pRun(c){const g=pennyNew(Object.assign({},c,{auto:true}));let k=0;while(!g.fin&&k<200000){pStep(g,0.01);k++}return g}
+ const pRes=g=>({first:g.firstOut,total:g.lastOut,sp:g.st.map(s=>s.first==null?0:s.last-s.first),bz:g.st.map(s=>s.busy),st:g.st.map(s=>s.first)});
+ function mountPenny(ctx,el){const d=ctx.data;d.pen=d.pen||[];d.pc=d.pc||{b:20,cad:false,slow:false,vary:false,auto:false};const C=d.pc;let g=null,raf=0,last=0,run=false;
+  const seg=(attr,val,opts)=>'<div class="seg sm2 wrap2">'+opts.map(o=>'<button data-'+attr+'="'+o[0]+'" aria-pressed="'+(String(val)===String(o[0]))+'">'+o[1]+'</button>').join('')+'</div>';
+  function ctl(){el.querySelector('#pnC').innerHTML='<div class="lab">Lô chuyển</div>'+seg('pb',C.cad?'cad':C.b,[[20,'20 xu'],[10,'10 xu'],[5,'5 xu'],[1,'1 xu'],['cad','Chuyển theo nhịp '+PCAD+' giây']])+
+   '<div class="acts" style="margin-top:8px">'+[['slow','Người 3 chậm gấp đôi'],['vary','Thời gian dao động như tung xúc xắc'],['auto','Để máy làm cả người 1']].map(([k,n])=>'<button class="impc'+(C[k]?' on':'')+'" data-po="'+k+'" aria-pressed="'+!!C[k]+'"><b>'+n+'</b></button>').join('')+'</div>'+
+   '<p class="note">'+(C.cad?'Chuyển theo nhịp: cứ mỗi '+PCAD+' giây, mọi người cùng chuyển hết số xu đã lật sang người sau, không cần chờ đủ lô.':'Mỗi người lật hết '+C.b+' xu rồi mới chuyển cả nhóm sang người sau.')+' Người 2 đến 4 do máy làm, mỗi xu '+H.fmt(PB,1)+' giây'+(C.slow?', riêng người 3 mất '+H.fmt(2*PB,1)+' giây':'')+(C.vary?', và mỗi xu nhanh chậm khác nhau theo một lần tung xúc xắc':'')+'.</p>'}
+  el.innerHTML='<div class="box"><div class="lab">Lật xu: 20 xu qua 4 người</div><p>Mỗi xu phải được cả 4 người lật một lần rồi mới tới tay khách. Bạn là người 1: bấm <b>Lật 1 xu</b> càng nhanh càng tốt. Chơi lần lượt lô 20, 10, 5 rồi 1 để so lúc khách nhận xu đầu tiên và lúc xong cả đơn.</p><div id="pnC"></div>'+
+   '<div class="btns" style="margin-top:8px"><button class="btn pri" id="pnGo">Bắt đầu lượt</button><button class="btn" id="pnRe">Làm lại lượt</button></div></div>'+
+   '<div class="box" style="margin-top:12px"><div class="s5bar"><div class="s5msg" id="pnMsg">Bấm Bắt đầu lượt.</div><div class="s5time" id="pnT">0,0 giây</div></div><div class="pnrow" id="pnS"></div><div class="btns" style="margin-top:10px"><button class="btn pri pnflip" id="pnF" disabled>Lật 1 xu</button></div></div>'+
+   '<div id="pnR"></div><div class="box" style="margin-top:12px"><div class="lab">Các lượt đã chơi</div><div id="pnH" class="scroll note">Chưa chơi lượt nào</div></div>';
+  const $=id=>el.querySelector('#'+id);
+  const coins=(n,cls)=>Array.from({length:n},()=>'<i class="cn '+cls+'"></i>').join('');
+  function draw(){const G=g||pennyNew(C);$('pnS').innerHTML=G.st.map((s,i)=>{const fl=s.left>0||(i===0&&!C.auto&&s.inQ>0&&G.t>0);return '<div class="pnst'+(s.left>0?' on':'')+'"><b>'+PNM[i]+(i===0&&!C.auto?' · bạn':'')+'</b><small>'+(s.inQ>0?(s.left>0?'đang lật':'có '+s.inQ+' xu cần lật'):s.done?'chờ đủ lô để chuyển':s.cnt>=PN?'xong':'chờ xu')+'</small><div class="cns">'+coins(s.inQ,'tq')+coins(s.done,'td')+'</div><small>'+s.cnt+'/'+PN+' đã lật</small></div>'}).join('')+
+    '<div class="pnst cust"><b>Khách</b><small>'+(G.firstOut!=null?'xu đầu ở '+H.fmt(G.firstOut,1)+' giây':'chưa nhận xu nào')+'</small><div class="cns">'+coins(G.out,'td')+'</div><small>'+G.out+'/'+PN+' xu</small></div>';
+   $('pnT').textContent=H.fmt(G.t,1)+' giây';$('pnF').disabled=!run||C.auto||G.st[0].inQ<=0}
+  function hist(){const H2=d.pen;$('pnH').innerHTML=H2.length?'<table class="tbl"><thead><tr><th>Lượt</th><th>Lô</th><th>Điều kiện</th><th class="num">Xu đầu tới khách</th><th class="num">Cả đơn</th><th class="num">Thời gian làm của từng người</th></tr></thead><tbody>'+H2.map((r,i)=>'<tr><td>'+(i+1)+'</td><td>'+(r.cad?'Nhịp '+PCAD+' giây':r.b+' xu')+'</td><td>'+([r.slow?'người 3 chậm':'',r.vary?'dao động':'',r.auto?'máy làm người 1':'bạn làm người 1'].filter(Boolean).join(', '))+'</td><td class="num">'+H.fmt(r.first,1)+' giây</td><td class="num">'+H.fmt(r.total,1)+' giây</td><td class="num">'+r.sp.map(x=>H.fmt(x,1)).join(' · ')+'</td></tr>').reverse().join('')+'</tbody></table><p class="note">Thời gian làm của một người tính từ lúc người đó lật xu đầu tới lúc lật xu cuối.</p>':'Chưa chơi lượt nào'}
+  function end(){run=false;cancelAnimationFrame(raf);draw();const r=Object.assign({b:C.b,cad:C.cad,slow:C.slow,vary:C.vary,auto:C.auto},pRes(g));d.pen.push(r);if(d.pen.length>12)d.pen.shift();ctx.save();hist();
+   const same=k=>pRes(pRun(Object.assign({},C,k,{seed:11}))),a20=same({b:20,cad:false}),a1=same({b:1,cad:false}),ac=same({cad:true}),mxS=Math.max(...r.sp);
+   const L=[];
+   L.push('Máy chơi thử cùng điều kiện với mọi người cùng tốc độ: lô 20 cho xu đầu tới khách ở '+H.fmt(a20.first,1)+' giây và xong cả đơn ở '+H.fmt(a20.total,1)+' giây; lô 1 cho xu đầu ở '+H.fmt(a1.first,1)+' giây và cả đơn ở '+H.fmt(a1.total,1)+' giây.');
+   L.push('Ở lượt của bạn, thời gian làm của mỗi người chỉ từ '+H.fmt(Math.min(...r.sp),1)+' đến '+H.fmt(mxS,1)+' giây, nhưng khách phải chờ '+H.fmt(r.total,1)+' giây. '+(!r.cad&&r.b>=10?'Với lô lớn, từng người làm rất nhanh khi tới lượt mình, rồi ngồi chờ. Mỗi người trông hiệu quả mà cả đơn vẫn chậm.':'Với lô nhỏ, cả 4 người làm gối đầu nhau nên cả đơn xong sớm, dù mỗi người trải việc ra dài hơn.'));
+   if(C.slow)L.push('Người 3 chậm gấp đôi nên quyết định tốc độ cả đơn. Lô nhỏ không làm người 3 nhanh hơn: xu dồn lại trước người 3. Muốn nhanh hơn nữa phải cải tiến chính chỗ chậm, như ở màn 5 và 6.');
+   if(C.vary)L.push('Khi thời gian mỗi xu dao động, người sau có lúc phải chờ người trước. Lô 1 bị ảnh hưởng rõ nhất vì không có xu dự trữ giữa hai người. Trong xưởng, người ta giữ một đệm nhỏ có giới hạn, như thẻ kanban ở màn 2.');
+   L.push(r.cad?'Chuyển theo nhịp '+PCAD+' giây cho cả đơn xong ở '+H.fmt(r.total,1)+' giây. Chậm hơn lô 1 một chút, vì xu xong phải chờ tới nhịp mới được chuyển, nhưng ai cũng biết khi nào hàng tới và khi nào phải chuyển đi, nên dễ quản lý và dễ thấy chỗ trễ hơn.':'Thử chuyển theo nhịp '+PCAD+' giây: máy chơi thử thì xu đầu tới khách ở '+H.fmt(ac.first,1)+' giây và cả đơn xong ở '+H.fmt(ac.total,1)+' giây.');
+   $('pnR').innerHTML='<div class="box" style="margin-top:12px"><h3>'+(r.cad?'Chuyển theo nhịp':'Lô '+r.b+' xu')+': xu đầu tới khách ở '+H.fmt(r.first,1)+' giây, cả đơn xong ở '+H.fmt(r.total,1)+' giây</h3>'+
+    '<div class="scroll"><table class="tbl"><thead><tr><th>Người</th><th class="num">Bắt đầu</th><th class="num">Thời gian làm</th><th class="num">Thực sự lật</th><th class="num">Chờ trong lúc đơn chạy</th></tr></thead><tbody>'+g.st.map((s,i)=>{const bz=i===0&&!C.auto?null:s.busy;return '<tr><td>'+PNM[i]+(i===0&&!C.auto?' (bạn)':'')+'</td><td class="num">'+H.fmt(s.first||0,1)+' giây</td><td class="num">'+H.fmt(r.sp[i],1)+' giây</td><td class="num">'+(bz==null?'–':H.fmt(bz,1)+' giây')+'</td><td class="num">'+(bz==null?'–':H.fmt(r.total-bz,1)+' giây')+'</td></tr>'}).join('')+'</tbody></table></div>'+H.lesson(L)+'</div>';
+   $('pnMsg').textContent='Xong lượt. Đổi lô rồi chơi tiếp để so sánh.'}
+  function loop(ts){const dt=Math.min(0.1,(ts-last)/1000);last=ts;pStep(g,dt);draw();if(g.fin){end();return}raf=requestAnimationFrame(loop)}
+  function start(){cancelAnimationFrame(raf);g=pennyNew(Object.assign({},C,{seed:Date.now()%9973}));run=true;$('pnR').innerHTML='';$('pnMsg').textContent=C.auto?'Máy đang làm cả 4 người.':'Bấm Lật 1 xu liên tục cho tới khi hết xu ở người 1.';last=performance.now();
+   if(H.smooth()==='auto'){while(!g.fin){if(!C.auto)pClick(g);pStep(g,0.05)}draw();end();return}raf=requestAnimationFrame(loop);draw()}
+  el.addEventListener('click',e=>{const b=e.target.closest('button');if(!b||b.disabled)return;
+   if(b.id==='pnGo'){start();return}if(b.id==='pnRe'){run=false;cancelAnimationFrame(raf);g=null;$('pnR').innerHTML='';$('pnMsg').textContent='Bấm Bắt đầu lượt.';draw();return}
+   if(b.id==='pnF'){if(g&&run&&pClick(g)){draw();if(g.fin)end()}return}
+   if(b.dataset.pb){if(run)return;if(b.dataset.pb==='cad')C.cad=true;else{C.cad=false;C.b=+b.dataset.pb}ctx.save();ctl();g=null;draw();return}
+   if(b.dataset.po){if(run)return;const k=b.dataset.po;C[k]=!C[k];ctx.save();ctl();g=null;draw();return}});
+  ctl();draw();hist();return ()=>{run=false;cancelAnimationFrame(raf)}}
  const Q={q:'Làm từng chiếc một (lô 1), không mất thời gian chuyển đổi. Sản phẩm đầu tiên tới tay khách sau bao lâu?',o:['3 phút','10 phút','12 phút'],ok:0,why:'Chiếc đầu đi qua 3 công đoạn, mỗi công đoạn 1 phút, nên chỉ mất 3 phút. Với lô 10, khách phải chờ 30 phút mới có chiếc đầu.'};
  return {
- goal:'<p>Đơn hàng 10 sản phẩm đi qua Cắt, Uốn, Hàn, mỗi công đoạn mất 1 phút cho mỗi sản phẩm. Hãy chọn <b>lô sản xuất</b> (làm liền bao nhiêu sp trước khi phải chuẩn bị lại) và <b>lô chuyển</b> (bao nhiêu sp thì chuyển sang công đoạn sau một lần), rồi xem bao lâu khách nhận chiếc đầu tiên và cả đơn.</p><p>Tab <b>Thử thách: lỗi chất lượng</b> cho dao Cắt mòn giữa chừng: chọn cỡ lô và chỗ kiểm để phát hiện lỗi sớm, ít chiếc phế nhất.</p>',
+ goal:'<p>Đơn hàng 10 sản phẩm đi qua Cắt, Uốn, Hàn, mỗi công đoạn mất 1 phút cho mỗi sản phẩm. Hãy chọn <b>lô sản xuất</b> (làm liền bao nhiêu sp trước khi phải chuẩn bị lại) và <b>lô chuyển</b> (bao nhiêu sp thì chuyển sang công đoạn sau một lần), rồi xem bao lâu khách nhận chiếc đầu tiên và cả đơn.</p><p>Tab <b>Thử thách: lỗi chất lượng</b> cho dao Cắt mòn giữa chừng: chọn cỡ lô và chỗ kiểm để phát hiện lỗi sớm, ít chiếc phế nhất. Tab <b>Lật xu</b> là trò Penny Game: bạn tự tay lật xu ở người 1, so lô 20, 10, 5, 1 và chuyển theo nhịp, không tính sao.</p>',
  stars:['Chạy thử lô 10 và lô 1, lô chuyển bằng lô sản xuất, tắt hai tùy chọn','Bật chuẩn bị 2 phút và tìm cỡ lô cho cả đơn xong sớm nhất khi lô chuyển bằng lô sản xuất','Bật chuẩn bị 2 phút, cho cả đơn xong trong 18 phút mà chỉ chuẩn bị tối đa 3 lần (một lần ở mỗi công đoạn)'],
  know:'<p><b>Dòng một sản phẩm</b> (one piece flow) nghĩa là làm xong chiếc nào chuyển ngay chiếc đó sang công đoạn sau. Hàng chờ giữa các công đoạn gần như bằng không.</p><p><b>Lô sản xuất</b> là số sp làm liền một lần chuẩn bị. Ở màn này, mỗi lô sản xuất mất một lần chuẩn bị ở mỗi công đoạn, kể cả khi vẫn cùng một mã hàng, ví dụ vì phải lấy vật tư, đặt đồ gá và kiểm tra chiếc đầu. <b>Lô chuyển</b> là số sp chuyển sang công đoạn sau một lần. Hai loại lô không nhất thiết bằng nhau: có thể làm liền 10 sp với một lần chuẩn bị mà vẫn chuyển từng chiếc. Cách này gọi là tách lô (lot splitting).</p><p>Lô sản xuất nhỏ làm tăng số lần chuẩn bị. Lô chuyển nhỏ giúp các công đoạn gối đầu nhau, nên khách nhận hàng sớm hơn. Muốn lô sản xuất cũng nhỏ thì phải rút thời gian chuẩn bị bằng SMED (màn 7).</p><p><b>Hiệu suất dòng chảy</b> = thời gian gia công thật của một sp ÷ thời gian sp đó nằm trong xưởng. Ở đây cả 10 sp được đưa vào từ phút 0, nên kể cả lô 1 thì sp cuối vẫn phải chờ khá lâu.</p><p class="note">Mô hình đơn giản: một máy mỗi công đoạn, chuẩn bị chỉ bắt đầu khi sp đầu của lô tới trạm, không tính thời gian vận chuyển, không có biến động.</p>',
  talk:['Mã hàng nào ở xưởng mình đang chạy lô lớn nhất? Lý do thật sự là gì?','Nếu giảm cỡ lô một nửa thì cần cải tiến gì trước?','Lỗi chất lượng gần nhất được phát hiện sau bao nhiêu sản phẩm?'],
@@ -1737,7 +1790,7 @@ function makeQ4(){
   const cfg=()=>({pb:d.pb,tb:d.x?Math.min(d.tb,d.pb):d.pb,su:d.su?2:0,sl:!!d.sl});
   const key=c=>c.pb+'|'+c.tb+'|'+(c.su?1:0)+'|'+(c.sl?1:0);
   d.tab=d.tab||'main';
-  ctx.body.innerHTML='<div class="chips chtabs" id="b4T"><button class="chip" data-tab="main">Nhiệm vụ chính</button><button class="chip" data-tab="q">Thử thách: lỗi chất lượng</button></div><div id="b4main"><div class="two"><div class="box"><div class="lab">Cỡ lô</div>'+
+  ctx.body.innerHTML='<div class="chips chtabs" id="b4T"><button class="chip" data-tab="main">Nhiệm vụ chính</button><button class="chip" data-tab="q">Thử thách: lỗi chất lượng</button><button class="chip" data-tab="pen">Lật xu: tự tay chơi</button></div><div id="b4main"><div class="two"><div class="box"><div class="lab">Cỡ lô</div>'+
    '<label class="sl"><span>Lô sản xuất</span><b id="b4pv"></b><input type="range" min="1" max="10" step="1" id="b4p" aria-label="Lô sản xuất"></label>'+
    '<label class="tog"><input type="checkbox" id="b4x"> Tách lô chuyển khỏi lô sản xuất</label>'+
    '<label class="sl" id="b4tl"><span>Lô chuyển</span><b id="b4tv"></b><input type="range" min="1" max="10" step="1" id="b4t" aria-label="Lô chuyển"></label>'+
@@ -1745,11 +1798,11 @@ function makeQ4(){
    '<div class="btns" style="margin-top:8px"><button class="btn pri" id="b4run">Chạy đơn hàng</button></div></div>'+
    '<div class="kpis k3"><div class="kpi"><span>Chiếc đầu tới khách</span><b id="b4f">–</b> <small>phút</small></div><div class="kpi"><span>Cả đơn xong</span><b id="b4tt">–</b> <small>phút</small></div><div class="kpi"><span>Lead time TB mỗi sp</span><b id="b4lt">–</b> <small>phút</small></div><div class="kpi"><span>Số lần chuẩn bị</span><b id="b4k">–</b></div><div class="kpi"><span>Chờ TB mỗi sp</span><b id="b4wt">–</b> <small>phút</small></div><div class="kpi"><span>Hiệu suất dòng chảy</span><b id="b4fe">–</b></div></div></div>'+
    '<div class="box" style="margin-top:12px"><div class="lab">Biểu đồ thời gian (mỗi ô là một lô chuyển, màu đổi theo lô sản xuất, phần gạch là chuẩn bị)</div><div class="gantt" id="b4g"></div><div class="gaxis" id="b4ax"></div></div>'+
-   '<div class="box" style="margin-top:12px"><div class="lab" id="b4cl"></div><canvas id="b4c" style="height:180px"></canvas><p class="note" id="b4cn"></p></div>'+
-   '<div class="box" style="margin-top:12px"><div class="lab">Các cách đã thử</div><div id="b4h" class="note scroll">Chưa chạy lần nào</div></div><div id="b4q"></div></div><div id="b4qc"></div>';
+   '<div class="box" style="margin-top:12px"><div class="lab" id="b4cl"></div><canvas id="b4c" style="height:180px"></canvas><p class="note" id="b4cn"></p></div><div class="box" style="margin-top:12px" id="b4E"></div>'+
+   '<div class="box" style="margin-top:12px"><div class="lab">Các cách đã thử</div><div id="b4h" class="note scroll">Chưa chạy lần nào</div></div><div id="b4q"></div></div><div id="b4qc"></div><div id="b4pen"></div>';
   const $=id=>ctx.body.querySelector('#'+id);
-  mountQ(ctx,$('b4qc'));
-  const showTab=()=>{ctx.body.querySelectorAll('#b4T [data-tab]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.tab===d.tab));$('b4main').style.display=d.tab==='main'?'':'none';$('b4qc').style.display=d.tab==='q'?'':'none';if(d.tab==='main')curve()};
+  mountQ(ctx,$('b4qc'));const stopPen=mountPenny(ctx,$('b4pen'));
+  const showTab=()=>{ctx.body.querySelectorAll('#b4T [data-tab]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.tab===d.tab));$('b4main').style.display=d.tab==='main'?'':'none';$('b4qc').style.display=d.tab==='q'?'':'none';$('b4pen').style.display=d.tab==='pen'?'':'none';if(d.tab==='main')curve()};
   $('b4T').addEventListener('click',e=>{const b=e.target.closest('[data-tab]');if(!b)return;d.tab=b.dataset.tab;ctx.save();ctx.hideDebrief();showTab()});showTab();
   const sync=()=>{if(d.tb>d.pb)d.tb=d.pb;$('b4p').value=d.pb;$('b4pv').textContent=d.pb+' sp';$('b4x').checked=d.x;$('b4t').max=d.pb;$('b4t').value=Math.min(d.tb,d.pb);$('b4tv').textContent=(d.x?Math.min(d.tb,d.pb):d.pb)+' sp';$('b4tl').style.display=d.x?'':'none';$('b4s').checked=d.su;$('b4w').checked=d.sl};
   const ax=()=>{const a=[];for(let v=0;v<=SCALE;v+=10)a.push(v);$('b4ax').innerHTML=a.map(v=>'<span style="left:'+(v/SCALE*100)+'%">'+v+'</span>').join('')};
@@ -1762,7 +1815,20 @@ function makeQ4(){
    $('b4cl').textContent='Cỡ lô và thời gian giao hàng'+(su?', có chuẩn bị 2 phút':', không chuẩn bị')+(sl?', Uốn chậm':'');
    H.line($('b4c'),180,[{h:A,c:'--ink',label:'Cả đơn'},{h:L,c:'--blue',label:'Lead time'},{h:F,c:'--yel',label:'Chiếc đầu'},{h:S,c:'--push',label:'Tách lô',dash:[6,4]}],{xmax:9,xlab:[0,1,2,3,4,5,6,7,8,9].map(i=>[i,String(i+1)])});
    const mn=Math.min(...A),best=A.map((v,i)=>v===mn?i+1:0).filter(Boolean);
+   eoq();
    $('b4cn').innerHTML='Trục ngang là cỡ lô từ 1 đến 10. Ba đường đầu là khi lô chuyển bằng lô sản xuất. Đường cam "Tách lô" là cả đơn khi giữ lô sản xuất 10 sp (chỉ chuẩn bị một lần) và chuyển theo lô ở trục ngang. '+(su?'Cả đơn xong sớm nhất ở phút '+mn+' với lô '+best.join(', ')+', còn tách lô với lô chuyển 1 chỉ mất '+S[0]+' phút.':'Không có chuẩn bị thì lô càng nhỏ càng tốt.')}
+  /* cỡ lô kinh tế: chi phí chuẩn bị giảm khi lô lớn, chi phí giữ hàng tăng khi lô lớn */
+  function eoq(){const el=$('b4E');if(!el)return;if(d.eS==null)d.eS=50;if(d.eH==null)d.eH=2;const sl=!!d.sl,A=[],B=[],T=[],f=v=>H.fmt(v,0)+' nghìn đ',fh=v=>H.fmt(v,1)+' nghìn đ';
+   if(!$('b4eS'))el.innerHTML='<div class="lab">Cỡ lô kinh tế: chuẩn bị nhiều lần hay giữ nhiều hàng</div><p class="note">Luôn có 2 phút chuẩn bị mỗi lô ở mỗi công đoạn, lô chuyển bằng lô sản xuất. Chi phí chuẩn bị = số lần chuẩn bị × chi phí một lần. Chi phí giữ hàng = tổng số phút 10 sp nằm trong xưởng × chi phí giữ một sp mỗi phút.</p>'+
+    '<label class="sl"><span>Chi phí một lần chuẩn bị</span><b id="b4eSv"></b><input type="range" id="b4eS" min="0" max="150" step="5" value="'+d.eS+'" aria-label="Chi phí một lần chuẩn bị"></label>'+
+    '<label class="sl"><span>Chi phí giữ một sp mỗi phút</span><b id="b4eHv"></b><input type="range" id="b4eH" min="0" max="10" step="0.5" value="'+d.eH+'" aria-label="Chi phí giữ một sp mỗi phút"></label>'+
+    '<canvas id="b4ec" style="height:180px"></canvas><p class="note" id="b4en"></p>'+
+    H.lesson(['Kéo chi phí một lần chuẩn bị xuống thấp, như khi làm SMED ở màn 7, thì cỡ lô có chi phí thấp nhất nhỏ dần. Đó là lý do Lean coi giảm thời gian chuẩn bị là điều kiện để làm lô nhỏ.','Công thức cỡ lô kinh tế cổ điển giữ thời gian chuẩn bị cố định và chỉ đi tìm điểm cân bằng. Lean làm ngược lại: giảm chính chi phí chuẩn bị để điểm cân bằng dịch về lô nhỏ.']);
+   for(let b=1;b<=10;b++){const p=plan(b,b,2,sl),cs=p.setups*d.eS,ch=d.eH*p.lt*N;A.push(cs);B.push(ch);T.push(cs+ch)}
+   const mn=Math.min(...T),bb=T.indexOf(mn)+1;$('b4eSv').textContent=f(d.eS);$('b4eHv').textContent=fh(d.eH);
+   $('b4en').innerHTML='Cỡ lô có tổng chi phí thấp nhất là <b>'+bb+' sp</b>, tổng '+f(mn)+' (chuẩn bị '+f(A[bb-1])+', giữ hàng '+f(B[bb-1])+'). Lô 1 tốn '+f(T[0])+', lô 10 tốn '+f(T[9])+'.';
+   const mx=Math.max(...T);H.line($('b4ec'),180,[{h:T,c:'--ink',label:'Tổng'},{h:A,c:'--push',label:'Chuẩn bị',dash:[6,4]},{h:B,c:'--blue',label:'Giữ hàng',dash:[2,3]}],{xmax:9,xlab:[0,1,2,3,4,5,6,7,8,9].map(i=>[i,String(i+1)]),ymax:Math.ceil(mx/50)*50||50})}
+  ctx.body.addEventListener('input',e=>{const t=e.target;if(t.id==='b4eS'){d.eS=+t.value;ctx.save();eoq()}else if(t.id==='b4eH'){d.eH=+t.value;ctx.save();eoq()}});
   function hist(){const rows=Object.entries(d.tried).sort((a,b)=>a[0].localeCompare(b[0],'en',{numeric:true}));
    $('b4h').innerHTML=rows.length?'<table class="tbl"><thead><tr><th>Lô sx</th><th>Lô chuyển</th><th>Chuẩn bị</th><th>Uốn</th><th>Chiếc đầu</th><th>Cả đơn</th><th>Lead time TB</th><th>Số lần chuẩn bị</th></tr></thead><tbody>'+rows.map(([k,v])=>{const [pb,tb,su,sl]=k.split('|');return '<tr><td>'+pb+'</td><td>'+tb+'</td><td>'+(su==='1'?'2 phút':'không')+'</td><td>'+(sl==='1'?'2 ph/sp':'1 ph/sp')+'</td><td>'+v.f+' ph</td><td>'+v.t+' ph</td><td>'+H.fmt(v.lt)+' ph</td><td>'+v.k+'</td></tr>'}).join('')+'</tbody></table>':'Chưa chạy lần nào'}
   const optSame=()=>Math.min(...[1,2,3,4,5,6,7,8,9,10].map(b=>plan(b,b,2,false).total));
@@ -1797,7 +1863,7 @@ function makeQ4(){
   $('b4run').addEventListener('click',run);
   sync();ax();hist();curve();{const c=cfg();render(plan(c.pb,c.tb,c.su,c.sl),0)}if(Object.keys(d.tried).length)quiz();
   const ro=new ResizeObserver(curve);ro.observe($('b4c'));
-  return ()=>{cancelAnimationFrame(anim);ro.disconnect()};
+  return ()=>{cancelAnimationFrame(anim);ro.disconnect();stopPen()};
  }};
 })();
 
