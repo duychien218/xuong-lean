@@ -12,7 +12,7 @@
 --bg:light-dark(#f2f1ec,#111418);--ink:light-dark(#17202b,#e8ebee);--mut:light-dark(#566170,#9da7b2);
 --card:light-dark(#fff,#1a1f25);--line:light-dark(#d8d6ce,#2d343c);
 --band:light-dark(#1d4f91,#173866);--blue:light-dark(#1d4f91,#6aa0ee);--soft:light-dark(#e3ecf8,#1c2a3d);
---yel:#ffc61a;--push:light-dark(#c2410c,#ff8a4c);--red:light-dark(#c9302c,#ff6b5e);--idle:light-dark(#b9bec5,#4a525b)}
+--yel:#ffc61a;--push:light-dark(#c2410c,#ff8a4c);--red:light-dark(#c9302c,#ff6b5e);--idle:light-dark(#b9bec5,#4a525b);--green:light-dark(#2f7d4a,#5cc184)}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
 html{scroll-padding-top:72px}
@@ -436,6 +436,16 @@ button.tid{border:0;cursor:pointer;padding:0}.task.sel{background:var(--soft);bo
 .fseg.in,.lleg i.lin{background:var(--blue)}.fseg.out,.lleg i.lout{background:var(--yel)}.fseg.w,.lleg i.lw{background:var(--red)}
 .sqrow{display:flex;flex-wrap:wrap;align-items:center;gap:4px}.sqrow i{font-style:normal;font-size:12px;color:var(--mut)}.sqc{padding:6px 10px;border-radius:8px;border:1px solid var(--line);font-size:13px;font-weight:700;color:#1b1b1b}.sqc.dk{color:#fff}
 /* hết màn 7 */
+/* màn 8 · hộp heijunka, sản lượng, khâu trước, đuổi mục tiêu, mẫu, bảng nhịp */
+.hbxw{overflow-x:auto;margin:6px 0 10px}.hbx{border-collapse:collapse;font-size:12px;min-width:100%}.hbx th{font-weight:600;color:var(--mut);padding:2px 3px;white-space:nowrap}.hbx tbody th{text-align:left;color:var(--ink)}
+.hbx td{padding:2px;text-align:center}.hbc{width:30px;height:30px;border:1.5px dashed var(--line);border-radius:6px;background:var(--card);color:#fff;font-weight:700;cursor:pointer}.hbc.on{background:var(--c);border:1.5px solid var(--c)}
+.hbc:focus-visible{outline:3px solid var(--ink);outline-offset:1px}.tbl tr.hl td{font-weight:700}.btn.hint{outline:3px solid var(--yel);outline-offset:2px}
+.rush{display:flex;flex-wrap:wrap;justify-content:space-between;gap:8px;padding:8px 0;border-top:1px solid var(--line)}.rush .chips{margin:0}
+.slot.gx{background:var(--red);color:#fff}.slot.rsv{outline:2px dashed var(--mut);outline-offset:-4px}.slot.empty.rsv{font-size:10px;width:auto;padding:0 6px}
+.pbg{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:6px;margin:6px 0 10px}.pbc{border:1.5px solid var(--line);border-radius:8px;padding:6px 4px;text-align:center;min-height:54px}.pbc span{display:block;font-size:12px;color:var(--mut)}.pbc b{font-size:20px}
+.pbc.g{background:light-dark(#dff3e4,#1d3a26);border-color:var(--green)}.pbc.p{background:light-dark(#fde2ea,#4a2030);border-color:var(--red)}.pbc.y{background:light-dark(#fff3c4,#3a3218);border-color:var(--yel)}
+@media (max-width:560px){.hbc{width:26px;height:26px}.pbg{grid-template-columns:repeat(4,minmax(0,1fr))}}
+/* hết màn 8 */
 .guide{background:var(--soft);border-radius:10px;padding:10px 12px;font-size:15px;margin:10px 0 0}
 .opsrow{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:4px;margin-bottom:8px}.opc{display:grid;grid-template-columns:1fr;justify-items:center;gap:2px;background:var(--bg);border-radius:8px;padding:4px 2px;font-size:12px}.opc.off{opacity:.45}.opc b{font-size:16px}.opc button{width:100%;min-height:34px;border-radius:6px;border:1px solid var(--line);background:var(--card);font-weight:800;font-size:16px}.opc button:disabled{opacity:.35}
 .kpi b.bad{color:var(--red)}
@@ -2934,22 +2944,76 @@ LV[8]=(()=>{
  const clk=m=>String(7+Math.floor(m/60)).padStart(2,'0')+':'+String(Math.round(m%60)).padStart(2,'0');
  const fm=x=>H.fmt(x,2),pc=x=>H.fmt(x*100,1)+'%',opTxt=o=>'A '+o.A+', B '+o.B+', C '+o.C;
  const RT=['Vòng 1: Nhu cầu đều (hướng dẫn)','Vòng 2: Nhu cầu không đều'];
+  /* ===== thư viện các thử thách mở rộng màn 8 ===== */
+  /* 1. Hộp heijunka: 144 sp/ca (A 72, B 36, C 24, D 12), thùng 12 sp, nhịp lấy hàng 40 phút, 12 cột */
+  const BX={sh:480,dem:{A:72,B:36,C:24,D:12},pack:12,P:['A','B','C','D'],trip:8};
+  const bxCnt=()=>{const o={};BX.P.forEach(p=>o[p]=BX.dem[p]/BX.pack);return o};
+  /* khâu sau lấy hàng đều theo phút; mỗi thùng giao xong cuối cột của nó. Tồn siêu thị tối thiểu = thiếu hụt lớn nhất ngay trước mỗi lần giao */
+  function bxEval(seq,pack){pack=pack||BX.pack;const n=seq.length,pit=BX.sh/n,need={},avg={};let tot=0,atot=0;
+   for(const p of BX.P){let def=0,c=0;for(let k=0;k<=n;k++){const T=k*pit,cons=BX.dem[p]*T/BX.sh;def=Math.max(def,cons-pack*c);if(k<n&&seq[k]===p)c++}need[p]=Math.max(0,Math.ceil(def-1e-9));
+    /* tồn trung bình: tồn đầu + giao - dùng, tích phân theo thời gian */
+    let area=0;c=0;for(let k=0;k<n;k++){const t0=k*pit,t1=t0+pit,s0=need[p]+pack*c-BX.dem[p]*t0/BX.sh,s1=need[p]+pack*c-BX.dem[p]*t1/BX.sh;area+=(s0+s1)/2*pit;if(seq[k]===p)c++}
+    avg[p]=area/BX.sh;tot+=need[p];atot+=avg[p]}
+   return {need,avg,tot,atot,pit}}
+  const BXLOT='AAAAAABBBCCD'.split('');
+  /* bảng so cỡ thùng: nhịp = takt × số sp mỗi thùng */
+  const bxPitch=pk=>{const takt=BX.sh/144,pit=takt*pk,n=BX.sh/pit;return {pk,pit,n,load:n*BX.trip/BX.sh}};
+  /* 2. San bằng sản lượng: 10 ngày, năng lực ca chính 100 sp/ngày */
+  const VD=[80,125,95,140,70,110,130,60,100,90],VCAP=100,VC={h:1,ot:6,idle:3};
+  function volEval(R,S0){let s=S0,hold=0,bo=0,boDays=0,ot=0,idle=0;const st=[],pr=[];
+   for(const dm of VD){const p=R;pr.push(p);s+=p-dm;if(s<0){bo+=-s;boDays++}hold+=Math.max(0,s);st.push(s);ot+=Math.max(0,p-VCAP);idle+=Math.max(0,VCAP-p)}
+   const back=s>=S0;return {st,pr,hold,bo,boDays,ot,idle,end:s,back,cost:hold*VC.h+ot*VC.ot+idle*VC.idle+bo*20,avg:hold/VD.length}}
+  function chaseEval(){let ot=0,idle=0;VD.forEach(dm=>{ot+=Math.max(0,dm-VCAP);idle+=Math.max(0,VCAP-dm)});return {ot,idle,cost:ot*VC.ot+idle*VC.idle}}
+  const volBest=(()=>{let b=null;for(let R=90;R<=110;R++)for(let S=0;S<=120;S+=5){const r=volEval(R,S);if(r.bo||!r.back)continue;if(!b||r.cost<b.cost)b={...r,R,S}}return b})();
+  /* 3. Khâu trước: linh kiện X (A dùng 2, B dùng 1). Tuần 5 ngày × 8 giờ, mỗi giờ lắp 6 sp */
+  const UPS={wk:{n:'Theo lô cả tuần',h:h=>h<20?'A':h<30?'B':'C'},dy:{n:'Theo lô mỗi ngày',h:h=>{const k=h%8;return k<4?'A':k<6?'B':'C'}},lv:{n:'San bằng mỗi giờ',h:()=>'M'}};
+  const upX=p=>p==='A'?12:p==='B'?6:p==='C'?0:7.5;/* M: 3 A + 1,5 B + 1,5 C mỗi giờ */
+  const upDem=k=>Array.from({length:40},(_,h)=>upX(UPS[k].h(h)));
+  /* nhà cung cấp làm theo kanban: mỗi giờ làm tối đa c, bù về mức đệm B; thiếu là dừng chuyền lắp */
+  function upEval(k,c,B){const dm=upDem(k);let inv=B,short=0,area=0,maxMake=0;
+   for(const x of dm){const mk=Math.min(c,Math.max(0,x+B-inv));inv+=mk-x;if(inv<0){short+=-inv;inv=0}area+=inv;maxMake=Math.max(maxMake,mk)}
+   return {dm,short,avg:area/dm.length,end:inv,back:inv>=B-1e-9,cost:c*8+area/dm.length*1}}
+  const upMinB=(k,c)=>{for(let B=0;B<=200;B++){const r=upEval(k,c,B);if(!r.short&&r.back)return B}return null};
+  const upBest=k=>{let b=null;for(let c=6;c<=14;c+=0.5){const B=upMinB(k,c);if(B===null)continue;const r=upEval(k,c,B);if(!b||r.cost<b.cost-1e-9)b={c,B,...r}}return b};
+  /* 4. Đuổi mục tiêu: 5 mã, 12 sp: A 5, B 3, C 2, D 1, E 1 */
+  const GC={A:5,B:3,C:2,D:1,E:1},GP=['A','B','C','D','E'],GQ=12;
+  function gcDev(seq){let tot=0,mx=0;const x={};GP.forEach(p=>x[p]=0);const rows=[];
+   seq.forEach((p,i)=>{x[p]++;const k=i+1;let s=0;GP.forEach(q=>{const e=x[q]-k*GC[q]/GQ;s+=e*e;mx=Math.max(mx,Math.abs(e))});tot+=s;rows.push(s)});return {tot,mx,rows}}
+  /* phương pháp đuổi mục tiêu của Toyota (Monden): mỗi bước chọn mã làm tổng bình phương độ lệch nhỏ nhất */
+  function gcNext(seq){const x={};GP.forEach(p=>x[p]=0);seq.forEach(p=>x[p]++);const k=seq.length+1;let b=null,bv=1e9;
+   for(const p of GP){if(x[p]>=GC[p])continue;let s=0;GP.forEach(q=>{const e=x[q]+(q===p?1:0)-k*GC[q]/GQ;s+=e*e});if(s<bv-1e-9){bv=s;b=p}}return b}
+  const gcSeq=()=>{const s=[];while(s.length<GQ)s.push(gcNext(s));return s};
+  const GCLOT='AAAAABBBCCDE'.split('');
+  /* 5. Lịch theo mẫu: 12 ô 40 phút, cần 10 sp thường; ô dự phòng ở cuối ca; 3 đơn gấp */
+  const RUSH=[{id:'r1',n:'Đơn mẫu cho khách mới',at:'08:30',due:'15:00 hôm nay',dd:'d'},{id:'r2',n:'Hàng thay thế cho lô bị lỗi',at:'10:00',due:'11:30 hôm nay',dd:'e'},{id:'r3',n:'Đơn bổ sung của đại lý',at:'13:00',due:'sáng mai',dd:'n'}];
+  /* dd: e = gấp trong vài giờ, d = cuối ngày, n = hôm sau */
+  function patEval(res,ch){let chen=0,used=0,late=0;const out=[];
+   RUSH.forEach(r=>{const c=ch[r.id];if(c==='in'){chen++;out.push('ok')}else if(c==='rs'){used++;const ok=r.dd!=='e';if(!ok)late++;out.push(ok?'ok':'late')}else if(c==='tm'){const ok=r.dd==='n';if(!ok)late++;out.push(ok?'ok':'late')}else out.push('')});
+   const over=Math.max(0,used-res);/* không đủ ô dự phòng thì phải chen */
+   chen+=over;used-=over;const made=12-res-chen,short=Math.max(0,10-made),extra=Math.max(0,made-10),idle=res-used;
+   return {chen,used,made,short,extra,idle,late,co:chen*2,out,over}}
+  /* 6. Bảng theo dõi nhịp: 12 nhịp × 12 sp; sự cố kéo dài (-3 sp mỗi nhịp tới khi kéo andon) và sự cố ngắn (-2 sp một nhịp); kéo andon mất 1 sp */
+  function pbScen(seed){const r=H.rng(seed),ks=[1,2,3,4,5,6,7,8,9,10,11];const pick=()=>ks.splice(Math.floor(r()*ks.length),1)[0];
+   const per=[pick(),pick()].sort((a,b)=>a-b),one=[pick(),pick(),pick()].sort((a,b)=>a-b);return {per,one}}
+  function pbOut(sc,and){/* and[k]=true: kéo andon đầu nhịp k */let act=0;const o=[];const st=new Set(sc.per);let on=0;
+   for(let k=0;k<12;k++){let x=12;if(and[k]){x-=1;on=0}if(st.has(k))on++;x-=on*3;if(sc.one.includes(k))x-=2;o.push(Math.max(0,x))}return o}
+  function pbBest(sc){let b=-1;for(let m=0;m<4096;m++){const a=[];for(let k=0;k<12;k++)a.push(!!(m>>k&1));const t=pbOut(sc,a).reduce((s,x)=>s+x,0);if(t>b)b=t}return b}
  return {evalDays,plan,minOpen,minOpenAll,epei,best2,DAYS,STAR2,valid,
- goal:'<p>Mỗi ngày khách cần 6 sp A, 3 sp B và 3 sp C. Mỗi ô là 40 phút: làm 1 sp mất 30 phút, đổi mã hàng mất 10 phút (đã làm SMED) hoặc 25 phút (chưa làm). <b>Vòng 1</b> là hướng dẫn: khách lấy hàng đều theo nhịp. <b>Vòng 2</b>: thứ tự khách lấy đổi theo từng ngày. Bạn lên một lịch sản xuất và chọn tồn đầu kỳ cho mỗi mã, rồi chạy thử với 6 kiểu đơn khác nhau để vừa giao đúng hạn, vừa không tăng ca, vừa giữ ít tồn kho.</p>',
+ goal:'<p>Mỗi ngày khách cần 6 sp A, 3 sp B và 3 sp C. Mỗi ô là 40 phút: làm 1 sp mất 30 phút, đổi mã hàng mất 10 phút (đã làm SMED) hoặc 25 phút (chưa làm). <b>Vòng 1</b> là hướng dẫn: khách lấy hàng đều theo nhịp. <b>Vòng 2</b>: thứ tự khách lấy đổi theo từng ngày. Bạn lên một lịch sản xuất và chọn tồn đầu kỳ cho mỗi mã, rồi chạy thử với 6 kiểu đơn khác nhau để vừa giao đúng hạn, vừa không tăng ca, vừa giữ ít tồn kho.</p><p>Có thêm 6 thử thách: xếp hộp heijunka, san bằng sản lượng theo tuần, nhìn từ nhà cung cấp, cách Toyota xếp nhiều mã, lịch theo mẫu lặp lại với đơn gấp, bảng theo dõi nhịp trong ca.</p>',
  stars:['Vòng 2: không tăng ca và giao đúng hạn ít nhất 90%','Vòng 2: giao đúng hạn 100%, không tăng ca, tồn kho trung bình tối đa '+H.fmt(STAR2.inv2,2)+' sp','Vòng 2: giao đúng hạn 100%, không tăng ca, tồn kho trung bình tối đa '+H.fmt(STAR2.inv3,2)+' sp'],
- know:'<p><b>Heijunka</b> là san bằng sản xuất cả về số lượng lẫn chủng loại. Thay vì chạy hết A rồi tới B rồi tới C, nhà máy trộn các mã theo một nhịp đều, ví dụ A B A C lặp lại.</p><p>Heijunka không phải là làm theo đúng thứ tự từng đơn của khách. Khi đơn đổi từng ngày, lịch sản xuất vẫn giữ nhịp đều theo tỷ lệ nhu cầu, còn một ít <b>tồn kho có kiểm soát</b> (siêu thị thành phẩm) hấp thụ phần lệch. Mục tiêu là lượng tồn tối thiểu cần thiết, không phải bằng không.</p><p><b>EPEI</b> (Every Part Every Interval) là khoảng thời gian để mọi mã được làm lại một lượt. Chạy theo lô thì EPEI là cả ngày, trộn ABAC thì khoảng 160 phút. EPEI càng ngắn thì mỗi mã được bổ sung càng thường xuyên và tồn kho chu kỳ càng thấp. Muốn vậy phải đổi mã nhiều lần, nên cần SMED (màn 7).</p><p><b>Phát hành theo nhịp</b>: mỗi 40 phút mới đưa một lệnh xuống máy. <b>Sản xuất liên tục</b>: máy rảnh là làm tiếp. Làm sớm thì hàng nằm kho lâu hơn.</p><p>Dụng cụ thường dùng là <b>hộp heijunka</b>: một tủ nhiều ngăn theo khung giờ, mỗi ngăn chứa thẻ kanban của mã cần làm trong khung giờ đó.</p>',
+ know:'<p><b>Heijunka</b> là san bằng sản xuất cả về số lượng lẫn chủng loại. Thay vì chạy hết A rồi tới B rồi tới C, nhà máy trộn các mã theo một nhịp đều, ví dụ A B A C lặp lại.</p><p>Heijunka không phải là làm theo đúng thứ tự từng đơn của khách. Khi đơn đổi từng ngày, lịch sản xuất vẫn giữ nhịp đều theo tỷ lệ nhu cầu, còn một ít <b>tồn kho có kiểm soát</b> (siêu thị thành phẩm) hấp thụ phần lệch. Mục tiêu là lượng tồn tối thiểu cần thiết, không phải bằng không.</p><p><b>EPEI</b> (Every Part Every Interval) là khoảng thời gian để mọi mã được làm lại một lượt. Chạy theo lô thì EPEI là cả ngày, trộn ABAC thì khoảng 160 phút. EPEI càng ngắn thì mỗi mã được bổ sung càng thường xuyên và tồn kho chu kỳ càng thấp. Muốn vậy phải đổi mã nhiều lần, nên cần SMED (màn 7).</p><p><b>Phát hành theo nhịp</b>: mỗi 40 phút mới đưa một lệnh xuống máy. <b>Sản xuất liên tục</b>: máy rảnh là làm tiếp. Làm sớm thì hàng nằm kho lâu hơn.</p><p>Dụng cụ thường dùng là <b>hộp heijunka</b>: một tủ nhiều ngăn theo khung giờ, mỗi ngăn chứa thẻ kanban của mã cần làm trong khung giờ đó.</p><p><b>Nhịp lấy hàng (pitch)</b> = takt × số sp mỗi thùng. Người cấp hàng lấy thẻ ở hộp đúng nhịp, nên cột nào trễ là thấy ngay ở lần lấy sau.</p><p><b>San bằng sản lượng</b>: làm một lượng cố định mỗi ngày bằng nhu cầu trung bình, kho thành phẩm hấp thụ dao động của đơn. <b>San bằng chủng loại</b>: trộn các mã theo tỷ lệ trong từng khung giờ. Lắp ráp cuối san bằng thì nhu cầu linh kiện ở các khâu trước cũng đều.</p><p><b>Đuổi mục tiêu (goal chasing)</b> là cách Toyota xếp nhiều mã: mỗi bước chọn mã làm tổng bình phương độ lệch giữa số đã dùng và số lý tưởng nhỏ nhất. <b>Bảng theo dõi nhịp</b> tô xanh khi đạt, hồng khi thiếu, vàng khi dư, để gọi hỗ trợ ngay trong ca.</p><p class="note"><b>Nguồn tham khảo:</b> Lean Enterprise Institute, Lean Lexicon (hộp heijunka, heijunka); Fabrico, bài về lấy hàng theo nhịp và hộp heijunka; systems2win, hướng dẫn heijunka và bảng nhịp; KanbanBox, heijunka và sequencer; Y. Monden, Toyota Production System (phương pháp đuổi mục tiêu); luận văn Iowa State University 1994 về xếp thứ tự nhiều mã.</p>',
  talk:['Đơn hàng của khách đến đều hay dồn vào cuối tháng? Sản xuất của mình có chạy theo từng đợt đó không?','Mỗi mã cần giữ bao nhiêu hàng ở siêu thị thành phẩm để hấp thụ biến động?','EPEI hiện tại của chuyền mình là bao lâu? Muốn rút ngắn thì phải đổi mã nhanh tới mức nào?'],
  mount(ctx){
   const d=ctx.data;if(d.v!==2){for(const k of Object.keys(d))delete d[k];d.v=2}
   d.r=d.r||1;d.c=d.c||{1:{seq:[],co:10,rel:'pace'},2:{seq:[],co:10,rel:'pace',op:{A:0,B:0,C:0}}};
-  ctx.body.innerHTML='<div class="chips chtabs" id="hjR" role="tablist"></div>'+
+  ctx.body.innerHTML='<div class="chips chtabs" id="hjM" role="tablist" aria-label="Thử thách"></div><div id="hjMain"><div class="chips chtabs" id="hjR" role="tablist"></div>'+
    '<div class="box"><div class="lab" id="hjDl"></div><div id="hjD"></div><div class="lab" style="margin-top:12px">Lịch sản xuất của bạn <span class="note">(chạm hai ô đã xếp để đổi chỗ)</span></div><div class="slots" id="hjS"></div>'+
    '<div class="btns" style="margin-top:10px"><span class="lab" style="margin:0;align-self:center">Thêm vào ô kế tiếp:</span>'+P.map(p=>'<button class="btn pbtn" data-p="'+p+'"><span class="pdot" style="background:var('+PC[p]+')"></span>'+p+' <small id="hjc'+p+'"></small></button>').join('')+'<button class="btn" id="hjU">Lùi một ô</button><button class="btn" id="hjLot">Mẫu chạy theo lô</button><button class="btn" id="hjClr">Xóa hết</button></div>'+
    '<div class="lab" style="margin-top:12px">Thời gian đổi mã hàng</div><div class="chips"><button class="chip" data-co="10">10 phút (đã làm SMED)</button><button class="chip" data-co="25">25 phút (chưa làm SMED)</button></div>'+
    '<div class="lab" style="margin-top:12px">Cách đưa lệnh xuống máy</div><div class="chips"><button class="chip" data-rel="pace">Theo nhịp 40 phút</button><button class="chip" data-rel="cont">Liên tục khi máy rảnh</button></div>'+
    '<div id="hjO"></div><div class="btns" style="margin-top:12px"><button class="btn pri" id="hjRun">Chạy ca</button></div></div>'+
    '<div class="kpis" id="hjK"></div>'+
-   '<div class="box"><div class="lab">Lịch máy trong ca (07:00 tới 15:00, nét đứt là hết ca)</div><div class="wleg"><span><i class="kf"></i>Làm hàng</span><span><i class="kd" style="border-radius:2px"></i>Đổi mã</span><span><i class="ke"></i>Máy chờ lệnh</span></div><div class="tl" id="hjT"><p class="note">Chạy ca để xem lịch máy.</p></div></div>';
+   '<div class="box"><div class="lab">Lịch máy trong ca (07:00 tới 15:00, nét đứt là hết ca)</div><div class="wleg"><span><i class="kf"></i>Làm hàng</span><span><i class="kd" style="border-radius:2px"></i>Đổi mã</span><span><i class="ke"></i>Máy chờ lệnh</span></div><div class="tl" id="hjT"><p class="note">Chạy ca để xem lịch máy.</p></div></div></div><div id="hjZ" hidden></div>';
   const $=id=>ctx.body.querySelector('#'+id),C=()=>d.c[d.r];
   let sel=-1,res=null,resKey='';
   const key=()=>JSON.stringify([d.r,C()]);
@@ -2969,7 +3033,7 @@ LV[8]=(()=>{
    const r=res,end='<span'+(r.over?' class="bad"':'')+'>'+clk(r.pl.end)+'</span>';
    $('hjK').innerHTML=(d.r===2?k('Giao đúng hạn',pc(r.otd))+k('Đơn giao trễ',r.late,'/ '+DAYS.length*12)+k('Còn nợ khách lúc 15:00',r.boEnd,'sp'):k('Tồn đầu kỳ tối thiểu',r.op.A+r.op.B+r.op.C,'sp'))+k('Tồn kho trung bình',fm(r.avg),'sp')+(d.r===2?k('Tồn cuối ca',r.endInv,'sp'):'')+k('Số lần đổi mã',r.co)+k('EPEI',Math.round(r.epei),'phút')+k('Làm xong lúc',end)+k('Tăng ca',r.over,'phút');
    const span=Math.max(SH,r.pl.end);$('hjT').innerHTML='<div class="hbar tlb">'+r.pl.seg.map(s=>'<span class="'+(s.k==='run'?'':s.k==='co'?'tco':'tid')+'" title="'+(s.k==='run'?'Làm '+s.p:s.k==='co'?'Đổi mã':'Chờ lệnh')+' '+clk(s.a)+' tới '+clk(s.b)+'" style="width:'+((s.b-s.a)/span*100)+'%'+(s.k==='run'?';background:var('+PC[s.p]+')'+(s.p==='C'?';color:#1b1b1b':''):'')+'">'+(s.k==='run'?s.p:'')+'</span>').join('')+'</div><i class="lim" style="left:'+(SH/span*100)+'%"></i>'}
-  function all(){tabs();demand();slots();kpis()}
+  function mainAll(){tabs();demand();slots();kpis()}
   function stale(){if(resKey!==key())ctx.hideDebrief()}
   function lessons1(r){const c=C(),lot=plan('AAAAAABBBCCC'.split(''),c.co,c.rel),lo=minOpen(lot,EVEN),lr=evalDays('AAAAAABBBCCC'.split(''),c.co,c.rel,lo,[EVEN]);
    return ['Tồn đầu kỳ tối thiểu cho lịch này là '+opTxt(r.op)+'. Đó là số hàng phải có sẵn lúc 07:00 để khách không phải chờ, chưa phải hàng dự phòng cho biến động.',
@@ -3001,6 +3065,141 @@ LV[8]=(()=>{
    if(tg.closest('#hjClr')){c.seq=[];sel=-1;ctx.save();stale();all();return}
    if(tg.closest('#hjLot')){c.seq='AAAAAABBBCCC'.split('');sel=-1;ctx.save();stale();all();return}
    if(tg.closest('#hjRun')){run();return}});
+  /* ===== các thử thách mở rộng của màn 8, vẽ vào #hjZ ===== */
+  d.x=d.x||{};d.mode=d.mode||'main';d.xst=d.xst||{};const Z=()=>$('hjZ'),xs=id=>(d.x[id]=d.x[id]||{});
+  const MODES=[['main','2 vòng san bằng'],['box','Hộp heijunka'],['vol','Sản lượng theo tuần'],['up','Khâu trước'],['gc','Cách Toyota xếp mã'],['pat','Mẫu lặp lại'],['pb','Theo dõi nhịp']];
+  const setSt=(id,s)=>{if(s>(d.xst[id]||0)){d.xst[id]=s;modes()}ctx.save()};
+  const crit=a=>'<ul class="crit">'+a.map((x,k)=>'<li>'+'★'.repeat(k+1)+' '+x+'</li>').join('')+'</ul>';
+  const kp=(l,v,u,id)=>'<div class="kpi"><span>'+l+'</span><b'+(id?' id="'+id+'"':'')+'>'+v+'</b>'+(u?' <small>'+u+'</small>':'')+'</div>';
+  const PCX={A:'--blue',B:'--push',C:'--yel',D:'--green',E:'--red',M:'--mut'};
+  const sl=(p,extra='')=>'<span class="slot"'+extra+' style="background:var('+(PCX[p]||'--line')+')'+(p==='C'?';color:#1b1b1b':'')+'">'+p+'</span>';
+  const fin=(h,st,items)=>ctx.done(0,'<h3>'+h+'</h3><p class="stars">'+H.stars(st)+'</p>'+H.lesson(items));
+  function modes(){$('hjM').innerHTML=MODES.map(([id,t])=>{const s=d.xst[id]||0;return '<button class="chip" data-ym="'+id+'" aria-pressed="'+(d.mode===id)+'">'+t+(id==='main'?'':' <span class="mini">'+'★'.repeat(s)+'<i>'+'★'.repeat(3-s)+'</i></span>')+'</button>'}).join('')}
+  const P8={};
+  /* 1. Hộp heijunka */
+  const BXN=bxCnt(),BXB=(()=>{let b=null;const rec=(s,c)=>{if(s.length===12){const r=bxEval(s);if(!b||r.tot<b.tot||(r.tot===b.tot&&r.atot<b.atot-1e-9))b={...r,s:s.join('')};return}for(const p of BX.P)if(c[p]<BXN[p]){c[p]++;s.push(p);rec(s,c);s.pop();c[p]--}};rec([],{A:0,B:0,C:0,D:0});return b});
+  let bxBest=null;const bxB=()=>bxBest||(bxBest=BXB());
+  P8.box={render(){const s=xs('box');s.seq=s.seq||Array(12).fill('');const full=s.seq.every(x=>x),cnt=p=>s.seq.filter(x=>x===p).length,ok=full&&BX.P.every(p=>cnt(p)===BXN[p]);
+    const r=ok?bxEval(s.seq):null,lot=bxEval(BXLOT);
+    let h='<div class="box"><div class="lab">Hộp heijunka và người cấp hàng</div><p>Mỗi ca khách lấy 144 sp: A 72, B 36, C 24, D 12. Takt là 480 ÷ 144 = 3,3 phút. Mỗi thùng chứa 12 sp, nên <b>nhịp lấy hàng</b> là 3,3 × 12 = 40 phút: cứ 40 phút người cấp hàng lấy một thẻ ở cột kế tiếp, mang xuống máy làm một thùng. Hãy xếp 12 thẻ vào hộp (mỗi cột một thẻ: 6 A, 3 B, 2 C, 1 D). Khâu sau dùng hàng đều theo phút, nên mã nào bị dồn về cuối ca thì siêu thị phải giữ sẵn nhiều hàng của mã đó.</p>'+
+     crit(['Xếp đủ 12 thẻ đúng số lượng','Siêu thị cần không quá 25 sp','Đạt mức ít nhất có thể: '+bxB().tot+' sp'])+'</div>';
+    h+='<div class="box"><div class="lab">Hộp heijunka (chạm ô để đặt hoặc bỏ thẻ)</div><div class="hbxw"><table class="hbx"><thead><tr><th></th>'+s.seq.map((_,k)=>'<th>'+clk(k*40)+'</th>').join('')+'<th>Đủ</th></tr></thead><tbody>'+
+     BX.P.map(p=>'<tr><th><span class="pdot" style="background:var('+PCX[p]+')"></span>'+p+'</th>'+s.seq.map((x,k)=>'<td><button class="hbc'+(x===p?' on':'')+'" data-yb="'+k+'" data-yp="'+p+'" aria-label="Cột '+clk(k*40)+', mã '+p+(x===p?', đã có thẻ':'')+'" style="--c:var('+PCX[p]+')">'+(x===p?p:'')+'</button></td>').join('')+'<td class="'+(cnt(p)===BXN[p]?'':'bad')+'">'+cnt(p)+'/'+BXN[p]+'</td></tr>').join('')+'</tbody></table></div>'+
+     '<div class="kpis k3">'+kp('Siêu thị cần giữ sẵn lúc 07:00',r?r.tot:'–','sp')+kp('Tồn siêu thị trung bình',r?H.fmt(r.atot,1):'–','sp')+kp('Xếp theo lô (A A A … D)',lot.tot,'sp')+'</div>'+
+     (r?'<p class="note">Theo mã: '+BX.P.map(p=>p+' '+r.need[p]).join(', ')+' sp.</p>':'')+
+     '<div class="btns"><button class="btn pri" id="bxGo"'+(ok?'':' disabled')+'>Chạy ca</button><button class="btn" id="bxLot">Xếp theo lô</button><button class="btn" id="bxClr">Xóa hết</button></div></div>';
+    h+='<div class="box"><div class="lab">Cỡ thùng quyết định nhịp lấy hàng</div><table class="tbl"><thead><tr><th>Sp mỗi thùng</th><th>Nhịp</th><th>Số chuyến mỗi ca</th><th>Người cấp hàng bận</th></tr></thead><tbody>'+
+     [3,6,12,24].map(k=>{const q=bxPitch(k);return '<tr'+(k===12?' class="hl"':'')+'><td>'+k+'</td><td>'+q.pit+' phút</td><td>'+q.n+'</td><td>'+Math.round(q.load*100)+'%</td></tr>'}).join('')+'</tbody></table><p class="note">Mỗi chuyến đi, lấy thẻ, giao hàng mất '+BX.trip+' phút. Nhịp ngắn thì máy chậm là thấy trong vài chục phút, nhưng người cấp hàng chạy nhiều hơn. Nhịp dài thì có khi nửa ca mới biết đã trễ.</p></div>';
+    Z().innerHTML=h},
+   click(t){const s=xs('box');const c=t.closest('[data-yb]');if(c){const k=+c.dataset.yb,p=c.dataset.yp;s.seq[k]=s.seq[k]===p?'':p;ctx.save();this.render();return true}
+    if(t.closest('#bxLot')){s.seq=BXLOT.slice();ctx.save();this.render();return true}
+    if(t.closest('#bxClr')){s.seq=Array(12).fill('');ctx.save();this.render();return true}
+    if(t.closest('#bxGo')){const r=bxEval(s.seq),B=bxB(),lot=bxEval(BXLOT),st=r.tot<=B.tot?3:r.tot<=25?2:1;setSt('box',st);
+     const late=BX.P.filter(p=>r.need[p]>BX.pack);
+     fin('Siêu thị cần giữ sẵn '+r.tot+' sp',st,['Hộp của bạn cần '+r.tot+' sp ở siêu thị lúc 07:00 ('+BX.P.map(p=>p+' '+r.need[p]).join(', ')+'), tồn trung bình '+H.fmt(r.atot,1)+' sp. Xếp theo lô cần '+lot.tot+' sp. Mức ít nhất là '+B.tot+' sp, ví dụ thứ tự '+B.s.split('').join(' ')+'.',
+      late.length?'Mã '+late.join(', ')+' phải giữ hơn một thùng vì thẻ của nó nằm dồn về cuối ca. Rải thẻ đều thì mỗi thùng về đúng lúc khâu sau sắp dùng hết.':'Không mã nào phải giữ quá một thùng: thẻ được rải đều theo tỷ lệ 6 : 3 : 2 : 1.',
+      'Người cấp hàng lấy thẻ đúng nhịp 40 phút, nên cột nào chưa làm xong là thấy ngay ở lần lấy kế tiếp. Đó là cách hộp heijunka biến lịch sản xuất thành tín hiệu nhìn thấy được.']);return true}}};
+  /* 2. San bằng sản lượng theo tuần */
+  const volLab=()=>{const s=xs('vol');return 'Sản lượng mỗi ngày: <b>'+s.R+'</b> sp · Tồn thành phẩm đầu kỳ: <b>'+s.S+'</b> sp'};
+  function volKpi(){const s=xs('vol'),r=volEval(s.R,s.S),ch=chaseEval();
+   $('voK').innerHTML=kp('Ngày thiếu hàng',r.boDays,'/ 10 ngày')+kp('Tồn thành phẩm trung bình',H.fmt(r.avg,1),'sp')+kp('Tăng ca · người rảnh',r.ot+' · '+r.idle,'sp')+kp('Chi phí 10 ngày',H.fmt(r.cost,0),'đ')+kp('Làm theo đơn',H.fmt(ch.cost,0),'đ, tăng ca '+ch.ot+', rảnh '+ch.idle);
+   $('voL').innerHTML=volLab()+(r.back?'':' · <span class="bad">cuối kỳ còn '+r.end+' sp, ít hơn đầu kỳ</span>');
+   const c=Z().querySelector('#voC');if(c){let cum=s.S;H.line(c,190,[{h:VD,c:'--mut',dash:[4,3],label:'Đơn'},{h:r.pr,c:'--blue',label:'Làm'},{h:r.st,c:'--green',label:'Tồn'}],{xmax:9,ymin:Math.min(0,...r.st),xlab:[[0,'N1'],[4,'N5'],[9,'N10']],ref:0})}}
+  P8.vol={render(){const s=xs('vol');s.R=s.R??110;s.S=s.S??0;
+    Z().innerHTML='<div class="box"><div class="lab">San bằng sản lượng theo tuần</div><p>Đơn 10 ngày tới lên xuống từ 60 tới 140 sp, trung bình 100 sp. Chuyền làm được 100 sp mỗi ngày trong giờ. Làm theo đơn thì ngày cao phải tăng ca (6 đ mỗi sp), ngày thấp người ngồi không vẫn trả lương (3 đ mỗi sp). San bằng là làm một lượng cố định mỗi ngày, để kho thành phẩm hấp thụ phần lệch (1 đ mỗi sp mỗi đêm). Thiếu hàng phạt 20 đ mỗi sp. Cuối kỳ kho phải về ít nhất bằng đầu kỳ.</p>'+
+     crit(['Không ngày nào thiếu hàng, cuối kỳ kho không hụt','Thêm: không tăng ca, không để người rảnh','Đạt chi phí thấp nhất: '+volBest.cost+' đ'])+'<p class="note">Đơn từng ngày: '+VD.join(', ')+' sp.</p></div>'+
+     '<div class="box"><p id="voL"></p><label class="sl"><span>Sản lượng mỗi ngày</span><input type="range" id="voR" min="90" max="110" step="1" value="'+s.R+'"></label><label class="sl"><span>Tồn thành phẩm đầu kỳ</span><input type="range" id="voS" min="0" max="120" step="5" value="'+s.S+'"></label>'+
+     '<canvas id="voC" aria-label="Đơn, sản lượng và tồn kho theo ngày"></canvas><div class="kpis" id="voK"></div><div class="btns"><button class="btn pri" id="voGo">Chốt kế hoạch</button></div></div>';volKpi()},
+   input(t){const s=xs('vol');if(t.id==='voR'){s.R=+t.value;volKpi();ctx.save()}if(t.id==='voS'){s.S=+t.value;volKpi();ctx.save()}},
+   click(t){if(!t.closest('#voGo'))return false;const s=xs('vol'),r=volEval(s.R,s.S),ch=chaseEval(),B=volBest;
+    const st=r.bo||!r.back?0:r.ot||r.idle?1:r.cost<=B.cost?3:2;if(st)setSt('vol',st);
+    fin('Chi phí '+H.fmt(r.cost,0)+' đ, '+(r.boDays?r.boDays+' ngày thiếu hàng':'không thiếu hàng'),st,[
+     'Kế hoạch của bạn: làm '+s.R+' sp mỗi ngày, tồn đầu '+s.S+' sp. Tồn trung bình '+H.fmt(r.avg,1)+' sp, tăng ca '+r.ot+' sp, người rảnh '+r.idle+' sp'+(r.bo?', thiếu tổng '+r.bo+' sp':'')+'.',
+     'Làm theo đơn: tăng ca '+ch.ot+' sp, người rảnh '+ch.idle+' sp, chi phí '+ch.cost+' đ, và chuyền phải đổi nhịp mỗi ngày.',
+     'Tốt nhất: làm '+B.R+' sp mỗi ngày (đúng nhu cầu trung bình) với '+B.S+' sp tồn đầu kỳ, chi phí '+B.cost+' đ. Tồn đầu kỳ chính là phần thiếu hụt cộng dồn lớn nhất của đơn so với nhịp đều.',
+     'San bằng sản lượng giữ cho người, máy và nhà cung cấp chạy một nhịp ổn định. Cái giá là một lượng tồn thành phẩm có tính toán, nhỏ hơn nhiều so với chi phí chạy theo từng đỉnh đơn.']);return true}};
+  /* 3. Ảnh hưởng tới khâu trước */
+  function upKpi(){const s=xs('up'),r=upEval(s.k,s.c,s.B),b=upBest(s.k);
+   $('upL').innerHTML='Lịch lắp ráp: <b>'+UPS[s.k].n+'</b> · Năng lực nhà cung cấp: <b>'+H.fmt(s.c,1)+'</b> linh kiện/giờ · Đệm: <b>'+s.B+'</b>';
+   $('upK').innerHTML=kp('Chuyền lắp thiếu linh kiện',H.fmt(r.short,1),'cái')+kp('Đệm trung bình',H.fmt(r.avg,1),'cái')+kp('Chi phí mỗi giờ',H.fmt(r.cost,1),'đ')+kp('Tốt nhất với lịch này',H.fmt(b.cost,1),'đ, năng lực '+H.fmt(b.c,1)+', đệm '+b.B)+kp('Nhu cầu cao nhất',H.fmt(Math.max(...r.dm),1),'cái/giờ');
+   const c=Z().querySelector('#upC2');if(c)H.line(c,190,[{h:r.dm,c:'--blue',label:'Cần'},{h:r.dm.map(()=>s.c),c:'--red',dash:[5,4],label:'Năng lực'}],{xmax:39,ymax:14,xlab:[[0,'T2'],[8,'T3'],[16,'T4'],[24,'T5'],[32,'T6']]})}
+  P8.up={render(){const s=xs('up');s.k=s.k||'wk';s.c=s.c??9;s.B=s.B??20;
+    Z().innerHTML='<div class="box"><div class="lab">Nhìn từ nhà cung cấp</div><p>Chuyền lắp mỗi tuần làm 120 A, 60 B, 60 C (6 sp mỗi giờ). Linh kiện X: mỗi A dùng 2 cái, mỗi B dùng 1, C không dùng. Trung bình chỉ cần 7,5 X mỗi giờ, nhưng lắp theo lô thì có giờ cần 12, có giờ cần 0. Nhà cung cấp làm theo kanban: mỗi giờ làm tối đa bằng năng lực để bù về mức đệm. Mỗi X năng lực tốn 8 đ mỗi giờ, mỗi X nằm đệm tốn 1 đ. Cuối tuần đệm phải về lại mức ban đầu.</p>'+
+     crit(['Chuyền lắp không thiếu linh kiện','Chi phí không quá 1,1 lần mức tốt nhất của lịch đã chọn','Chọn lịch san bằng và đạt chi phí thấp nhất'])+'</div>'+
+     '<div class="box"><div class="chips">'+Object.keys(UPS).map(k=>'<button class="chip" data-yu="'+k+'" aria-pressed="'+(s.k===k)+'">'+UPS[k].n+'</button>').join('')+'</div><p id="upL"></p>'+
+     '<label class="sl"><span>Năng lực mỗi giờ</span><input type="range" id="upCap" min="6" max="14" step="0.5" value="'+s.c+'"></label><label class="sl"><span>Mức đệm</span><input type="range" id="upBuf" min="0" max="150" step="1" value="'+s.B+'"></label>'+
+     '<canvas id="upC2" aria-label="Nhu cầu linh kiện X mỗi giờ trong tuần"></canvas><div class="kpis" id="upK"></div><div class="btns"><button class="btn pri" id="upGo">Chốt</button></div></div>';upKpi()},
+   input(t){const s=xs('up');if(t.id==='upCap'){s.c=+t.value;upKpi();ctx.save()}if(t.id==='upBuf'){s.B=+t.value;upKpi();ctx.save()}},
+   click(t){const s=xs('up');const u=t.closest('[data-yu]');if(u){s.k=u.dataset.yu;ctx.save();this.render();return true}
+    if(!t.closest('#upGo'))return false;const r=upEval(s.k,s.c,s.B),b=upBest(s.k),all=Object.keys(UPS).map(k=>[k,upBest(k)]);
+    const ok=!r.short&&r.back,st=!ok?0:s.k==='lv'&&r.cost<=b.cost+1e-9?3:r.cost<=1.1*b.cost+1e-9?2:1;if(st)setSt('up',st);
+    fin(ok?'Không thiếu linh kiện, chi phí '+H.fmt(r.cost,1)+' đ mỗi giờ':r.short?'Chuyền lắp thiếu '+H.fmt(r.short,1)+' linh kiện':'Cuối tuần đệm chỉ còn '+H.fmt(r.end,1),st,[
+     'Lịch '+UPS[s.k].n.toLowerCase()+': nhu cầu X từ '+H.fmt(Math.min(...r.dm),1)+' tới '+H.fmt(Math.max(...r.dm),1)+' cái mỗi giờ. Tốt nhất là năng lực '+H.fmt(b.c,1)+' với đệm '+b.B+', chi phí '+H.fmt(b.cost,1)+' đ mỗi giờ.',
+     'So ba lịch ở mức tốt nhất: '+all.map(([k,x])=>UPS[k].n.toLowerCase()+' '+H.fmt(x.cost,1)).join(', ')+'. Cùng số linh kiện mỗi tuần, nhưng lắp theo lô buộc nhà cung cấp giữ năng lực cho giờ đỉnh hoặc giữ đệm lớn.',
+     'Đó là lý do Toyota san bằng ở chuyền lắp cuối: nhu cầu đều truyền ngược lên mọi khâu trước. Lắp theo lô thì dao động bị khuếch đại dần lên phía nhà cung cấp.']);return true}};
+  /* 4. Cách Toyota xếp mã */
+  const gcOpt=gcDev(gcSeq()).tot;
+  P8.gc={render(){const s=xs('gc');s.seq=s.seq||[];const n=p=>s.seq.filter(x=>x===p).length,k=s.seq.length,dv=gcDev(s.seq),nx=k<GQ?gcNext(s.seq):null;
+    let h='<div class="box"><div class="lab">Cách Toyota xếp nhiều mã: đuổi mục tiêu</div><p>Một ca lắp 12 sp gồm 5 mã: A 5, B 3, C 2, D 1, E 1. Sau sp thứ k, mã A lý tưởng đã làm k × 5/12 cái, các mã khác tương tự. Độ lệch là số đã làm trừ số lý tưởng. Mỗi bước, phương pháp đuổi mục tiêu của Toyota chọn mã làm tổng bình phương độ lệch nhỏ nhất. Bạn tự xếp 12 sp, bật gợi ý nếu muốn xem máy chọn gì.</p>'+
+     crit(['Xếp đủ 12 sp, tổng độ lệch nhỏ hơn xếp theo lô','Tổng độ lệch không quá 1,5 lần mức tốt nhất','Đạt mức tốt nhất: '+H.fmt(gcOpt,2)])+'</div>';
+    h+='<div class="box"><div class="lab">Thứ tự của bạn</div><div class="slots">'+Array.from({length:GQ},(_,i)=>s.seq[i]?sl(s.seq[i]):'<span class="slot empty">'+(i+1)+'</span>').join('')+'</div>'+
+     '<div class="btns" style="margin-top:8px">'+GP.map(p=>'<button class="btn pbtn'+(s.hint&&nx===p?' hint':'')+'" data-yg="'+p+'"'+(n(p)>=GC[p]?' disabled':'')+'><span class="pdot" style="background:var('+PCX[p]+')"></span>'+p+' <small>'+n(p)+'/'+GC[p]+'</small></button>').join('')+'</div>'+
+     '<table class="tbl"><thead><tr><th>Mã</th><th>Đã làm</th><th>Lý tưởng sau '+k+' sp</th><th>Lệch</th></tr></thead><tbody>'+GP.map(p=>{const e=n(p)-k*GC[p]/GQ;return '<tr><td>'+p+'</td><td>'+n(p)+'</td><td>'+H.fmt(k*GC[p]/GQ,2)+'</td><td class="'+(Math.abs(e)>=0.75?'bad':'')+'">'+(e>0?'+':'')+H.fmt(e,2)+'</td></tr>'}).join('')+'</tbody></table>'+
+     '<div class="kpis k3">'+kp('Tổng độ lệch tới giờ',H.fmt(dv.tot,2),'')+kp('Lệch lớn nhất',H.fmt(dv.mx,2),'sp')+kp('Xếp theo lô',H.fmt(gcDev(GCLOT).tot,1),'')+'</div>'+
+     '<div class="btns"><button class="btn pri" id="gcGo"'+(k===GQ?'':' disabled')+'>Chốt thứ tự</button><button class="btn" id="gcUndo"'+(k?'':' disabled')+'>Lùi một sp</button><button class="chip" id="gcHint" aria-pressed="'+!!s.hint+'">Gợi ý của Toyota</button><button class="btn" id="gcClr">Xóa hết</button></div>'+(s.hint&&nx?'<p class="note">Bước '+(k+1)+': phương pháp đuổi mục tiêu chọn '+nx+'.</p>':'')+'</div>';
+    Z().innerHTML=h},
+   click(t){const s=xs('gc');const g=t.closest('[data-yg]');if(g&&!g.disabled){s.seq.push(g.dataset.yg);ctx.save();this.render();return true}
+    if(t.closest('#gcUndo')){s.seq.pop();ctx.save();this.render();return true}
+    if(t.closest('#gcClr')){s.seq=[];ctx.save();this.render();return true}
+    if(t.closest('#gcHint')){s.hint=!s.hint;ctx.save();this.render();return true}
+    if(t.closest('#gcGo')){const dv=gcDev(s.seq),lot=gcDev(GCLOT).tot,g2=gcSeq(),st=dv.tot<=gcOpt+1e-6?3:dv.tot<=1.5*gcOpt?2:dv.tot<lot?1:0;if(st)setSt('gc',st);
+     fin('Tổng độ lệch '+H.fmt(dv.tot,2),st,['Thứ tự của bạn: '+s.seq.join(' ')+', lệch lớn nhất '+H.fmt(dv.mx,2)+' sp. Xếp theo lô: tổng độ lệch '+H.fmt(lot,1)+'.',
+      'Phương pháp đuổi mục tiêu cho '+g2.join(' ')+', tổng độ lệch '+H.fmt(gcOpt,2)+'. Với bài này, đó cũng là mức nhỏ nhất trong tất cả các thứ tự.',
+      'Độ lệch nhỏ nghĩa là mỗi mã, và mỗi linh kiện của nó, được dùng gần đều theo thời gian. Toyota áp dụng cùng ý tưởng cho hàng trăm linh kiện, nên chọn mã theo từng bước thay vì tìm hết mọi thứ tự.']);return true}}};
+  /* 5. Lịch theo mẫu lặp lại và đơn gấp */
+  const PAT='AABACAABADAB'.split(''),RK={r1:3,r2:5,r3:9};
+  function patStrip(res,ch){const reg=PAT.slice(0,12-res),cells=reg.map(p=>({p}));
+   RUSH.filter(r=>ch[r.id]==='in').sort((a,b)=>RK[a.id]-RK[b.id]).forEach(r=>cells.splice(RK[r.id],0,{p:'G',r:r.id}));
+   const main=cells.slice(0,12-res),rsv=RUSH.filter(r=>ch[r.id]==='rs').map(r=>({p:'G',r:r.id,rs:1}));while(rsv.length<res)rsv.push({p:'',rs:1});return main.concat(rsv.slice(0,res))}
+  P8.pat={render(){const s=xs('pat');s.res=s.res??1;s.ch=s.ch||{};const used=RUSH.filter(r=>s.ch[r.id]==='rs').length,all3=RUSH.every(r=>s.ch[r.id]),r=all3?patEval(s.res,s.ch):null,strip=patStrip(s.res,s.ch);
+    let h='<div class="box"><div class="lab">Lịch theo mẫu lặp lại</div><p>Ca có 12 ô 40 phút. Hàng thường chạy theo một mẫu cố định A A B A C A A B A D A B, cần đủ 10 sp cho siêu thị. Bạn có thể giữ vài ô cuối ca làm <b>ô dự phòng</b> cho đơn đặc biệt. Trong ca có 3 đơn gấp. Với mỗi đơn, chọn chen ngay vào mẫu (mất 2 lần đổi mã, đẩy hàng thường ra sau), đưa vào ô dự phòng cuối ca (14:20 tới 15:00), hoặc hẹn sang ngày mai.</p>'+
+     crit(['Không đơn gấp nào trễ, đủ 10 sp hàng thường','Thêm: không bỏ trống ô dự phòng, không làm dư hàng thường','Thêm: ít lần đổi mã phát sinh nhất'])+'</div>';
+    h+='<div class="box"><div class="lab">Số ô dự phòng cuối ca</div><div class="chips">'+[0,1,2].map(n=>'<button class="chip" data-yr="'+n+'" aria-pressed="'+(s.res===n)+'">'+n+' ô</button>').join('')+'</div>'+
+     '<div class="lab" style="margin-top:12px">Ba đơn gấp</div>'+RUSH.map(q=>'<div class="rush"><div><b>'+q.n+'</b><br><span class="note">Đến lúc '+q.at+', cần giao trước '+q.due+'</span></div><div class="chips">'+[['in','Chen ngay'],['rs','Ô dự phòng'],['tm','Hẹn mai']].map(([c,t])=>'<button class="chip" data-yo="'+q.id+'" data-yc="'+c+'" aria-pressed="'+(s.ch[q.id]===c)+'"'+(c==='rs'&&s.ch[q.id]!=='rs'&&used>=s.res?' disabled':'')+'>'+t+'</button>').join('')+'</div></div>').join('')+
+     '<div class="lab" style="margin-top:12px">Lịch ca (07:00 tới 15:00)</div><div class="slots">'+strip.map(c=>c.p==='G'?'<span class="slot gx'+(c.rs?' rsv':'')+'" title="'+RUSH.find(q=>q.id===c.r).n+'">G</span>':c.rs?'<span class="slot empty rsv">dự phòng</span>':sl(c.p)).join('')+'</div><p class="note">G là đơn gấp. Viền đứt là ô dự phòng.</p>'+
+     '<div class="kpis">'+kp('Hàng thường làm được',r?r.made:'–','/ 10 sp')+kp('Đơn gấp trễ',r?r.late:'–','')+kp('Ô dự phòng bỏ trống',r?r.idle:'–','')+kp('Đổi mã phát sinh',r?r.co:'–','lần')+'</div>'+
+     '<div class="btns"><button class="btn pri" id="paGo"'+(all3?'':' disabled')+'>Chạy ca</button></div></div>';Z().innerHTML=h},
+   click(t){const s=xs('pat');const rr=t.closest('[data-yr]');if(rr){s.res=+rr.dataset.yr;const u=RUSH.filter(q=>s.ch[q.id]==='rs');u.slice(s.res).forEach(q=>delete s.ch[q.id]);ctx.save();this.render();return true}
+    const o=t.closest('[data-yo]');if(o&&!o.disabled){s.ch[o.dataset.yo]=o.dataset.yc;ctx.save();this.render();return true}
+    if(!t.closest('#paGo'))return false;const r=patEval(s.res,s.ch),st=r.late||r.short?0:r.idle||r.extra?1:r.co<=2?3:2;if(st)setSt('pat',st);
+    const L=[];RUSH.forEach((q,i)=>{const c=s.ch[q.id];L.push(q.n+': '+(c==='in'?'chen ngay, giao kịp.':c==='rs'?(r.out[i]==='late'?'để ô dự phòng 14:20 thì trễ, khách cần trước '+q.due+'.':'làm ở ô dự phòng, giao kịp.'):(r.out[i]==='late'?'hẹn mai là trễ, khách cần trước '+q.due+'.':'hẹn sáng mai, đúng hạn khách cần.')))});
+    L.push('Hàng thường làm được '+r.made+'/10 sp'+(r.short?', thiếu '+r.short+' sp ở siêu thị':r.extra?', dư '+r.extra+' sp (làm thừa là lãng phí)':'')+'. Ô dự phòng bỏ trống: '+r.idle+'. Đổi mã phát sinh: '+r.co+' lần.');
+    L.push('Tốt nhất: giữ 1 ô dự phòng, đơn mẫu vào ô dự phòng, hàng thay thế chen ngay vì gấp trong vài giờ, đơn đại lý hẹn mai. Mẫu cố định giúp mọi người biết trước việc, ô dự phòng đủ nhỏ để không lãng phí và đủ lớn để đơn đặc biệt khỏi phá mẫu.');
+    fin(r.late?r.late+' đơn gấp trễ':r.short?'Thiếu '+r.short+' sp hàng thường':'Giữ được mẫu, mọi đơn đúng hạn',st,L);return true}};
+  /* 6. Bảng theo dõi nhịp */
+  function pbRun(sc,and,upto){const st=new Set(sc.per);let on=0;const rows=[];
+   for(let k=0;k<upto;k++){let x=12;const why=[];if(and[k]){x-=1;if(on)why.push('kéo andon, trưởng nhóm sửa xong nguyên nhân kẹt phôi (mất 1 sp)');else why.push('kéo andon nhưng không có sự cố kéo dài (mất 1 sp)');on=0}
+    if(st.has(k)){on++;why.push('kẹt cấp phôi, chưa rõ nguyên nhân')}if(on)x-=on*3;if(on&&!st.has(k))why.push('vẫn kẹt cấp phôi');if(sc.one.includes(k)){x-=2;why.push('dừng ngắn 4 phút thay cuộn băng keo, đã chạy lại')}rows.push({x:Math.max(0,x),why})}return rows}
+  P8.pb={render(){const s=xs('pb');s.seed=s.seed||1;s.and=s.and||[];s.k=s.k||0;const sc=pbScen(s.seed),rows=pbRun(sc,s.and,s.k),tot=rows.reduce((a,r)=>a+r.x,0),att=rows.filter(r=>r.x>=12).length;
+    let h='<div class="box"><div class="lab">Bảng theo dõi nhịp trong ca</div><p>Mục tiêu mỗi nhịp 40 phút là 12 sp. Sau mỗi nhịp, ô được tô xanh nếu đạt, hồng nếu thiếu (vàng là làm dư). Trong ca có thể gặp sự cố ngắn (tự hết) hoặc sự cố kéo dài (mất 3 sp mỗi nhịp cho tới khi kéo andon gọi trưởng nhóm). Kéo andon tốn 1 sp ở nhịp đó. Đọc ghi chú của nhịp vừa xong rồi quyết định.</p>'+
+     crit(['Cả ca được ít nhất 118 sp','Ít nhất 126 sp','Đạt mức cao nhất có thể: '+pbBest(sc)+' sp'])+'</div>';
+    h+='<div class="box"><div class="pbg">'+Array.from({length:12},(_,k)=>{const r=rows[k];return '<div class="pbc '+(r?r.x>12?'y':r.x===12?'g':'p':'')+'"><span>'+clk(k*40)+'</span><b>'+(r?r.x:'')+'</b></div>'}).join('')+'</div>'+
+     '<div class="kpis">'+kp('Đã làm',tot,'/ '+(s.k*12)+' sp')+kp('Nhịp đạt',s.k?Math.round(att/s.k*100):0,'%')+kp('Còn lại',12-s.k,'nhịp')+'</div>'+
+     (s.k?'<p id="pbN"><b>Nhịp '+clk((s.k-1)*40)+':</b> '+(rows[s.k-1].why.length?rows[s.k-1].why.join('; '):'chạy bình thường')+'.</p>':'<p id="pbN" class="note">Bắt đầu ca lúc 07:00.</p>')+
+     '<div class="btns">'+(s.k<12?'<button class="btn pri" id="pbNext">Chạy nhịp tiếp</button><button class="btn" id="pbAnd">Kéo andon rồi chạy tiếp</button>':'<button class="btn pri" id="pbEnd">Xem kết quả ca</button>')+'<button class="btn" id="pbNew">Ca mới</button></div></div>';Z().innerHTML=h},
+   click(t){const s=xs('pb');
+    if(t.closest('#pbNext')||t.closest('#pbAnd')){if(s.k<12){s.and[s.k]=!!t.closest('#pbAnd');s.k++;ctx.save()}this.render();if(s.k===12)this.end();return true}
+    if(t.closest('#pbNew')){s.seed=(s.seed||1)+1;s.and=[];s.k=0;ctx.hideDebrief();ctx.save();this.render();return true}
+    if(t.closest('#pbEnd')){this.end();return true}return false},
+   end(){const s=xs('pb'),sc=pbScen(s.seed),rows=pbRun(sc,s.and,12),tot=rows.reduce((a,r)=>a+r.x,0),B=pbBest(sc),att=rows.filter(r=>r.x>=12).length,nA=s.and.filter(Boolean).length;
+    const st=tot>=B?3:tot>=126?2:tot>=118?1:0;if(st)setSt('pb',st);
+    fin('Cả ca '+tot+'/144 sp, '+Math.round(att/12*100)+'% nhịp đạt',st,['Bạn kéo andon '+nA+' lần. Mức cao nhất có thể với ca này là '+B+' sp: kéo andon ngay nhịp sau khi thấy kẹt cấp phôi, không kéo khi chỉ là dừng ngắn.',
+     'Sự cố kéo dài bắt đầu ở nhịp '+sc.per.map(k=>clk(k*40)).join(' và ')+'. Mỗi nhịp chậm kéo andon mất thêm 3 sp.',
+     'Bảng nhịp cho thấy vấn đề trong vòng 40 phút thay vì cuối ca. Màu hồng không phải để trách người, mà để gọi đúng người giúp ngay lúc còn sửa được.']);ctx.save()}};
+  Z().addEventListener('click',e=>{const p=P8[d.mode];if(p&&p.click&&p.click(e.target))e.stopPropagation()});
+  Z().addEventListener('input',e=>{const p=P8[d.mode];if(p&&p.input){p.input(e.target);e.stopPropagation()}});
+  $('hjM').addEventListener('click',e=>{const m=e.target.closest('[data-ym]');if(!m)return;e.stopPropagation();d.mode=m.dataset.ym;ctx.hideDebrief();ctx.save();all()});
+  function all(){modes();if(d.mode!=='main'){$('hjMain').hidden=true;Z().hidden=false;P8[d.mode].render();return}$('hjMain').hidden=false;Z().hidden=true;mainAll()}
   all();
  }};
 })();
