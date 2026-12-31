@@ -408,6 +408,20 @@ button.tid{border:0;cursor:pointer;padding:0}.task.sel{background:var(--soft);bo
 #lbRun,#lbAuto{margin-top:12px}
 @media (max-width:600px){.tst2 th:nth-child(3),.tst2 td:nth-child(3){display:none}.ob{min-width:44px;padding:0 6px}.rnrow>span{min-width:0;width:100%}.lrow{grid-template-columns:30px 1fr}.lrow small{grid-column:2}}
 /* hết màn 5 · kéo thả */
+/* màn 6 · xúc xắc, đệm, cơ cấu, ngân sách */
+.dkrow{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:6px}.dks{display:flex;flex-direction:column;align-items:center;gap:4px;text-align:center;background:var(--bg);border-radius:10px;padding:8px 4px;font-size:13px}
+.dks small{color:var(--mut);font-size:12px;min-height:30px}.dkq{min-height:56px;display:flex;flex-direction:column;align-items:center;gap:3px}.dkn{font-size:20px;font-weight:800}.dkn.big{font-size:28px;color:var(--blue)}
+.dkdots{display:flex;flex-wrap:wrap;gap:2px;justify-content:center;max-width:64px}.dkdots i{width:8px;height:8px;border-radius:50%;background:var(--yel)}
+.die{width:40px;height:40px;border-radius:9px;border:2px solid var(--ink);display:grid;place-items:center;font-size:20px;font-weight:800;background:var(--card)}.die.off{color:var(--mut);border-color:var(--line)}
+.dks.out{background:var(--soft)}
+@media (max-width:600px){.dkrow{grid-template-columns:repeat(3,minmax(0,1fr))}}
+#tcX canvas{margin-top:10px}
+.bfg{margin:6px 0 10px}.bfbar{position:relative;display:flex;height:22px;border-radius:6px;overflow:visible}.bz{display:block;height:100%}.bz.r{background:light-dark(#f3c2bf,#5a2826);border-radius:6px 0 0 6px}.bz.y{background:light-dark(#fbe7a6,#5a4a1a)}.bz.g{background:light-dark(#c9e7cf,#1f4a2a);border-radius:0 6px 6px 0}
+.bfv{position:absolute;top:-4px;width:4px;height:30px;margin-left:-2px;background:var(--ink);border-radius:2px}
+.bfl{display:flex;justify-content:space-between;gap:8px;font-size:14px;margin-top:6px}.bft{font-weight:800}.bft.g{color:light-dark(#1f7a3a,#6fd08a)}.bft.y{color:light-dark(#9a6b00,#f2c94c)}.bft.r{color:var(--red)}
+.bfline{display:grid;grid-template-columns:repeat(16,1fr);gap:2px;margin-top:10px}.bfline i{height:14px;border-radius:3px;background:var(--bg);border:1px solid var(--line)}.bfline i.g{background:light-dark(#7cc68c,#2f7a45);border-color:transparent}.bfline i.y{background:light-dark(#f2c94c,#a98b2a);border-color:transparent}.bfline i.r{background:var(--red);border-color:transparent}
+.mxl{margin:8px 0}#tcX .bad{color:var(--red)}
+/* hết màn 6 · xúc xắc */
 .guide{background:var(--soft);border-radius:10px;padding:10px 12px;font-size:15px;margin:10px 0 0}
 .opsrow{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:4px;margin-bottom:8px}.opc{display:grid;grid-template-columns:1fr;justify-items:center;gap:2px;background:var(--bg);border-radius:8px;padding:4px 2px;font-size:12px}.opc.off{opacity:.45}.opc b{font-size:16px}.opc button{width:100%;min-height:34px;border-radius:6px;border:1px solid var(--line);background:var(--card);font-weight:800;font-size:16px}.opc button:disabled{opacity:.35}
 .kpi b.bad{color:var(--red)}
@@ -2248,22 +2262,94 @@ LV[6]=(()=>{
   if(b>0)p.push(NAMES[b-1]+' bị chặn '+pc(r.st[b-1].block)+' thời gian');
   if(b<4)p.push(NAMES[b+1]+' đói việc '+pc(r.st[b+1].starve)+' thời gian');
   return p.join(', ')+'.'}
- const CH=[{id:'main',t:'4 vòng TOC'},{id:'free',t:'Chế độ tự do',free:true}];
- return {sim,getBest,bn,mOf,
- goal:'<p>Chuyền có 5 công đoạn. Bạn có <b>4 lượt hành động</b>, làm theo từng vòng: chạy một ca, đọc dữ liệu, <b>chọn trạm bạn cho là nút thắt</b>, rồi dùng một lượt. Có <b>3 lượt nâng cấp</b> (rút 1 phút ở một công đoạn) và <b>1 lần khai thác</b> (bỏ dừng ngắn ở một trạm bằng bảo trì nhanh, chuẩn bị sẵn vật tư). Sau mỗi lượt, chuyền chạy lại để bạn đo nút thắt mới. Chế độ tự do cho phép đặt cả phương án một lúc.</p>',
+ /* ===== phần mở rộng: xúc xắc, thả theo nút thắt, đệm ba màu, cơ cấu sản phẩm, nút thắt di chuyển, ngân sách ===== */
+ /* Trò xúc xắc Goldratt: 5 trạm, trạm 1 luôn có vật tư, mỗi lượt mỗi trạm chuyển min(xúc xắc, hàng đang có) sang trạm sau */
+ function diceNew(o){return {o:{...o},q:[0,o.w0,o.w0,o.w0,o.w0],t:0,out:0,rolls:[],hist:[],seed:o.seed}}
+ function diceStep(g){const o=g.o,R=H.rng(g.seed*101+g.t*7+3),face=i=>o.slow&&i===2?1+Math.floor(R()*4):o.low?(R()<.5?3:4):1+Math.floor(R()*6);
+  const r=[0,1,2,3,4].map(face),mv=[];for(let i=0;i<5;i++){const m=Math.min(r[i],i?g.q[i]:Infinity);mv.push(m);if(i)g.q[i]-=m;if(i<4)g.q[i+1]+=m;else g.out+=m}
+  g.t++;g.rolls=r;g.mv=mv;g.hist.push({out:g.out,wip:g.q.slice(1).reduce((a,b)=>a+b,0)});return g}
+ const DICEV=[{id:'n',t:'Xúc xắc thường, 4 sp chờ',o:{w0:4}},{id:'w',t:'Thêm hàng chờ: 8 sp mỗi trạm',o:{w0:8}},{id:'l',t:'Ít dao động: chỉ ra 3 hoặc 4',o:{w0:4,low:1}},{id:'s',t:'Trạm 3 chậm: xúc xắc 1 đến 4',o:{w0:4,slow:1}}];
+ /* Chuyền 5 trạm, chỗ chờ không giới hạn, tính bằng công thức truy hồi.
+    tm(j,i,r): thời gian làm sp j ở trạm i. rule: push (thả hết sức), dbr (thả khi trạm b xong sp j−N), mkt (thả theo nhịp đơn hàng iv phút). */
+ const BM=[3.5,4.0,6.0,4.5,3.8];
+ function stdT(m,brk){return (j,i,r)=>{let s=m[i]*(0.6+0.8*r());if(r()<STOP)s+=m[i];if(brk&&i===1&&r()<.05)s+=15+25*r();return s}}
+ function lineSim(tm,o,seed){const n=5,R=[0,1,2,3,4].map(i=>H.rng(seed*7+i*313)),T=o.T||480,b=o.b==null?2:o.b,F=[[],[],[],[],[]],S=[[],[],[],[],[]],Rel=[];let j=0;
+  for(;j<6000;j++){const rel=o.rule==='dbr'?(j>=o.N?F[b][j-o.N]:0):o.rule==='mkt'?j*o.iv:0;Rel.push(rel);
+   for(let i=0;i<n;i++){const s=tm(j,i,R[i]),st=Math.max(i?F[i-1][j]:Math.max(rel,j?F[0][j-1]:0),j?F[i][j-1]:0);S[i][j]=st;F[i][j]=st+s}if(o.rule==='push')Rel[j]=S[0][j];
+   if(rel>T||(o.rule==='push'&&F[0][j]>T))break}
+  const N=j+1,cl=(a,z)=>Math.max(0,Math.min(z,T)-Math.min(a,T));let out=0,lt=0,w=0;const busy=[0,0,0,0,0],q=[0,0,0,0,0],tr=Array(Math.floor(T/10)+1).fill(0);
+  for(let k=0;k<N;k++){if(F[n-1][k]<=T){out++;lt+=F[n-1][k]-Rel[k]}if(Rel[k]<T)w+=cl(Rel[k],F[n-1][k]);
+   for(let i=0;i<n;i++){busy[i]+=cl(S[i][k],F[i][k]);const arr=i?F[i-1][k]:Math.max(Rel[k],k?F[0][k-1]:0);q[i]+=cl(arr,S[i][k])}
+   for(let x=0;x<tr.length;x++){const t=x*10;if(Rel[k]<=t&&F[n-1][k]>t)tr[x]++}}
+  return {out,wip:w/T,lt:out?lt/out:0,busy:busy.map(v=>v/T),q:q.map(v=>v/T),tr}}
+ const lineAvg=(tm,o,S=30)=>{const a={out:0,wip:0,lt:0,busy:[0,0,0,0,0],q:[0,0,0,0,0]};for(let s=1;s<=S;s++){const r=lineSim(tm,o,s);a.out+=r.out/S;a.wip+=r.wip/S;a.lt+=r.lt/S;r.busy.forEach((v,i)=>a.busy[i]+=v/S);r.q.forEach((v,i)=>a.q[i]+=v/S)}return a};
+ /* Đệm ba màu: Dập → Hàn (hay hỏng) → đệm → Sơn (nút thắt), bước 0,1 phút, mỗi giai đoạn 30 phút, người chơi can thiệp giữa các giai đoạn */
+ const BUFP=16,BDT=0.1;
+ function bufNew(B,seed){const R=H.rng(seed*977+5),brk=[];let t=20+R()*40;while(t<470){brk.push({at:t,len:22+R()*26});t+=70+R()*90}
+  return {B,seed,t:0,p:0,brk,q:[1,B],w:[2,2,3],it:[true,true,true],down:0,out:0,starve:0,spd:0,fix:0,pts:0,waste:0,log:[],zone:[],act:null,R:seed}}
+ const bufZone=(g)=>{const v=g.q[1];return v>=g.B*2/3-1e-9?'g':v>=g.B/3-1e-9?'y':'r'};
+ function bufRun(g){const R=H.rng(g.seed*31+g.p*7+11),m=[3.5,4.0,6.0],end=(g.p+1)*30;
+  const nt=i=>m[i]*(0.6+0.8*R())*(i<2&&g.spd?0.7:1);
+  while(g.t<end-1e-9){
+   g.brk.forEach(b=>{if(!b.done&&g.t>=b.at){b.done=true;g.down=Math.max(g.down,b.len)}});
+   if(g.fix&&g.down>5)g.down=5;
+   /* Sơn */
+   if(g.it[2]){g.w[2]-=BDT;if(g.w[2]<=0){g.it[2]=false;g.out++}}
+   if(!g.it[2]){if(g.q[1]>0){g.q[1]--;g.it[2]=true;g.w[2]=nt(2)}else g.starve+=BDT}
+   /* Hàn, có thể đang hỏng */
+   if(g.down>0)g.down-=BDT;else{if(g.it[1]){g.w[1]-=BDT;if(g.w[1]<=0){g.it[1]=false;g.q[1]++}}
+    if(!g.it[1]&&g.q[0]>0){g.q[0]--;g.it[1]=true;g.w[1]=nt(1)}}
+   /* Dập, thả vật tư theo dây: tổng hàng từ Dập tới trước Sơn không quá B + 2 */
+   if(g.it[0]){g.w[0]-=BDT;if(g.w[0]<=0){g.it[0]=false;g.q[0]++}}
+   const inSys=g.q[0]+g.q[1]+(g.it[0]?1:0)+(g.it[1]?1:0);
+   if(!g.it[0]&&inSys<g.B+2){g.it[0]=true;g.w[0]=nt(0)}
+   g.t+=BDT}
+  g.zone.push(bufZone(g));g.p++;g.spd=0;g.fix=0;return g}
+ /* chơi tự động theo một cách: 'none' không can thiệp, 'red' chỉ can thiệp khi đỏ, 'all' can thiệp mọi giai đoạn */
+ function bufAuto(B,seed,pol){const g=bufNew(B,seed);while(g.p<BUFP){const z=g.p?bufZone(g):'g';if(pol==='all'||pol==='red'&&z==='r'||pol==='yr'&&z!=='g'){if(g.down>5){g.fix=1;g.pts+=2}else{g.spd=1;g.pts+=1}}bufRun(g)}return g}
+ /* Cơ cấu sản phẩm: hai sản phẩm dùng chung các máy A, B, C, D, mỗi máy 2.400 phút một tuần */
+ const MIX={cap:2400,oe:6000,P:{p:90,mat:45,dem:100,t:[15,15,15,10]},Q:{p:100,mat:40,dem:50,t:[10,30,5,5]},R:['Máy A','Máy B','Máy C','Máy D']};
+ function mixEval(nP,nQ){const load=MIX.R.map((_,i)=>nP*MIX.P.t[i]+nQ*MIX.Q.t[i]),ok=load.every(v=>v<=MIX.cap+1e-9),th=nP*(MIX.P.p-MIX.P.mat)+nQ*(MIX.Q.p-MIX.Q.mat);return {load,ok,th,np:th-MIX.oe}}
+ function mixBest(){let b=null;for(let p=0;p<=MIX.P.dem;p++)for(let q=0;q<=MIX.Q.dem;q++){const e=mixEval(p,q);if(e.ok&&(!b||e.np>b.np))b={...e,p,q}}return b}
+ /* Nút thắt di chuyển: hai mã hàng X, Y với thời gian khác nhau ở 5 trạm; 4 giai đoạn */
+ const MV={X:[3,4,6,3,3],Y:[3,3,3,4,7],ph:[{mx:.8,dem:110,lk:1,t:'Tuần 1: đơn hàng 80% mã X, 20% mã Y. Khách đặt 110 sp mỗi ca.'},{mx:.3,dem:110,lk:1,t:'Tuần 2: khách đổi sang 30% mã X, 70% mã Y. Vẫn 110 sp mỗi ca.'},{mx:.3,dem:130,lk:2,t:'Tuần 3: nhà máy vừa mua thêm một máy lắp ráp, nên Lắp ráp có 2 máy. Khách tăng lên 130 sp mỗi ca, cơ cấu vẫn 30% X, 70% Y.'},{mx:.3,dem:70,lk:2,t:'Tuần 4: thị trường chậm lại, khách chỉ đặt 70 sp mỗi ca. Cơ cấu vẫn 30% X, 70% Y.'}]};
+ const mvIsX=(j,p)=>Math.floor((j+1)*p)>Math.floor(j*p);
+ const mvLoad=ph=>[0,1,2,3,4].map(i=>(ph.mx*MV.X[i]+(1-ph.mx)*MV.Y[i])/(i===4?ph.lk:1));
+ const mvAns=ph=>{const L=mvLoad(ph),mx=Math.max(...L);return 480/mx>ph.dem?5:L.indexOf(mx)};
+ function mvRun(ph,pick,seed){const tm=(j,i,r)=>{const x=mvIsX(j,ph.mx)?MV.X[i]:MV.Y[i];return x*(0.6+0.8*r())/(i===4?ph.lk:1)};
+  return lineSim(tm,pick===5?{rule:'mkt',iv:480/ph.dem}:{rule:'dbr',N:5,b:pick},seed)}
+ /* Ngân sách 30 ngày: công suất mỗi ngày của trạm = số máy × phút làm ÷ thời gian hiệu dụng; bán được = min(nhu cầu, công suất) */
+ const INV={dem:[70,95,120],cost:[40,50,80,60,50],ex:5,ot:3,mg:0.3,eff:BM.map(v=>v*(1+STOP))};
+ function invCap(s,ot){return [0,1,2,3,4].map(i=>s.mc[i]*480*(ot?1.25:1)/(s.ex[i]?BM[i]:INV.eff[i]))}
+ function invEval(plan){/* plan: 3 kỳ, mỗi kỳ {buy:[i..], ex:[i..], ot:bool} */let s={mc:[1,1,1,1,1],ex:[0,0,0,0,0]},rev=0,cost=0;const per=[];
+  plan.forEach((p,k)=>{(p.buy||[]).forEach(i=>{if(s.mc[i]<2){s.mc[i]=2;cost+=INV.cost[i]}});(p.ex||[]).forEach(i=>{if(!s.ex[i]){s.ex[i]=1;cost+=INV.ex}});
+   const c=invCap(s,p.ot),cap=Math.min(...c),sold=Math.min(INV.dem[k],cap);rev+=sold*10*INV.mg;if(p.ot)cost+=INV.ot*10;per.push({cap,c,sold,bi:c.indexOf(Math.min(...c)),mc:s.mc.slice(),ex:s.ex.slice(),ot:!!p.ot})});
+  return {rev,cost,profit:rev-cost,per}}
+ let invB=null;
+ function invBest(){if(invB)return invB;/* quy hoạch động trên trạng thái: bit 0-4 = trạm có 2 máy, bit 5-9 = trạm đã khai thác */
+  const st=m=>({mc:[0,1,2,3,4].map(i=>m>>i&1?2:1),ex:[0,1,2,3,4].map(i=>m>>(i+5)&1)}),add=(a,b)=>{let c=0;for(let i=0;i<5;i++){if(b>>i&1&&!(a>>i&1))c+=INV.cost[i];if(b>>(i+5)&1&&!(a>>(i+5)&1))c+=INV.ex}return c};
+  let V=new Map(),P=[];for(let k=2;k>=0;k--){const NV=new Map(),ch=new Map();
+   for(let m=0;m<1024;m++){const comp=1023&~m;let best=-Infinity,arg=null;
+    for(let sub=comp;;sub=(sub-1)&comp){const m2=m|sub,c=add(m,m2),S=st(m2);for(const ot of [0,1]){const cap=Math.min(...invCap(S,ot)),v=Math.min(INV.dem[k],cap)*10*INV.mg-(ot?INV.ot*10:0)-c+(k<2?V.get(m2):0);if(v>best+1e-9){best=v;arg=[m2,ot]}}if(!sub)break}
+    NV.set(m,best);ch.set(m,arg)}V=NV;P[k]=ch}
+  let m=0;const plan=[];for(let k=0;k<3;k++){const [m2,ot]=P[k].get(m),buy=[],ex=[];for(let i=0;i<5;i++){if(m2>>i&1&&!(m>>i&1))buy.push(i);if(m2>>(i+5)&1&&!(m>>(i+5)&1))ex.push(i)}plan.push({buy,ex,ot:!!ot});m=m2}
+  return invB={...invEval(plan),plan}}
+ const CH=[{id:'main',t:'4 vòng TOC'},{id:'dice',t:'Xúc xắc Goldratt',x:1},{id:'dbr',t:'Thả theo nút thắt',x:1},{id:'buf',t:'Đệm ba màu',x:1},{id:'mix',t:'Chọn sản phẩm',x:1},{id:'move',t:'Nút thắt di chuyển',x:1},{id:'inv',t:'Ngân sách 30 ngày',x:1},{id:'free',t:'Chế độ tự do',free:true}];
+ return {sim,getBest,bn,mOf,diceNew,diceStep,DICEV,lineSim,lineAvg,stdT,bufNew,bufRun,bufAuto,bufZone,mixEval,mixBest,MIX,MV,mvLoad,mvAns,mvRun,INV,invEval,invBest,invCap,CH,
+ goal:'<p>Chuyền có 5 công đoạn. Bạn có <b>4 lượt hành động</b>, làm theo từng vòng: chạy một ca, đọc dữ liệu, <b>chọn trạm bạn cho là nút thắt</b>, rồi dùng một lượt. Có <b>3 lượt nâng cấp</b> (rút 1 phút ở một công đoạn) và <b>1 lần khai thác</b> (bỏ dừng ngắn ở một trạm bằng bảo trì nhanh, chuẩn bị sẵn vật tư). Sau mỗi lượt, chuyền chạy lại để bạn đo nút thắt mới. Chế độ tự do cho phép đặt cả phương án một lúc. Có thêm 6 thử thách: trò xúc xắc Goldratt, thả vật tư theo nhịp nút thắt, đệm ba màu, chọn cơ cấu sản phẩm, nút thắt di chuyển và ngân sách 30 ngày.</p>',
  stars:['Tăng năng suất ít nhất 10%','Tăng ít nhất 30% và chọn đúng nút thắt ở vòng đầu','Đạt công suất nút thắt cao nhất có thể, dùng lần khai thác cho nút thắt, và chọn đúng nút thắt ở mọi vòng'],
- know:'<p><b>Lý thuyết ràng buộc (TOC)</b>: năng suất của cả hệ thống do điểm yếu nhất quyết định. Một giờ mất ở nút thắt là một giờ mất của cả nhà máy. Một giờ tiết kiệm ở chỗ không phải nút thắt thường không thêm sản phẩm nào, trừ khi nó giúp nút thắt bớt đói việc hay bị chặn. Dù vậy nó vẫn có thể có lợi về chi phí, chất lượng hay an toàn.</p><p><b>Năm bước tập trung</b>: 1. Tìm nút thắt. 2. Khai thác hết nút thắt (không để nó chờ, không để nó dừng, không làm hàng lỗi). 3. Cho mọi thứ khác phục vụ nút thắt. 4. Nâng cấp nút thắt. 5. Khi nút thắt dịch chuyển, quay lại bước 1.</p><p><b>Dấu hiệu của nút thắt</b>: bận nhiều nhất, hàng chờ trước nó gần đầy, trạm phía trước hay bị chặn, trạm phía sau hay đói việc.</p><p class="note">Thời gian làm trung bình ban đầu: Dập 3,5 · Hàn 4,0 · Sơn 6,0 · Sấy 4,5 · Lắp ráp 3,8 phút. Mỗi sp dao động ±40%, và 8% số sp gặp dừng ngắn dài thêm một chu kỳ, nên thời gian hiệu dụng bằng khoảng 1,08 lần. Mỗi công đoạn không rút được dưới 2,5 phút. Mọi ca dùng cùng một chuỗi ngẫu nhiên để so sánh công bằng.</p>',
+ know:'<p><b>Lý thuyết ràng buộc (TOC)</b>: năng suất của cả hệ thống do điểm yếu nhất quyết định. Một giờ mất ở nút thắt là một giờ mất của cả nhà máy. Một giờ tiết kiệm ở chỗ không phải nút thắt thường không thêm sản phẩm nào, trừ khi nó giúp nút thắt bớt đói việc hay bị chặn. Dù vậy nó vẫn có thể có lợi về chi phí, chất lượng hay an toàn.</p><p><b>Năm bước tập trung</b>: 1. Tìm nút thắt. 2. Khai thác hết nút thắt (không để nó chờ, không để nó dừng, không làm hàng lỗi). 3. Cho mọi thứ khác phục vụ nút thắt. 4. Nâng cấp nút thắt. 5. Khi nút thắt dịch chuyển, quay lại bước 1.</p><p><b>Trống, đệm, dây</b> (Drum-Buffer-Rope): nút thắt là trống đặt nhịp cho cả chuyền. Đệm là một lượng hàng chờ nhỏ trước nút thắt để nó không bao giờ đói việc. Dây là quy tắc chỉ thả vật tư vào chuyền theo nhịp nút thắt, nên hàng dở dang và lead time thấp mà sản lượng không giảm.</p><p><b>Quản lý đệm</b>: chia đệm thành ba vùng xanh, vàng, đỏ. Xanh thì để yên, vàng thì tìm nguyên nhân, đỏ thì hành động ngay để nút thắt không đói.</p><p><b>Kế toán theo dòng tiền thu (throughput accounting)</b>: khi có nút thắt, hãy chọn sản phẩm theo tiền thu thêm trên mỗi phút của nút thắt, không theo lãi trên mỗi sp. Chi phí vận hành cố định không đổi theo cơ cấu sản phẩm.</p><p><b>Dao động và phụ thuộc</b> (trò xúc xắc): khi các trạm phụ thuộc nhau, sản lượng thấp hơn trung bình vì phần thiếu ở một trạm không bù lại được. Giảm dao động hiệu quả hơn thêm tồn kho.</p><p><b>Dấu hiệu của nút thắt</b>: bận nhiều nhất, hàng chờ trước nó gần đầy, trạm phía trước hay bị chặn, trạm phía sau hay đói việc.</p><p class="note">Thời gian làm trung bình ban đầu: Dập 3,5 · Hàn 4,0 · Sơn 6,0 · Sấy 4,5 · Lắp ráp 3,8 phút. Mỗi sp dao động ±40%, và 8% số sp gặp dừng ngắn dài thêm một chu kỳ, nên thời gian hiệu dụng bằng khoảng 1,08 lần. Mỗi công đoạn không rút được dưới 2,5 phút. Mọi ca dùng cùng một chuỗi ngẫu nhiên để so sánh công bằng.</p>',
  talk:['Nút thắt của nhà máy mình đang ở đâu? Dựa vào dữ liệu nào để biết?','Một giờ dừng ở nút thắt làm mất bao nhiêu doanh thu?','Có dự án cải tiến nào gần đây đầu tư vào chỗ không phải nút thắt không? Nó mang lại gì?'],
  mount(ctx){
   const d=ctx.data;
   if(d.v!==2){d.f={k:d.k||[0,0,0,0,0],ex:d.ex==null?-1:d.ex,hist:d.hist||[]};delete d.k;delete d.ex;delete d.hist;d.v=2}
   const fresh=()=>({k:[0,0,0,0,0],ex:-1,ph:'id',pick:-1,log:[]});
   d.r=d.r||fresh();d.ch=d.ch||'main';d.st=d.st||{};
-  ctx.body.innerHTML='<div class="chips chtabs" id="tcTb" role="tablist"></div><div class="box" id="tcS"></div>'+
+  ctx.body.innerHTML='<div class="chips chtabs" id="tcTb" role="tablist"></div><div id="tcM"><div class="box" id="tcS"></div>'+
    '<div class="box"><div class="lab" id="tcL"></div><div class="tocs" id="tcC"></div><div class="btns" id="tcB" style="margin-top:10px"></div></div>'+
    '<div class="kpis k3"><div class="kpi"><span>Năng suất ban đầu</span><b>'+fT(base.th)+'</b> <small>sp/giờ</small></div><div class="kpi"><span id="tcTl">Ca gần nhất</span><b id="tcTh">–</b> <small>sp/giờ</small></div><div class="kpi"><span>Thay đổi</span><b id="tcDl">–</b></div></div>'+
    '<div class="box"><div class="lab" id="tcDL">Dữ liệu ca gần nhất</div><div class="wleg"><span><i class="sp"></i>Gia công</span><span><i class="sd"></i>Dừng ngắn</span><span><i class="ss"></i>Đói việc</span><span><i class="sb"></i>Bị chặn</span></div><div id="tcD"></div></div>'+
-   '<div class="box"><div class="lab" id="tcHl"></div><div id="tcH" class="note scroll"></div></div>';
+   '<div class="box"><div class="lab" id="tcHl"></div><div id="tcH" class="note scroll"></div></div></div><div id="tcX" hidden></div>';
   const $=id=>ctx.body.querySelector('#'+id),main=()=>d.ch==='main';
   let frun=null;/* lần chạy gần nhất ở chế độ tự do */
   function tabs(){$('tcTb').innerHTML=CH.map(c=>{const s=d.st[c.id]||0;return '<button class="chip" role="tab" data-ch="'+c.id+'" aria-pressed="'+(c.id===d.ch)+'">'+c.t+' <span class="mini">'+(c.free?'':'★'.repeat(s)+'<i>'+'★'.repeat(3-s)+'</i>')+'</span></button>'}).join('')}
@@ -2296,7 +2382,177 @@ LV[6]=(()=>{
     $('tcH').innerHTML=r.log.length?'<table class="tbl"><thead><tr><th>Vòng</th><th>Bạn chọn nút thắt</th><th>Hành động</th><th>Năng suất sau đó</th><th>Thêm</th></tr></thead><tbody>'+r.log.map((l,i)=>'<tr><td>'+(i+1)+'</td><td>'+NAMES[l.pick]+(l.ok?' ✓':' ✗ (là '+NAMES[l.ans]+')')+'</td><td>'+(l.a==='x'?'Khai thác ':'−1 phút ')+NAMES[l.i]+'</td><td>'+fT(l.th)+' sp/giờ</td><td>'+(l.th-l.prev>=0?'+':'')+fT(l.th-l.prev)+'</td></tr>').join('')+'</tbody></table>':'Chưa có vòng nào'}
    else{$('tcHl').textContent='Các phương án đã thử';
     $('tcH').innerHTML=d.f.hist.length?'<table class="tbl"><thead><tr><th>Lần</th><th>Phương án</th><th>Năng suất</th></tr></thead><tbody>'+d.f.hist.map((h,i)=>'<tr><td>'+(i+1)+'</td><td>'+kTxt(h.k,h.ex)+'</td><td>'+fT(h.th)+' sp/giờ</td></tr>').reverse().join('')+'</tbody></table>':'Chưa chạy lần nào'}}
-  function all(){tabs();story();cards();data();hist()}
+  /* ===== các thử thách mở rộng, vẽ vào #tcX ===== */
+  d.x=d.x||{};const X=()=>$('tcX'),xs=id=>(d.x[id]=d.x[id]||{});
+  const setSt=(id,s)=>{if(s>(d.st[id]||0)){d.st[id]=s;tabs()}ctx.save()};
+  const crit=a=>'<ul class="crit">'+a.map((x,k)=>'<li>'+'★'.repeat(k+1)+' '+x+'</li>').join('')+'</ul>';
+  const chipR=(attr,list,cur)=>list.map(([v,t])=>'<button class="chip" '+attr+'="'+v+'" aria-pressed="'+(String(cur)===String(v))+'">'+t+'</button>').join('');
+  const tbl=(head,rows)=>'<div class="scroll"><table class="tbl"><thead><tr>'+head.map(h=>'<th>'+h+'</th>').join('')+'</tr></thead><tbody>'+rows.map(r=>'<tr>'+r.map(c=>'<td>'+c+'</td>').join('')+'</tr>').join('')+'</tbody></table></div>';
+  const P={};
+  /* ---------- 1. Trò xúc xắc Goldratt ---------- */
+  P.dice={render(){const s=xs('dice');s.v=s.v||'n';s.res=s.res||{};s.k=s.k||0;if(!s.g){s.k++;s.g=diceNew({...DICEV.find(v=>v.id===s.v).o,seed:s.k})}
+    const g=s.g,V=DICEV.find(v=>v.id===s.v),done=g.t>=20,wip=g.q.slice(1).reduce((a,b)=>a+b,0);
+    let h='<div class="box"><div class="lab">Trò xúc xắc của Goldratt</div><p>Năm trạm nối tiếp. Mỗi lượt, mỗi trạm tung một xúc xắc: số chấm là số sp trạm đó làm được, nhưng không quá số sp đang chờ trước nó. Trạm 1 luôn có vật tư. Trung bình xúc xắc là 3,5, nên nhiều người nghĩ 20 lượt sẽ ra 70 sp.</p>'+
+     crit(['Chơi hết 20 lượt một ván','Chơi cả ván xúc xắc thường và ván ít dao động','Chơi cả ván thường, ván thêm hàng chờ và ván ít dao động để so'])+
+     '<div class="chips" style="margin-top:8px">'+chipR('data-dv',DICEV.map(v=>[v.id,v.t+(s.res[v.id]?' ✓':'')]),s.v)+'</div></div>';
+    h+='<div class="box"><div class="lab">Lượt '+g.t+'/20 · '+V.t+'</div><div class="dkrow">'+[0,1,2,3,4].map(i=>'<div class="dks"><b>Trạm '+(i+1)+'</b><div class="dkq" aria-label="'+(i?g.q[i]+' sp chờ':'vật tư không giới hạn')+'">'+(i?'<span class="dkn">'+g.q[i]+'</span><span class="dkdots">'+'<i></i>'.repeat(Math.min(g.q[i],16))+'</span>':'<span class="dkn">∞</span>')+'</div><div class="die'+(g.t?'':' off')+'">'+(g.t?g.rolls[i]:'–')+'</div><small>'+(g.t?'làm '+g.mv[i]+(g.mv[i]<g.rolls[i]?' (thiếu hàng)':''):'chưa tung')+'</small></div>').join('')+'<div class="dks out"><b>Đã ra</b><div class="dkn big">'+g.out+'</div><small>kỳ vọng '+H.fmt(3.5*g.t)+'</small></div></div>'+
+     '<div class="btns" style="margin-top:10px">'+(done?'':'<button class="btn pri" id="dkRoll">Tung xúc xắc</button><button class="btn" id="dkAuto">Tự chạy hết 20 lượt</button>')+'<button class="btn" id="dkNew">Ván mới</button></div>'+
+     '<div class="kpis k3"><div class="kpi"><span>Đã ra</span><b id="dkOut">'+g.out+'</b> <small>sp</small></div><div class="kpi"><span>Kỳ vọng 3,5 × lượt</span><b>'+H.fmt(3.5*g.t)+'</b> <small>sp</small></div><div class="kpi"><span>Hàng dở dang</span><b>'+wip+'</b> <small>sp</small></div></div>'+
+     (g.t?'<canvas id="dkC" class="cv" aria-label="Sản lượng tích lũy so với kỳ vọng"></canvas>':'')+'</div>';
+    const R=DICEV.filter(v=>s.res[v.id]);
+    if(R.length)h+='<div class="box"><div class="lab">Các ván đã chơi xong (ván gần nhất của mỗi cách)</div>'+tbl(['Cách chơi','Ra sau 20 lượt','So với 70','Hàng dở dang TB'],R.map(v=>{const r=s.res[v.id];return [v.t,r.out+' sp',Math.round(r.out/70*100)+'%',H.fmt(r.wip,1)+' sp']}))+'</div>';
+    X().innerHTML=h;
+    if(g.t){const c=X().querySelector('#dkC');H.line(c,170,[{h:[0].concat(g.hist.map(x=>x.out)),c:'--blue',label:'Đã ra'},{h:Array.from({length:g.t+1},(_,i)=>3.5*i),c:'--mut',dash:[5,4],label:'3,5 × lượt'}],{xmax:20,xlab:[[0,'0'],[10,'10'],[20,'20 lượt']]})}},
+   finish(){const s=xs('dice'),g=s.g;s.res[s.v]={out:g.out,wip:g.hist.reduce((a,x)=>a+x.wip,0)/g.hist.length};
+    const has=k=>!!s.res[k],st=has('n')&&has('w')&&has('l')?3:has('n')&&has('l')?2:1;setSt('dice',st);
+    const L=['Ván này ra '+g.out+' sp sau 20 lượt, '+(g.out<70?'thấp hơn 70 sp dù trung bình mỗi trạm vẫn là 3,5':'bằng hoặc hơn 70 sp')+'. Khi một trạm tung thấp, phần thiếu không bù lại được, còn khi tung cao thì trạm sau lại thiếu hàng để làm. Dao động và phụ thuộc nhau cộng lại thành mất sản lượng.'];
+    if(has('n')&&has('w'))L.push('Thêm hàng chờ (8 sp mỗi trạm) ra '+s.res.w.out+' sp so với '+s.res.n.out+' sp, nhưng hàng dở dang trung bình '+H.fmt(s.res.w.wip,1)+' so với '+H.fmt(s.res.n.wip,1)+' sp. Thêm tồn kho chỉ che bớt dao động và tốn tiền.');
+    if(has('n')&&has('l'))L.push('Ít dao động (chỉ 3 hoặc 4) ra '+s.res.l.out+' sp so với '+s.res.n.out+' sp, với ít hàng dở dang hơn. Giảm dao động hiệu quả hơn tăng tồn kho.');
+    if(has('s'))L.push('Khi trạm 3 chậm (trung bình 2,5), cả chuyền chỉ ra '+s.res.s.out+' sp, và hàng dồn trước trạm 3. Đó là nút thắt.');
+    L.push('Trung bình 500 ván: thường 62,5 sp, thêm hàng chờ 67,1 sp, ít dao động 69,8 sp, trạm 3 chậm 55,4 sp.');
+    ctx.done(0,'<h3>Xúc xắc: ra '+g.out+' sp sau 20 lượt</h3><p class="stars">'+H.stars(st)+'</p>'+H.lesson(L))},
+   click(t){const s=xs('dice');
+    const v=t.closest('[data-dv]');if(v){s.v=v.dataset.dv;s.g=null;ctx.hideDebrief();ctx.save();this.render();return true}
+    if(t.closest('#dkRoll')){diceStep(s.g);ctx.save();this.render();if(s.g.t>=20)this.finish();return true}
+    if(t.closest('#dkAuto')){while(s.g.t<20)diceStep(s.g);ctx.save();this.render();this.finish();return true}
+    if(t.closest('#dkNew')){s.g=null;ctx.hideDebrief();ctx.save();this.render();return true}}};
+  /* ---------- 2. Thả theo nhịp nút thắt (Drum-Buffer-Rope) ---------- */
+  const dbrMemo={},dbrA=(rule,N,brk)=>{const k=rule+N+'|'+brk;return dbrMemo[k]||(dbrMemo[k]=lineAvg(stdT(BM,brk),{rule,N}))};
+  const minN=brk=>{const p=dbrA('push',0,brk).out;for(let N=1;N<=15;N++)if(dbrA('dbr',N,brk).out>=.99*p)return N;return 15};
+  P.dbr={render(){const s=xs('dbr');s.rule=s.rule||'dbr';s.N=s.N||6;s.brk=s.brk||0;s.hit=s.hit||{};s.res=s.res||[];
+    let h='<div class="box"><div class="lab">Thả vật tư theo nhịp nút thắt</div><p>Chuyền 5 công đoạn của màn này, Sơn là nút thắt. <b>Thả hết sức</b>: Dập làm liên tục, hàng dồn trước Sơn. <b>Thả theo nút thắt</b> (trống, đệm, dây): chỉ thả thêm một sp khi số sp đã thả mà chưa qua Sơn còn ít hơn cỡ đệm N. Mỗi lần chạy là trung bình 30 ca.</p>'+
+     crit(['Chạy thử cách thả theo nút thắt','Tìm được N cho sản lượng ít nhất 99% của thả hết sức, với hàng dở dang không quá 30%','Tìm đúng N nhỏ nhất đạt 99% cả khi Hàn không hỏng và khi Hàn hay hỏng'])+'</div>';
+    h+='<div class="box"><div class="rnrow"><span>Cách thả vật tư</span><div class="chips">'+chipR('data-dr',[['push','Thả hết sức'],['dbr','Thả theo nút thắt']],s.rule)+'</div></div>'+
+     '<label class="sl"'+(s.rule==='dbr'?'':' hidden')+'><span>Cỡ đệm N (sp đã thả chưa qua Sơn)</span><b id="drNv">'+s.N+' sp</b><input type="range" id="drN" min="1" max="15" step="1" value="'+s.N+'" aria-label="Cỡ đệm N"></label>'+
+     '<div class="rnrow"><span>Hàn hay hỏng (5% số sp dừng thêm 15 đến 40 phút)</span><div class="chips">'+chipR('data-db',[[0,'Không'],[1,'Có']],s.brk)+'</div></div>'+
+     '<div class="btns"><button class="btn pri" id="drRun">Chạy 30 ca</button><button class="btn" id="drCurve">Xem theo từng cỡ đệm</button></div><div id="drOut"></div></div>';
+    X().innerHTML=h;this.out()},
+   out(){const s=xs('dbr'),el=X().querySelector('#drOut');let h='';
+    if(s.last){const p=dbrA('push',0,s.last.brk),c=s.last.rule==='push'?p:dbrA('dbr',s.last.N,s.last.brk),pc=v=>Math.round(v*100)+'%';
+     h+='<div class="lab" style="margin-top:10px">Lần chạy gần nhất · '+(s.last.brk?'Hàn hay hỏng':'Hàn không hỏng')+'</div>'+tbl(['Cách thả','Sản lượng/ca','Hàng dở dang TB','Lead time TB','Sơn bận'],[['Thả hết sức',H.fmt(p.out,1)+' sp',H.fmt(p.wip,1)+' sp',H.fmt(p.lt,0)+' phút',pc(p.busy[2])]].concat(s.last.rule==='dbr'?[['Thả theo nút thắt, N = '+s.last.N,H.fmt(c.out,1)+' sp ('+pc(c.out/p.out)+')',H.fmt(c.wip,1)+' sp ('+pc(c.wip/p.wip)+')',H.fmt(c.lt,0)+' phút',pc(c.busy[2])]]:[]))+
+      '<canvas id="drC" class="cv" aria-label="Hàng dở dang theo giờ trong một ca"></canvas>';
+     const L=[];if(s.last.rule==='push')L.push('Thả hết sức thì Dập làm nhanh hơn Sơn, nên hàng dồn lên suốt ca mà không ra thêm sp nào.');
+     else{const r=c.out/p.out;L.push(r>=.99?(c.wip<=.3*p.wip?'Gần bằng sản lượng thả hết sức mà hàng dở dang chỉ bằng '+pc(c.wip/p.wip)+', lead time ngắn hơn '+H.fmt(p.lt-c.lt,0)+' phút.':'Đủ sản lượng, nhưng đệm này lớn hơn cần thiết. Thử giảm N.'):'Đệm nhỏ quá: Sơn có lúc đói việc, sản lượng còn '+pc(r)+'. Thử tăng N.');
+      if(s.last.brk)L.push('Khi Hàn hay hỏng, đệm phải đủ lớn để Sơn có hàng làm trong lúc Hàn sửa. Cỡ đệm tùy độ dao động phía trước nút thắt.')}
+     h+='<div class="lesson"><ul>'+L.map(x=>'<li>'+x+'</li>').join('')+'</ul></div>'}
+    if(s.curve!=null){const brk=s.curve,p=dbrA('push',0,brk),m=minN(brk);h+='<div class="lab" style="margin-top:10px">Theo từng cỡ đệm · '+(brk?'Hàn hay hỏng':'Hàn không hỏng')+'</div><canvas id="drK" class="cv" aria-label="Sản lượng và lead time theo cỡ đệm"></canvas><p class="note">Đường xanh: sản lượng so với thả hết sức. Đường cam: lead time so với thả hết sức. Kéo thanh N để thử từng mức.</p>'}
+    el.innerHTML=h;
+    if(s.last){const tm=stdT(BM,s.last.brk),a=lineSim(tm,{rule:'push'},1),b=s.last.rule==='dbr'?lineSim(tm,{rule:'dbr',N:s.last.N},1):null;
+     H.line(el.querySelector('#drC'),170,[{h:a.tr,c:'--push',label:'Thả hết sức'}].concat(b?[{h:b.tr,c:'--blue',label:'Theo nút thắt'}]:[]),{xmax:48,xlab:[[0,'0'],[24,'4 giờ'],[48,'8 giờ']]})}
+    if(s.curve!=null){const brk=s.curve,p=dbrA('push',0,brk),o=[],l=[];for(let N=1;N<=15;N++){const c=dbrA('dbr',N,brk);o.push(c.out/p.out*100);l.push(c.lt/p.lt*100)}
+     H.line(el.querySelector('#drK'),170,[{h:o,c:'--blue',label:'Sản lượng %'},{h:l,c:'--push',label:'Lead time %'}],{xmax:14,ymax:105,xlab:[[0,'N=1'],[4,'5'],[9,'10'],[14,'15']]})}},
+   click(t){const s=xs('dbr');
+    const r=t.closest('[data-dr]');if(r){s.rule=r.dataset.dr;ctx.save();this.render();return true}
+    const b=t.closest('[data-db]');if(b){s.brk=+b.dataset.db;ctx.save();this.render();return true}
+    if(t.closest('#drRun')){s.last={rule:s.rule,N:s.N,brk:s.brk};
+     if(s.rule==='dbr'){const p=dbrA('push',0,s.brk),c=dbrA('dbr',s.N,s.brk);let st=1;if(c.out>=.99*p.out&&c.wip<=.3*p.wip)s.ok2=1;if(s.N===minN(s.brk))s.hit[s.brk]=1;st=s.hit[0]&&s.hit[1]?3:s.ok2?2:1;setSt('dbr',st);
+      ctx.done(0,'<h3>Thả theo nút thắt với N = '+s.N+': '+H.fmt(c.out,1)+' sp/ca, hàng dở dang '+H.fmt(c.wip,1)+' sp</h3><p class="stars">'+H.stars(st)+'</p>'+H.lesson(['Thả hết sức cho '+H.fmt(p.out,1)+' sp/ca với '+H.fmt(p.wip,1)+' sp dở dang và lead time '+H.fmt(p.lt,0)+' phút. Nhịp của cả chuyền là nhịp của Sơn, nên thả nhanh hơn chỉ làm hàng dồn lại.','Đệm nhỏ nhất đạt 99% sản lượng: N = '+minN(s.brk)+(s.brk?' khi Hàn hay hỏng.':' khi Hàn không hỏng.')+(s.hit[0]&&s.hit[1]?'':' Hãy thử cả trường hợp còn lại.'),'Trống là nút thắt đặt nhịp, đệm là lượng hàng chờ bảo vệ nút thắt, dây là quy tắc thả vật tư theo nhịp đó.']))}
+     ctx.save();this.out();return true}
+    if(t.closest('#drCurve')){s.curve=s.brk;ctx.save();this.out();return true}},
+   input(t){if(t.id==='drN'){const s=xs('dbr');s.N=+t.value;X().querySelector('#drNv').textContent=s.N+' sp';ctx.save();return true}}};
+  /* ---------- 3. Đệm ba màu ---------- */
+  const zn={g:'xanh',y:'vàng',r:'đỏ'};
+  P.buf={render(){const s=xs('buf');s.B=s.B||6;s.k=s.k||0;if(!s.g){s.k++;s.g=bufNew(s.B,s.k)}s.pend=s.pend||{};
+    const g=s.g,z=bufZone(g),done=g.p>=BUFP,hh=x=>{const m=Math.round(x);return Math.floor(m/60)+' giờ '+String(m%60).padStart(2,'0')};
+    let h='<div class="box"><div class="lab">Quản lý đệm ba màu</div><p>Dập → Hàn → đệm → Sơn (nút thắt). Hàn thỉnh thoảng hỏng 20 đến 50 phút. Đệm là số sp chờ trước Sơn: <b>xanh</b> từ 2/3 cỡ đệm trở lên, <b>vàng</b> từ 1/3, <b>đỏ</b> dưới 1/3. Sau mỗi 30 phút bạn chọn có can thiệp hay không. Mục tiêu: Sơn không bao giờ thiếu hàng, và không can thiệp khi đệm còn xanh.</p>'+
+     crit(['Chạy hết một ca','Sơn đói việc không quá một nửa so với khi không can thiệp','Sơn đói việc không quá 5 phút, không can thiệp lúc đệm xanh, cỡ đệm không quá 6'])+
+     '<div class="rnrow"><span>Cỡ đệm (chọn trước khi chạy)</span><div class="chips">'+chipR('data-bb',[[4,'4 sp'],[6,'6 sp'],[8,'8 sp']],s.B)+'</div></div></div>';
+    h+='<div class="box"><div class="lab">'+(done?'Đã hết ca':'Giai đoạn '+(g.p+1)+'/'+BUFP+' · lúc '+hh(g.t))+'</div>'+
+     '<div class="bfg"><div class="bfbar"><i class="bz r" style="width:33.3%"></i><i class="bz y" style="width:33.3%"></i><i class="bz g" style="width:33.4%"></i><b class="bfv" style="left:'+Math.min(100,g.q[1]/g.B*100)+'%"></b></div><div class="bfl"><span>Đệm trước Sơn: <b id="bfQ">'+g.q[1]+'</b> / '+g.B+' sp</span><span class="bft '+z+'">'+(done?'':'Vùng '+zn[z])+'</span></div></div>'+
+     '<div class="kpis k3"><div class="kpi"><span>Hàn</span><b>'+(g.down>0?'đang hỏng':'đang chạy')+'</b> <small>'+(g.down>0?'còn '+H.fmt(g.down,0)+' phút':'')+'</small></div><div class="kpi"><span>Sơn đói việc</span><b id="bfS">'+H.fmt(g.starve,1)+'</b> <small>phút</small></div><div class="kpi"><span>Sơn đã làm</span><b>'+g.out+'</b> <small>sp · '+g.pts+' điểm đã dùng</small></div></div>'+
+     '<div class="bfline" aria-label="Màu đệm từng giai đoạn">'+Array.from({length:BUFP},(_,i)=>'<i class="'+(g.zone[i]||'')+'"></i>').join('')+'</div>';
+    if(!done)h+='<div class="lab" style="margin-top:8px">Cho 30 phút tới</div><div class="chips">'+'<button class="chip" data-ba="spd" aria-pressed="'+!!s.pend.spd+'">Tăng tốc Dập và Hàn 30% · 1 điểm</button>'+(g.down>5?'<button class="chip" data-ba="fix" aria-pressed="'+!!s.pend.fix+'">Ưu tiên sửa Hàn, xong trong 5 phút · 2 điểm</button>':'')+'</div><div class="btns" style="margin-top:8px"><button class="btn pri" id="bfGo">Chạy 30 phút tiếp</button><button class="btn" id="bfAll">Chạy hết ca không can thiệp</button></div>';
+    h+='<div class="btns" style="margin-top:8px"><button class="btn" id="bfNew">Ca mới</button></div></div>';
+    if(g.log.length)h+='<div class="box"><div class="lab">Những lần bạn can thiệp</div>'+tbl(['Giai đoạn','Màu đệm lúc đó','Việc đã làm'],g.log.map(l=>[l.p+1,zn[l.z],l.a]))+'</div>';
+    X().innerHTML=h},
+   step(){const s=xs('buf'),g=s.g,z=g.p?bufZone(g):'g',acts=[];
+    if(s.pend.spd){g.spd=1;g.pts+=1;acts.push('tăng tốc Dập và Hàn')}if(s.pend.fix&&g.down>5){g.fix=1;g.pts+=2;acts.push('ưu tiên sửa Hàn')}
+    if(acts.length){g.log.push({p:g.p,z,a:acts.join(', ')});if(z==='g')g.waste++}s.pend={};bufRun(g)},
+   finish(){const s=xs('buf'),g=s.g,b=bufAuto(g.B,g.seed,'none'),st=g.starve<=5&&!g.waste&&g.B<=6?3:g.starve<=Math.max(3,b.starve/2)?2:1;setSt('buf',st);
+    const L=['Không can thiệp gì thì cùng ca này Sơn đói việc '+H.fmt(b.starve,1)+' phút và làm '+b.out+' sp. Bạn: Sơn đói '+H.fmt(g.starve,1)+' phút, làm '+g.out+' sp, dùng '+g.pts+' điểm.',
+     g.waste?'Có '+g.waste+' lần bạn can thiệp khi đệm còn xanh. Lúc đó Sơn còn đủ hàng, nên can thiệp chỉ tốn công.':'Bạn không can thiệp lúc đệm còn xanh. Đó là ý chính của quản lý đệm: chỉ hành động khi đệm báo vàng hoặc đỏ.',
+     'Đệm lớn hơn thì ít khi đỏ, nhưng thêm hàng dở dang và lead time. Cỡ đệm nên vừa đủ để che các lần hỏng thường gặp ở phía trước nút thắt.'];
+    ctx.done(0,'<h3>Hết ca: Sơn làm '+g.out+' sp, đói việc '+H.fmt(g.starve,1)+' phút</h3><p class="stars">'+H.stars(st)+'</p>'+H.lesson(L))},
+   click(t){const s=xs('buf');
+    const b=t.closest('[data-bb]');if(b){s.B=+b.dataset.bb;s.g=null;s.pend={};ctx.hideDebrief();ctx.save();this.render();return true}
+    const a=t.closest('[data-ba]');if(a){s.pend[a.dataset.ba]=!s.pend[a.dataset.ba];this.render();return true}
+    if(t.closest('#bfGo')){this.step();ctx.save();this.render();if(s.g.p>=BUFP)this.finish();return true}
+    if(t.closest('#bfAll')){s.pend={};while(s.g.p<BUFP)bufRun(s.g);ctx.save();this.render();this.finish();return true}
+    if(t.closest('#bfNew')){s.g=null;s.pend={};ctx.hideDebrief();ctx.save();this.render();return true}}};
+  /* ---------- 4. Chọn cơ cấu sản phẩm ---------- */
+  P.mix={render(){const s=xs('mix');if(s.p==null){s.p=0;s.q=0}const P_=MIX.P,Q_=MIX.Q;
+    let h='<div class="box"><div class="lab">Chọn cơ cấu sản phẩm</div><p>Xưởng làm hai sản phẩm P và Q trên bốn máy A, B, C, D. Mỗi máy có 2.400 phút mỗi tuần. Chi phí vận hành cố định (lương, khấu hao) là 6.000 mỗi tuần, làm hay không cũng phải trả. Hãy chọn số P và Q để lợi nhuận cao nhất.</p>'+
+     crit(['Kế hoạch làm được, không máy nào quá 2.400 phút','Có lãi','Đạt lợi nhuận cao nhất có thể'])+
+     tbl(['Sản phẩm','Giá bán','Vật tư','Lãi mỗi sp','Nhu cầu/tuần'].concat(MIX.R).concat(s.hint?['Lãi mỗi phút máy B']:[]),[['P',P_.p,P_.mat,P_.p-P_.mat,P_.dem].concat(P_.t.map(v=>v+' ph')).concat(s.hint?[H.fmt((P_.p-P_.mat)/P_.t[1],1)]:[]),['Q',Q_.p,Q_.mat,Q_.p-Q_.mat,Q_.dem].concat(Q_.t.map(v=>v+' ph')).concat(s.hint?[H.fmt((Q_.p-Q_.mat)/Q_.t[1],1)]:[])])+'</div>'+
+     '<div class="box"><label class="sl"><span>Số P mỗi tuần</span><b id="mxPv">'+s.p+'</b><input type="range" id="mxP" min="0" max="'+P_.dem+'" step="5" value="'+s.p+'" aria-label="Số P"></label><label class="sl"><span>Số Q mỗi tuần</span><b id="mxQv">'+s.q+'</b><input type="range" id="mxQ" min="0" max="'+Q_.dem+'" step="5" value="'+s.q+'" aria-label="Số Q"></label><div id="mxO"></div>'+
+     '<div class="btns" style="margin-top:8px"><button class="btn pri" id="mxSub">Chốt kế hoạch tuần</button><button class="btn" id="mxAcc">Làm theo cách của kế toán</button>'+(s.hint?'':'<button class="btn" id="mxHint">Gợi ý</button>')+'</div></div>';
+    X().innerHTML=h;this.out()},
+   out(){const s=xs('mix'),e=mixEval(s.p,s.q),el=X().querySelector('#mxO');
+    el.innerHTML='<div class="mxl">'+MIX.R.map((n,i)=>'<div class="lrow"><b>'+n.replace('Máy ','')+'</b><div class="lbar"><i class="'+(e.load[i]>MIX.cap?'sb2':'sb1')+'" style="width:'+Math.min(100,e.load[i]/MIX.cap*100)+'%"></i></div><small>'+H.fmt(e.load[i])+' / 2.400 phút'+(e.load[i]>MIX.cap?' · quá tải':'')+'</small></div>').join('')+'</div>'+
+     '<div class="kpis k3"><div class="kpi"><span>Tiền thu thêm (bán trừ vật tư)</span><b>'+H.fmt(e.th)+'</b></div><div class="kpi"><span>Chi phí vận hành</span><b>'+H.fmt(MIX.oe)+'</b></div><div class="kpi"><span>Lợi nhuận</span><b id="mxNp" class="'+(e.np<0?'bad':'')+'">'+H.fmt(e.np)+'</b></div></div>'+(e.ok?'':'<p class="bad">Có máy quá 2.400 phút, nên kế hoạch này không làm được.</p>')},
+   click(t){const s=xs('mix');
+    if(t.closest('#mxHint')){s.hint=1;ctx.save();this.render();return true}
+    if(t.closest('#mxAcc')){s.p=60;s.q=50;s.acc=1;ctx.save();this.render();return true}
+    if(t.closest('#mxSub')){const e=mixEval(s.p,s.q),B=mixBest(),st=!e.ok?0:e.np>=B.np-1e-9?3:e.np>0?2:1;if(st)setSt('mix',st);
+     const L=[e.ok?'Kế hoạch '+s.p+' P và '+s.q+' Q cho lợi nhuận '+H.fmt(e.np)+'.':'Kế hoạch '+s.p+' P và '+s.q+' Q không làm được vì máy B cần '+H.fmt(e.load[1])+' phút, quá 2.400.',
+      'Máy B là nút thắt: làm đủ nhu cầu cần 3.000 phút máy B, chỉ có 2.400. Các máy khác đều còn dư.',
+      'Theo lãi mỗi sp thì Q (60) hơn P (45), nên kế toán ưu tiên Q: 50 Q và 60 P, lỗ 300. Nhưng Q cần 30 phút máy B, P chỉ 15. Lãi trên mỗi phút máy B: P 3, Q 2. Ưu tiên P: 100 P và 30 Q, lãi 300.',
+      'Khi có nút thắt, hãy xếp sản phẩm theo lãi trên mỗi phút của nút thắt, không theo lãi mỗi sp.'];
+     ctx.done(0,'<h3>'+(e.ok?'Lợi nhuận tuần: '+H.fmt(e.np):'Kế hoạch chưa làm được')+'</h3><p class="stars">'+H.stars(st)+'</p>'+H.lesson(L));ctx.save();return true}},
+   input(t){const s=xs('mix');if(t.id==='mxP'||t.id==='mxQ'){s[t.id==='mxP'?'p':'q']=+t.value;X().querySelector('#'+t.id+'v').textContent=t.value;this.out();ctx.save();return true}}};
+  /* ---------- 5. Nút thắt di chuyển ---------- */
+  const MVN=NAMES.concat(['Thị trường']);
+  P.move={render(){const s=xs('move');s.i=s.i||0;s.picks=s.picks||[];s.k=s.k||1;const ph=MV.ph[Math.min(s.i,3)],done=s.i>=4,cur=s.picks[s.i];
+    let h='<div class="box"><div class="lab">Nút thắt di chuyển</div><p>Mỗi tuần, đơn hàng hoặc máy móc thay đổi. Bạn chọn chỗ đặt <b>trống</b>: trạm mà chuyền thả vật tư theo nhịp của nó (đệm 5 sp). Nếu thị trường mới là giới hạn thì chọn <b>Thị trường</b>, tức là thả theo nhịp đơn hàng.</p>'+
+     crit(['Chơi hết 4 tuần','Chọn đúng ít nhất 3 tuần','Chọn đúng cả 4 tuần'])+
+     tbl(['Mã hàng'].concat(NAMES),[['X'].concat(MV.X.map(v=>v+' ph')),['Y'].concat(MV.Y.map(v=>v+' ph'))])+'<p class="note">Thời gian làm mỗi sp, dao động ±40%. Một ca có 480 phút.</p></div>';
+    if(!done){h+='<div class="box"><div class="lab">Tuần '+(s.i+1)+'/4</div><p>'+ph.t+'</p>';
+     if(cur==null)h+='<div class="chips">'+MVN.map((n,k)=>'<button class="chip" data-mp="'+k+'">'+n+'</button>').join('')+'</div>';
+     else{const r=mvRun(ph,cur,s.k),a=mvAns(ph),ok=cur===a,ld=mvLoad(ph),ex=Math.max(0,r.out-ph.dem);
+      h+='<p class="'+(ok?'s5msg':'s5msg bad')+'">'+(ok?'Đúng. ':'Chưa đúng. ')+'Bạn đặt trống ở '+MVN[cur]+'. '+(a===5?'Mọi trạm đều làm kịp 480 ÷ '+ph.dem+' ≈ '+H.fmt(480/ph.dem,1)+' phút mỗi sp, nên giới hạn là thị trường.':'Nút thắt là '+NAMES[a]+' với '+H.fmt(ld[a],1)+' phút mỗi sp tính theo cơ cấu, nên làm tối đa khoảng '+H.fmt(480/ld[a],0)+' sp mỗi ca.')+'</p>'+
+       '<div class="kpis k3"><div class="kpi"><span>Làm được trong ca</span><b>'+r.out+'</b> <small>sp, khách đặt '+ph.dem+'</small></div><div class="kpi"><span>Hàng dở dang TB</span><b>'+H.fmt(r.wip,1)+'</b> <small>sp</small></div><div class="kpi"><span>Lead time TB</span><b>'+H.fmt(r.lt,0)+'</b> <small>phút</small></div></div>'+
+       (ex?'<p class="bad">Làm dư '+ex+' sp so với đơn hàng. Hàng thành phẩm dư phải lưu kho.</p>':'')+
+       '<div class="lab">Tải theo cơ cấu (phút mỗi sp)</div>'+tbl(NAMES,[ld.map((v,i)=>(i===a?'<b>':'')+H.fmt(v,1)+(i===a?'</b>':''))])+
+       '<div class="btns" style="margin-top:8px"><button class="btn pri" id="mvNext">'+(s.i<3?'Sang tuần '+(s.i+2):'Xem tổng kết')+'</button></div>'}
+     h+='</div>'}
+    if(s.picks.length)h+='<div class="box"><div class="lab">Các tuần đã chơi</div>'+tbl(['Tuần','Bạn chọn','Đúng là'],s.picks.map((p,i)=>[i+1,MVN[p],MVN[mvAns(MV.ph[i])]+(p===mvAns(MV.ph[i])?' ✓':' ✗')]))+(done?'<div class="btns" style="margin-top:8px"><button class="btn" id="mvNew">Chơi lại</button></div>':'')+'</div>';
+    X().innerHTML=h},
+   click(t){const s=xs('move');
+    const p=t.closest('[data-mp]');if(p&&s.picks[s.i]==null){s.picks[s.i]=+p.dataset.mp;ctx.save();this.render();return true}
+    if(t.closest('#mvNext')){s.i++;ctx.save();this.render();if(s.i>=4){const ok=s.picks.filter((x,i)=>x===mvAns(MV.ph[i])).length,st=ok===4?3:ok>=3?2:1;setSt('move',st);
+     ctx.done(0,'<h3>Chọn đúng '+ok+'/4 tuần</h3><p class="stars">'+H.stars(st)+'</p>'+H.lesson(['Tuần 1 nhiều mã X nên Sơn là nút thắt. Tuần 2 nhiều mã Y nên nút thắt nhảy sang Lắp ráp.','Tuần 3 mua thêm máy lắp ráp, nút thắt quay về Sơn. Nâng cấp một trạm có thể chỉ đẩy nút thắt sang trạm khác.','Tuần 4 đơn hàng ít hơn công suất, nên giới hạn ra thị trường. Khi đó thả vật tư theo đơn hàng, đừng làm dư.','Đặt trống sai chỗ thì sản lượng ít khi giảm, nhưng hàng dồn trước nút thắt thật, nên hàng dở dang và lead time tăng. Mỗi lần cơ cấu hay máy móc đổi, hãy tính lại tải và dời đệm theo.']))}return true}
+    if(t.closest('#mvNew')){s.i=0;s.picks=[];s.k=(s.k||1)+1;ctx.hideDebrief();ctx.save();this.render();return true}}};
+  /* ---------- 6. Ngân sách 30 ngày ---------- */
+  P.inv={render(){const s=xs('inv');s.plan=s.plan||[];s.pend=s.pend||{buy:[],ex:[],ot:false};const k=s.plan.length,done=k>=3;
+    const ev=invEval(s.plan.concat(done?[]:[s.pend])),cur=ev.per[ev.per.length-1],spent=ev.cost;
+    let h='<div class="box"><div class="lab">Ngân sách 30 ngày</div><p>Chuyền 5 công đoạn của màn này chạy 30 ngày, chia 3 đợt 10 ngày. Nhu cầu mỗi ngày: '+INV.dem.join(', ')+' sp. Mỗi sp bán thêm được 0,3 triệu sau khi trừ vật tư. Đầu mỗi đợt bạn có thể mua thêm máy (gấp đôi công suất trạm), khai thác một trạm (bỏ dừng ngắn, 5 triệu) hoặc làm thêm 2 giờ mỗi ngày cho cả chuyền (3 triệu một ngày).</p>'+
+     crit(['Lợi nhuận cao hơn không làm gì','Phần lợi nhuận thêm đạt ít nhất 80% mức cao nhất có thể','Phần lợi nhuận thêm đạt ít nhất 98% mức cao nhất có thể'])+
+     tbl(['Trạm'].concat(NAMES),[['Giá thêm 1 máy (triệu)'].concat(INV.cost)])+'</div>';
+    if(!done){const sm=s.plan.reduce((st,p)=>{(p.buy||[]).forEach(i=>st.mc[i]=2);(p.ex||[]).forEach(i=>st.ex[i]=1);return st},{mc:[1,1,1,1,1],ex:[0,0,0,0,0]});
+     h+='<div class="box"><div class="lab">Đợt '+(k+1)+'/3 · ngày '+(k*10+1)+' đến '+(k*10+10)+' · nhu cầu '+INV.dem[k]+' sp/ngày</div>'+
+      '<div class="rnrow"><span>Mua thêm máy</span><div class="chips">'+NAMES.map((n,i)=>sm.mc[i]>1?'<button class="chip" disabled>'+n+': đã có 2 máy</button>':'<button class="chip" data-ib="'+i+'" aria-pressed="'+s.pend.buy.includes(i)+'">'+n+' · '+INV.cost[i]+' tr</button>').join('')+'</div></div>'+
+      '<div class="rnrow"><span>Khai thác (bỏ dừng ngắn) · 5 tr</span><div class="chips">'+NAMES.map((n,i)=>sm.ex[i]?'<button class="chip" disabled>'+n+': đã khai thác</button>':'<button class="chip" data-ie="'+i+'" aria-pressed="'+s.pend.ex.includes(i)+'">'+n+'</button>').join('')+'</div></div>'+
+      '<div class="rnrow"><span>Làm thêm 2 giờ mỗi ngày trong đợt này</span><div class="chips"><button class="chip" id="ivOt" aria-pressed="'+s.pend.ot+'">'+(s.pend.ot?'Có, 30 tr cho 10 ngày':'Không')+'</button></div></div>'+
+      '<div class="lab" style="margin-top:8px">Công suất mỗi ngày nếu chốt như trên</div>'+cur.c.map((v,i)=>'<div class="lrow"><b>'+NAMES[i].slice(0,4)+'</b><div class="lbar"><i class="'+(i===cur.bi?'sb2':'sb1')+'" style="width:'+Math.min(100,v/200*100)+'%"></i></div><small>'+H.fmt(v,0)+' sp'+(i===cur.bi?' · nút thắt':'')+'</small></div>').join('')+
+      '<p class="note">Bán được mỗi ngày = nhỏ hơn giữa nhu cầu '+INV.dem[k]+' và công suất nút thắt '+H.fmt(cur.cap,1)+' = '+H.fmt(cur.sold,1)+' sp.</p>'+
+      '<div class="btns"><button class="btn pri" id="ivGo">Chạy 10 ngày</button></div></div>'}
+    if(k)h+='<div class="box"><div class="lab">Kết quả các đợt</div>'+tbl(['Đợt','Quyết định','Nút thắt','Bán mỗi ngày'],s.plan.map((p,i)=>{const r=invEval(s.plan).per[i];return [i+1,[(p.buy||[]).map(j=>'mua máy '+NAMES[j]),(p.ex||[]).map(j=>'khai thác '+NAMES[j]),p.ot?['thêm giờ']:[]].flat().join(', ')||'không làm gì',NAMES[r.bi],H.fmt(r.sold,1)+' / '+INV.dem[i]]}))+
+     '<p class="note">Đã chi '+H.fmt(spent,0)+' triệu.</p>'+(done?'<div class="btns"><button class="btn" id="ivNew">Chơi lại</button></div>':'')+'</div>';
+    X().innerHTML=h},
+   finish(){const s=xs('inv'),e=invEval(s.plan),n=invEval([{},{},{}]),B=invBest(),g=e.profit-n.profit,bg=B.profit-n.profit,st=g>=.98*bg-1e-9?3:g>=.8*bg?2:g>0?1:0;if(st)setSt('inv',st);
+    const waste=[];s.plan.forEach((p,i)=>{const pr=invEval(s.plan.slice(0,i).concat([{}])).per[i];(p.buy||[]).concat(p.ex||[]).forEach(j=>{if(j!==pr.bi&&!waste.includes(j))waste.push(j)})});
+    const bt=B.plan.map((p,i)=>[(p.buy||[]).map(j=>'mua máy '+NAMES[j]),(p.ex||[]).map(j=>'khai thác '+NAMES[j]),p.ot?['thêm giờ']:[]].flat().map(x=>'đợt '+(i+1)+' '+x)).flat().join(', ');
+    ctx.done(0,'<h3>Lợi nhuận 30 ngày: '+H.fmt(e.profit,1)+' triệu</h3><p class="stars">'+H.stars(st)+'</p>'+H.lesson(['Không làm gì: '+H.fmt(n.profit,1)+' triệu. Bạn thêm được '+H.fmt(g,1)+' triệu. Mức cao nhất có thể thêm '+H.fmt(bg,1)+' triệu, ví dụ: '+bt+'.',
+     waste.length?'Bạn chi tiền cho '+waste.map(j=>NAMES[j]).join(', ')+' khi trạm đó chưa phải nút thắt. Tiền đó không thêm sp nào.':'Bạn chỉ chi cho nút thắt lúc đó.','Mua máy cho Sơn xong thì nút thắt chuyển sang Sấy. Mỗi lần đầu tư, hãy tính lại nút thắt mới trước khi chi tiếp.','Trước khi mua máy, hãy xem nhu cầu có vượt công suất không. Ở đợt 1 nhu cầu 70 sp, thấp hơn công suất Sơn 74 sp, nên đầu tư ngay đợt 1 chưa thêm được gì.']))},
+   click(t){const s=xs('inv');
+    const b=t.closest('[data-ib]');if(b&&!b.disabled){const i=+b.dataset.ib;s.pend.buy=s.pend.buy.includes(i)?s.pend.buy.filter(x=>x!==i):s.pend.buy.concat(i);this.render();return true}
+    const x=t.closest('[data-ie]');if(x&&!x.disabled){const i=+x.dataset.ie;s.pend.ex=s.pend.ex.includes(i)?s.pend.ex.filter(v=>v!==i):s.pend.ex.concat(i);this.render();return true}
+    if(t.closest('#ivOt')){s.pend.ot=!s.pend.ot;this.render();return true}
+    if(t.closest('#ivGo')){s.plan.push(s.pend);s.pend={buy:[],ex:[],ot:false};ctx.save();this.render();if(s.plan.length>=3)this.finish();return true}
+    if(t.closest('#ivNew')){s.plan=[];s.pend={buy:[],ex:[],ot:false};ctx.hideDebrief();ctx.save();this.render();return true}}};
+  X().addEventListener('click',e=>{const p=P[d.ch];if(p&&p.click&&p.click(e.target))e.stopPropagation()});
+  X().addEventListener('input',e=>{const p=P[d.ch];if(p&&p.input)p.input(e.target)});
+  function all(){tabs();const cx=CH.find(c=>c.id===d.ch);if(cx&&cx.x){$('tcM').hidden=true;X().hidden=false;P[d.ch].render();return}$('tcM').hidden=false;X().hidden=true;story();cards();data();hist()}
   /* Bài học đo bằng chạy đối chứng cùng chuỗi ngẫu nhiên */
   function lessons(k,ex,log){const r=run(k,ex),B=getBest(),b=bn(k,ex),items=[];
    items.push('Nút thắt lúc này là <b>'+NAMES[b.bi]+'</b>, thời gian làm hiệu dụng '+fm(b.mx)+' phút mỗi sp'+(ex===b.bi?' (đã khai thác nên không còn dừng ngắn)':' (đã tính 8% dừng ngắn)')+'. Công suất kỳ vọng dài hạn của trạm này khoảng 60 ÷ '+fm(b.mx)+' ≈ '+fm(60/b.mx)+' sp/giờ. Một ca cụ thể có thể cao hoặc thấp hơn một chút vì dao động.'+(b.set.length>1?' Có '+b.set.length+' trạm cùng giới hạn ('+b.set.map(i=>NAMES[i]).join(' và ')+'), nên nâng cấp riêng một trạm chưa chắc tăng công suất. Đó là trường hợp nhiều ràng buộc.':''));
