@@ -3846,18 +3846,161 @@ function makeVSM(){
   r.warn.forEach(w=>m.push('<p>• '+w+'</p>'));
   if(!m.length)m.push('<p>✓ Không vi phạm quy tắc nào, mọi chỗ chờ đủ che thời gian dừng máy.</p>');
   return '<table class="tbl"><thead><tr><th>Công đoạn</th><th>Công suất (sp/ngày)</th><th>OEE khả dụng</th><th>So với '+H.fmt(S.D,0)+'</th></tr></thead><tbody>'+rows+'</tbody></table><div class="msgs" style="margin-top:8px">'+m.join('')+'</div>'}
+ /* ===== thư viện các thử thách mở rộng màn 11 ===== */
+ const WK={D:920,day:57600,P:['Dập','Hàn 1','Hàn 2','Sơn','Lắp ráp'],
+  erp:{ct:[40,45,50,48,40],u:[0.95,0.95,0.95,0.95,0.97],inv:[5,3,2,1.5,1.5,2]},
+  real:{ct:[40,46,52,58,41],u:[0.95,0.94,0.95,0.82,0.97],inv:[5,3,2,3.5,1.5,4]}};
+ /* địa điểm: 0 kho nguyên liệu? không; 0..4 công đoạn, 5 kho thành phẩm. inv[i] là tồn trước công đoạn i (0 là nguyên liệu), inv[5] là thành phẩm */
+ const wkCap=(src,i)=>Math.round(WK.day*src.u[i]/src.ct[i]);
+ const WKLT=WK.real.inv.reduce((a,b)=>a+b,0),WKLTE=WK.erp.inv.reduce((a,b)=>a+b,0);
+ const WKQ={lt:[WKLTE,WKLT,12,23],bn:[0,2,3,4]};
+ /* 2. Tỉ lệ làm đúng ngay lần đầu */
+ const CA={p:[0.98,0.90,0.95,0.85,0.97],loop:[0.2,0.5,0.4,1.0,0.3]};
+ function caEval(up){const p=CA.p.map((x,i)=>up.includes(i)?0.99:x),roll=p.reduce((a,b)=>a*b,1),extra=p.reduce((a,x,i)=>a+(1/x-1)*CA.loop[i],0);return {p,roll,extra}}
+ const CAQ=[0.9,0.691,0.85,0.75];
+ /* 3. Dòng thông tin: lên lịch ở đâu */
+ const INFD=(()=>{const r=H.rng(42),WD=[1000,840,1010,830,990,850],d=[],F=[];let Fw=920,ws=0;for(let t=0;t<30;t++){if(t%5===0&&t){Fw=ws/5;ws=0}const x=Math.round(WD[Math.floor(t/5)]-40+r()*80);ws+=x;d.push(x);F.push(Fw)}
+  let c=0,mx=0,mn=0;const cum=[];for(let t=0;t<30;t++){c+=F[t]-d[t];cum.push(c);mx=Math.max(mx,c);mn=Math.min(mn,c)}return {d,F,cum,buf:(mx-mn)/920}})();
+ /* sch[i]: công đoạn i nhận lịch. Điểm cuối cùng nhận lịch là pacemaker, làm theo đơn thật; mỗi điểm khác làm theo dự báo tuần nên lệch dần so với đơn */
+ function infoEval(sch){const idx=sch.map((x,i)=>x?i:-1).filter(i=>i>=0),n=idx.length;if(!n)return null;const pm=idx[n-1];
+  const wip=1.5+(n-1)*INFD.buf+(pm<4?0.5:0);return {n,pm,wip,lt:wip,orders:n}}
+ const INFQ={q:'Vì sao chỉ nên gửi lịch cho một điểm trong dòng?',a:['Để giảm việc cho phòng kế hoạch','Vì các công đoạn trước sẽ tự làm bù đúng phần phía sau đã lấy, không cần đoán','Vì phần mềm ERP chỉ gửi được một lịch'],ok:1};
+ /* 4. Nhịp lấy hàng và EPEI */
+ const PQ=[{q:'Takt time là bao nhiêu? (57.600 giây mỗi ngày, khách cần 920 sp)',a:['62,6 giây','48 giây','55 giây','72 giây'],ok:0},
+  {q:'Thùng chứa 20 sp. Nhịp lấy hàng (pitch) là bao lâu?',a:['10,4 phút','20,9 phút','62,6 phút','41,7 phút'],ok:1},
+  {q:'Máy Dập: chu kỳ 40 giây, uptime 95%, đổi khuôn 30 phút. Sau khi làm đủ 920 sp, mỗi ngày còn đủ thời gian đổi khuôn bao nhiêu lần?',a:['3 lần','6 lần','9 lần','15 lần'],ok:2},
+  {q:'Dập làm 4 mã. Với 9 lần đổi mỗi ngày, EPEI khoảng bao lâu?',a:['0,45 ngày (khoảng 3,5 giờ)','1 ngày','2,25 ngày','4 ngày'],ok:0}];
+ /* 5. VSM văn phòng: xử lý đơn hàng */
+ const OF={st:[{n:'Nhận đơn',pt:10,w:0.5,ca:0.70},{n:'Kiểm tra tín dụng',pt:15,w:1,ca:0.98},{n:'Nhập vào ERP',pt:20,w:0.5,ca:0.90},{n:'Kỹ thuật duyệt',pt:30,w:2,ca:0.95},{n:'Lên kế hoạch',pt:15,w:1,ca:0.97}],
+  imp:[{k:'form',n:'Mẫu đặt hàng chuẩn có kiểm tra bắt buộc (nhận đơn làm đúng 95%)'},{k:'credit',n:'Duyệt tín dụng tự động cho khách quen (bỏ 1 ngày chờ)'},{k:'tech',n:'Kỹ thuật duyệt mỗi ngày thay vì 2 lần mỗi tuần (chờ 2 ngày còn 0,5)'},{k:'erp',n:'Khách tự nhập đơn trên cổng điện tử (bỏ bước nhập ERP)'}]};
+ function ofEval(on){const st=OF.st.map(s=>({...s}));if(on.form)st[0].ca=0.95;if(on.credit)st[1].w=0;if(on.tech)st[3].w=0.5;let steps=st;if(on.erp)steps=st.filter((_,i)=>i!==2);
+  const pt=steps.reduce((a,s)=>a+s.pt,0),w=steps.reduce((a,s)=>a+s.w,0),roll=steps.reduce((a,s)=>a*s.ca,1);
+  /* mỗi lần làm sai quay lại bước đầu, chờ thêm 1 ngày */const rework=(1/roll-1)*1;const lt=w+rework+pt/480;return {pt,w,roll,lt,ratio:pt/(lt*480)}}
+ const ofBest=(()=>{let b=null;const ks=OF.imp.map(x=>x.k);for(let a=0;a<4;a++)for(let c=a+1;c<4;c++){const on={[ks[a]]:1,[ks[c]]:1},r=ofEval(on);if(!b||r.lt<b.lt-1e-9)b={on,...r}}return b})();
+ /* 6. Lộ trình: 4 vòng, mỗi vòng 3 tháng */
+ const RD=[{k:'P',n:'Vòng pacemaker: Lắp ráp, siêu thị thành phẩm, hộp heijunka',cut:4},{k:'S',n:'Vòng Sơn và hàn: ô hàn liền dòng, làn FIFO tới Lắp ráp',cut:3},{k:'D',n:'Vòng Dập: siêu thị và kanban giữa Dập và Hàn',cut:3},{k:'N',n:'Vòng nhà cung cấp: giao hằng ngày, kanban nguyên liệu',cut:2.5}];
+ function rdEval(ord){let lt=19;const done=new Set(),m=[];
+  ord.forEach((k,q)=>{for(let mm=0;mm<3;mm++){const cur=lt+(mm===0?1:0);m.push(cur)}done.add(k)
+   ;const L=RD.find(x=>x.k===k);let f=1;if(k!=='P'&&!done.has('P'))f=0.5;if(k==='N'&&!done.has('D'))f=0.5;lt-=L.cut*f});
+  /* phần còn thiếu được bù khi điều kiện đủ */
+  let fin=19-RD.reduce((a,x)=>a+x.cut,0);return {m,avg:m.reduce((a,b)=>a+b,0)/m.length,end:lt,fin}}
+ const rdAll=(()=>{const ks=['P','S','D','N'],o=[];const perm=(a,p=[])=>{if(!a.length){o.push(p);return}a.forEach((x,i)=>perm(a.filter((_,j)=>j!==i),p.concat(x)))};perm(ks);return o.map(p=>({p,...rdEval(p)}))})();
+ const rdBest=rdAll.reduce((b,x)=>!b||x.avg<b.avg-1e-9?x:b,null);
  return {V,best,qs,
- goal:'<p>Sơ đồ chuỗi giá trị của một dòng khung xe, có 4 kịch bản hiện trạng khác nhau. Bước 1: đọc sơ đồ, trả lời 3 câu về lead time và công suất. Bước 2: thiết kế trạng thái tương lai, chọn pacemaker, cách nối từng cặp công đoạn và các kaizen trong ngân sách '+BUD+' điểm. Bước 3: máy kiểm tra thiết kế có khả thi không, rồi chấm sao.</p>',
+ goal:'<p>Sơ đồ chuỗi giá trị của một dòng khung xe, có 4 kịch bản hiện trạng khác nhau. Bước 1: đọc sơ đồ, trả lời 3 câu về lead time và công suất. Bước 2: thiết kế trạng thái tương lai, chọn pacemaker, cách nối từng cặp công đoạn và các kaizen trong ngân sách '+BUD+' điểm. Bước 3: máy kiểm tra thiết kế có khả thi không, rồi chấm sao.</p><p>Có thêm 6 thử thách: đi dọc dòng chảy lấy số liệu, tỉ lệ làm đúng ngay lần đầu, dòng thông tin, nhịp lấy hàng và EPEI, VSM cho văn phòng, lộ trình thực hiện.</p>',
  stars:['Thiết kế khả thi (đủ hàng, không phạm quy tắc, trong ngân sách) và lead time giảm ít nhất 20%','Đọc đúng cả 3 câu ở bước 1 ngay lần đầu, thiết kế khả thi và lead time giảm ít nhất 40%','Thêm điều kiện: đạt ít nhất 90% mức giảm tốt nhất có thể của kịch bản'],
- know:'<p><b>VSM</b> (Value Stream Mapping) vẽ dòng vật tư ở dưới và dòng thông tin ở trên, từ nhà cung cấp tới khách hàng. Mỗi ô công đoạn ghi C/T (thời gian chu kỳ), C/O (thời gian đổi khuôn), uptime, số người và cỡ lô. Tam giác là tồn kho, quy ra số ngày nhu cầu.</p><p><b>Thang thời gian</b> dưới sơ đồ: bậc trên là ngày chờ, bậc dưới là giây gia công. <b>Tỷ lệ thời gian gia công</b> = Thời gian gia công ÷ Lead time. Ở đây gọi là thời gian gia công vì không phải giây nào trong C/T cũng là giá trị gia tăng.</p><p><b>Kiểm tra công suất:</b> C/T nhỏ hơn takt chưa đủ. OEE tối thiểu cần = C/T ÷ takt. Công suất thực ≈ (thời gian làm việc − thời gian đổi khuôn) × uptime ÷ C/T. Màn này giả định máy chạy đúng tốc độ và không có phế phẩm.</p><p><b>Trạng thái tương lai:</b> chỉ một công đoạn nhận lịch, gọi là <b>pacemaker</b>. Sau pacemaker hàng chảy theo FIFO hoặc liền dòng. Ngay trước pacemaker là siêu thị kanban để pacemaker kéo hàng. Liền dòng chỉ làm được khi chu kỳ gộp vẫn nhanh hơn takt. Đệm giữa hai công đoạn chỉ cắt được khi máy phía trước đủ ổn định.</p><p class="note">Ngày làm việc 2 ca, 8 giờ mỗi ca, tức 57.600 giây. Vốn lưu động quy đổi theo 0,4 triệu đồng mỗi sản phẩm tồn.</p>',
+ know:'<p><b>VSM</b> (Value Stream Mapping) vẽ dòng vật tư ở dưới và dòng thông tin ở trên, từ nhà cung cấp tới khách hàng. Mỗi ô công đoạn ghi C/T (thời gian chu kỳ), C/O (thời gian đổi khuôn), uptime, số người và cỡ lô. Tam giác là tồn kho, quy ra số ngày nhu cầu.</p><p><b>Thang thời gian</b> dưới sơ đồ: bậc trên là ngày chờ, bậc dưới là giây gia công. <b>Tỷ lệ thời gian gia công</b> = Thời gian gia công ÷ Lead time. Ở đây gọi là thời gian gia công vì không phải giây nào trong C/T cũng là giá trị gia tăng.</p><p><b>Kiểm tra công suất:</b> C/T nhỏ hơn takt chưa đủ. OEE tối thiểu cần = C/T ÷ takt. Công suất thực ≈ (thời gian làm việc − thời gian đổi khuôn) × uptime ÷ C/T. Màn này giả định máy chạy đúng tốc độ và không có phế phẩm.</p><p><b>Trạng thái tương lai:</b> chỉ một công đoạn nhận lịch, gọi là <b>pacemaker</b>. Sau pacemaker hàng chảy theo FIFO hoặc liền dòng. Ngay trước pacemaker là siêu thị kanban để pacemaker kéo hàng. Liền dòng chỉ làm được khi chu kỳ gộp vẫn nhanh hơn takt. Đệm giữa hai công đoạn chỉ cắt được khi máy phía trước đủ ổn định.</p><p class="note">Ngày làm việc 2 ca, 8 giờ mỗi ca, tức 57.600 giây. Vốn lưu động quy đổi theo 0,4 triệu đồng mỗi sản phẩm tồn.</p><p><b>Lấy số liệu tận nơi</b>: đi dọc dòng chảy từ phía khách hàng ngược lên, tự bấm giờ, đếm tồn. Số trên hệ thống thường là định mức cũ. Hộp dữ liệu gồm C/T, C/O, uptime, số người, tồn và <b>%C/A</b> (tỉ lệ công đoạn sau nhận mà không phải sửa); nhân các %C/A lại được tỉ lệ làm đúng của cả dòng.</p><p><b>Dòng thông tin</b>: chỉ lên lịch cho một điểm (pacemaker), các công đoạn trước làm bù theo siêu thị và kanban. <b>Pitch</b> = takt × số sp mỗi thùng. VSM dùng được cho cả văn phòng: tách thời gian làm và thời gian chờ. Sơ đồ tương lai được thực hiện theo từng vòng, bắt đầu từ vòng pacemaker.</p><p class="note"><b>Nguồn tham khảo:</b> M. Rother, J. Shook, Learning to See (LEI, 1999); Lean Enterprise Institute, Lean Lexicon mục Value-Stream Mapping; MIT OpenCourseWare 16.660J, bài về mô phỏng Lean Enterprise Value; IT Revolution, The Flow Engineering Game (2023).</p>',
  talk:['Chọn một dòng sản phẩm chính: lead time từ lúc nhận nguyên liệu tới giao khách là bao nhiêu ngày?','Công đoạn nào gần chạm trần công suất khi tính cả dừng máy và đổi khuôn?','Hiện ai đang nhận lịch sản xuất? Nếu chỉ một công đoạn nhận lịch, đó nên là công đoạn nào?'],
  mount(ctx){
   const d=ctx.data;if(d.v!==2){for(const k of Object.keys(d))delete d[k];d.v=2}
   d.sc=d.sc||'S1';d.st=d.st||{};
-  ctx.body.innerHTML='<div class="chips chtabs" id="vsT" role="tablist"></div><div class="box"><div class="lab">Sơ đồ chuỗi giá trị <span id="vsS" class="note"></span></div><div class="scroll"><div class="vsm" id="vsM"></div></div><p class="note vshint">Kéo ngang để xem hết sơ đồ.</p>'+
+  ctx.body.innerHTML='<div class="chips chtabs" id="vZM" role="tablist" aria-label="Thử thách"></div><div id="vMain"><div class="chips chtabs" id="vsT" role="tablist"></div><div class="box"><div class="lab">Sơ đồ chuỗi giá trị <span id="vsS" class="note"></span></div><div class="scroll"><div class="vsm" id="vsM"></div></div><p class="note vshint">Kéo ngang để xem hết sơ đồ.</p>'+
    '<div class="kpis k3"><div class="kpi"><span>Lead time sản xuất</span><b id="vsL">?</b> <small>ngày</small></div><div class="kpi"><span>Thời gian gia công</span><b>'+VA+'</b> <small>giây</small></div><div class="kpi"><span>Tỷ lệ thời gian gia công</span><b id="vsV">?</b></div></div></div>'+
-   '<div class="box" id="vsQ"></div><div class="box" id="vsK"></div><div id="vsR"></div>';
+   '<div class="box" id="vsQ"></div><div class="box" id="vsK"></div><div id="vsR"></div></div><div id="vZ" hidden></div>';
   const $=id=>ctx.body.querySelector('#'+id);
+  /* ===== các thử thách mở rộng của màn 11, vẽ vào #vZ ===== */
+  d.zm=d.zm||'main';d.zx=d.zx||{};d.zst=d.zst||{};const Z=()=>$('vZ'),xs=id=>(d.zx[id]=d.zx[id]||{});
+  const MODES=[['main','Sơ đồ khung xe'],['walk','Đi dọc dòng chảy'],['ca','Làm đúng lần đầu'],['info','Dòng thông tin'],['pitch','Nhịp và EPEI'],['office','VSM văn phòng'],['road','Lộ trình']];
+  const setSt=(id,s)=>{if(s>(d.zst[id]||0)){d.zst[id]=s;zmodes()}ctx.save()};
+  const crit=a=>'<ul class="crit">'+a.map((x,k)=>'<li>'+'★'.repeat(k+1)+' '+x+'</li>').join('')+'</ul>';
+  const kp=(l,v,u)=>'<div class="kpi"><span>'+l+'</span><b>'+v+'</b>'+(u?' <small>'+u+'</small>':'')+'</div>';
+  const fin=(h,st,items)=>ctx.done(0,'<h3>'+h+'</h3><p class="stars">'+H.stars(st)+'</p>'+H.lesson(items));
+  const ch=(attr,val,cur,txt)=>'<button class="chip" '+attr+'="'+val+'" aria-pressed="'+(String(cur)===String(val))+'">'+txt+'</button>';
+  const p1=x=>H.fmt(x*100,1)+'%',f1=x=>H.fmt(x,1);
+  function zmodes(){$('vZM').innerHTML=MODES.map(([id,t])=>{const s=d.zst[id]||0;return '<button class="chip" data-yz="'+id+'" aria-pressed="'+(d.zm===id)+'">'+t+(id==='main'?'':' <span class="mini">'+'★'.repeat(s)+'<i>'+'★'.repeat(3-s)+'</i></span>')+'</button>'}).join('')}
+  const P11={};
+  /* 1. Đi dọc dòng chảy */
+  const WLOC=['Dập','Hàn 1','Hàn 2','Sơn','Lắp ráp','Kho thành phẩm'];
+  P11.walk={render(){const s=xs('walk');s.v=s.v||[];const seen=i=>s.v.includes(i);
+    const row=i=>{if(i===5){const e=WK.erp.inv[5],r=WK.real.inv[5];return '<tr><td>Kho thành phẩm</td><td colspan="2"></td><td>'+f1(e)+(seen(5)?' → <b>'+f1(r)+'</b>':'')+' ngày</td></tr>'}
+     return '<tr><td>'+WK.P[i]+'</td><td>'+WK.erp.ct[i]+(seen(i)?' → <b>'+WK.real.ct[i]+'</b>':'')+' giây</td><td>'+Math.round(WK.erp.u[i]*100)+(seen(i)?' → <b>'+Math.round(WK.real.u[i]*100)+'</b>':'')+'%</td><td>'+f1(WK.erp.inv[i])+(seen(i)?' → <b>'+f1(WK.real.inv[i])+'</b>':'')+' ngày</td></tr>'};
+    Z().innerHTML='<div class="box"><div class="lab">Đi dọc dòng chảy để lấy số liệu</div><p>Bảng dưới là số liệu lấy từ phần mềm quản lý: chu kỳ theo định mức, uptime giả định, tồn kho trên hệ thống (tính bằng ngày nhu cầu, khách cần 920 sp mỗi ngày, một ngày có 57.600 giây làm việc). Chạm từng địa điểm để đi tới tận nơi bấm giờ, đếm tồn. Cột tồn kho của mỗi công đoạn là hàng đang chờ trước công đoạn đó (ở Dập là nguyên liệu).</p>'+
+     crit(['Chỉ ra đúng công đoạn nút thắt','Tính đúng lead time sản xuất','Đi đủ 6 nơi, bắt đầu từ kho thành phẩm'])+'</div>'+
+     '<div class="box"><div class="chips">'+WLOC.map((n,i)=>'<button class="chip" data-yw="'+i+'" aria-pressed="'+seen(i)+'">'+(seen(i)?'Đã đi: ':'Đi tới ')+n+'</button>').join('')+'</div>'+
+     '<table class="tbl"><thead><tr><th>Nơi</th><th>Chu kỳ</th><th>Uptime</th><th>Tồn kho trước</th></tr></thead><tbody>'+[0,1,2,3,4,5].map(row).join('')+'</tbody></table>'+
+     '<p class="note">Thứ tự bạn đã đi: '+(s.v.length?s.v.map(i=>WLOC[i]).join(' → '):'chưa đi đâu')+'.</p>'+
+     '<p><b>Công đoạn nào là nút thắt (công suất mỗi ngày thấp nhất)?</b></p><div class="chips">'+[1,2,3,4].map(i=>ch('data-yb',i,s.b,WK.P[i])).join('')+'</div>'+
+     '<p><b>Lead time sản xuất (tổng số ngày tồn kho) là bao nhiêu?</b></p><div class="chips">'+WKQ.lt.map(v=>ch('data-yl',v,s.l,v+' ngày')).join('')+'</div>'+
+     '<div class="btns"><button class="btn pri" id="wkG"'+(s.b!=null&&s.l!=null?'':' disabled')+'>Chốt</button></div></div>'},
+   click(t){const s=xs('walk');const w=t.closest('[data-yw]');if(w){const i=+w.dataset.yw;if(!s.v.includes(i))s.v.push(i);ctx.save();this.render();return true}
+    const b=t.closest('[data-yb]');if(b){s.b=+b.dataset.yb;ctx.save();this.render();return true}const l=t.closest('[data-yl]');if(l){s.l=+l.dataset.yl;ctx.save();this.render();return true}
+    if(!t.closest('#wkG'))return false;const okB=s.b===3,okL=s.l===WKLT,okW=s.v.length===6&&s.v[0]===5,st=!okB?0:!okL?1:okW?3:2;if(st)setSt('walk',st);
+    const caps=WK.P.map((n,i)=>n+' '+wkCap(WK.real,i)).join(', ');
+    fin('Nút thắt: '+(okB?'đúng là Sơn':'chưa đúng')+', lead time '+(okL?'đúng '+WKLT+' ngày':'chưa đúng'),st,['Số liệu thật: Sơn chạy 58 giây chứ không phải 48, uptime 82% chứ không phải 95%, nên chỉ làm được '+wkCap(WK.real,3)+' sp mỗi ngày, ít hơn nhu cầu 920. Theo phần mềm thì Hàn 2 trông như chậm nhất. Công suất thật mỗi ngày: '+caps+'.',
+     'Lead time thật là '+WKLT+' ngày, không phải '+WKLTE+' ngày như trên hệ thống: hàng chờ trước Sơn là 3,5 ngày và kho thành phẩm là 4 ngày.',
+     'Learning to See khuyên đi dọc dòng chảy từ đầu khách hàng (kho thành phẩm) ngược lên, tự bấm giờ và đếm tồn, không lấy số từ hệ thống. Bạn '+(okW?'đã làm đúng như vậy.':'đi theo thứ tự '+(s.v.map(i=>WLOC[i]).join(' → ')||'chưa đủ')+'.')]);return true}};
+  /* 2. Làm đúng lần đầu */
+  P11.ca={render(){const s=xs('ca');s.up=s.up||[];const r=caEval(s.up);
+    Z().innerHTML='<div class="box"><div class="lab">Tỉ lệ làm đúng ngay lần đầu (%C/A)</div><p>Mỗi công đoạn có tỉ lệ sp được công đoạn sau nhận mà không phải sửa hay hỏi lại. Sp hỏng ở công đoạn nào thì quay lại làm lại ở đó, mất thêm thời gian chờ. Nhóm đủ sức nâng 2 công đoạn lên 99%.</p>'+
+     crit(['Tỉ lệ làm đúng cả dòng ít nhất 80%','Đạt mức cao nhất với 2 công đoạn','Thêm: trả lời đúng tỉ lệ cả dòng hiện tại'])+'</div>'+
+     '<div class="box"><table class="tbl"><thead><tr><th>Công đoạn</th><th>%C/A</th><th>Mỗi lần làm lại mất</th><th>Nâng lên 99%</th></tr></thead><tbody>'+WK.P.map((n,i)=>'<tr><td>'+n+'</td><td>'+p1(r.p[i])+'</td><td>'+f1(CA.loop[i])+' ngày</td><td><button class="chip" data-yc="'+i+'" aria-pressed="'+s.up.includes(i)+'">'+(s.up.includes(i)?'Đã chọn':'Chọn')+'</button></td></tr>').join('')+'</tbody></table>'+
+     '<div class="kpis">'+kp('Làm đúng cả dòng',p1(r.roll))+kp('Lead time thêm do làm lại',f1(r.extra),'ngày')+kp('Đã chọn',s.up.length,'/ 2')+'</div>'+
+     '<p><b>Trước khi cải tiến, cả dòng làm đúng ngay lần đầu bao nhiêu phần trăm?</b></p><div class="chips">'+CAQ.map((v,j)=>ch('data-yq',j,s.q,p1(v))).join('')+'</div>'+
+     '<div class="btns"><button class="btn pri" id="caG"'+(s.up.length===2&&s.q!=null?'':' disabled')+'>Chốt</button></div></div>'},
+   click(t){const s=xs('ca');const c=t.closest('[data-yc]');if(c){const i=+c.dataset.yc,k=s.up.indexOf(i);if(k>=0)s.up.splice(k,1);else if(s.up.length<2)s.up.push(i);ctx.save();this.render();return true}
+    const q=t.closest('[data-yq]');if(q){s.q=+q.dataset.yq;ctx.save();this.render();return true}
+    if(!t.closest('#caG'))return false;const r=caEval(s.up),b=caEval([1,3]),r0=caEval([]),st=r.roll<0.8?0:r.roll<b.roll-1e-9?1:s.q===1?3:2;if(st)setSt('ca',st);
+    fin('Làm đúng cả dòng: '+p1(r.roll),st,['Hiện tại: 98% × 90% × 95% × 85% × 97% = '+p1(r0.roll)+'. Từng công đoạn trông khá cao, nhưng chưa tới 7 trên 10 sp đi hết dòng mà không phải sửa.',
+     'Nâng Hàn 1 và Sơn (hai công đoạn thấp nhất) cho '+p1(b.roll)+', lead time do làm lại giảm từ '+f1(r0.extra)+' xuống '+f1(b.extra)+' ngày.',
+     'Hộp dữ liệu trên sơ đồ nên có %C/A, vì làm lại vừa tốn công vừa kéo dài lead time, mà thời gian chu kỳ không cho thấy điều đó.']);return true}};
+  /* 3. Dòng thông tin */
+  P11.info={render(){const s=xs('info');s.sch=s.sch||[1,1,1,1,1];const r=infoEval(s.sch);
+    Z().innerHTML='<div class="box"><div class="lab">Gửi lịch sản xuất cho ai?</div><p>Hiện phòng kế hoạch chạy phần mềm mỗi tuần và gửi lịch cho cả 5 công đoạn, dựa trên dự báo bằng trung bình tuần trước. Đơn thật lên xuống theo tuần. Công đoạn nhận lịch cuối cùng trong dòng là pacemaker, làm theo đơn thật; các công đoạn khác nhận lịch thì làm theo dự báo, còn không nhận lịch thì làm bù đúng phần công đoạn sau đã lấy (kanban hoặc FIFO). Chọn những công đoạn nhận lịch.</p>'+
+     crit(['Chỉ gửi lịch cho một công đoạn','Thêm: chọn đúng công đoạn gần khách nhất','Thêm: trả lời đúng câu hỏi'])+'</div>'+
+     '<div class="box"><div class="chips">'+WK.P.map((n,i)=>'<button class="chip" data-ys="'+i+'" aria-pressed="'+!!s.sch[i]+'">'+n+'</button>').join('')+'</div>'+
+     (r?'<div class="kpis">'+kp('Số nơi nhận lịch',r.n)+kp('Pacemaker',WK.P[r.pm])+kp('Tồn kho cần giữ',f1(r.wip),'ngày')+'</div>':'<p class="bad">Phải có ít nhất một công đoạn nhận lịch.</p>')+
+     '<canvas id="ifC" aria-label="Chênh lệch cộng dồn giữa dự báo và đơn thật"></canvas><p class="note">Đường xanh: chênh lệch cộng dồn giữa sản lượng theo dự báo và đơn thật trong 30 ngày. Mỗi nơi làm theo dự báo cần giữ thêm khoảng '+f1(INFD.buf)+' ngày tồn để hấp thụ phần lệch này.</p>'+
+     '<p><b>'+INFQ.q+'</b></p><div class="chips">'+INFQ.a.map((a,j)=>ch('data-yq2',j,s.q,a)).join('')+'</div>'+
+     '<div class="btns"><button class="btn pri" id="ifG"'+(r&&s.q!=null?'':' disabled')+'>Chốt</button></div></div>';
+    H.line(Z().querySelector('#ifC'),170,[{h:INFD.cum.map(x=>x/920),c:'--blue',label:'Lệch'}],{xmax:29,ref:0,ymin:Math.min(0,...INFD.cum)/920-0.1,xlab:[[0,'N1'],[14,'N15'],[29,'N30']]})},
+   click(t){const s=xs('info');const b=t.closest('[data-ys]');if(b){const i=+b.dataset.ys;s.sch[i]=s.sch[i]?0:1;ctx.save();this.render();return true}const q=t.closest('[data-yq2]');if(q){s.q=+q.dataset.yq2;ctx.save();this.render();return true}
+    if(!t.closest('#ifG'))return false;const r=infoEval(s.sch),st=r.n!==1?0:r.pm!==4?1:s.q===INFQ.ok?3:2;if(st)setSt('info',st);
+    fin(r.n+' nơi nhận lịch, cần giữ '+f1(r.wip)+' ngày tồn',st,['Gửi lịch cho cả 5 công đoạn cần khoảng '+f1(infoEval([1,1,1,1,1]).wip)+' ngày tồn, vì 4 nơi làm theo dự báo, mỗi nơi lệch một kiểu so với đơn thật. Chỉ lên lịch cho Lắp ráp: '+f1(infoEval([0,0,0,0,1]).wip)+' ngày.',
+     'Pacemaker nên là công đoạn gần khách nhất trong dòng chảy liên tục. Đặt pacemaker ở Sơn vẫn chạy được nếu Sơn tới Lắp ráp là làn FIFO, nhưng thành phẩm phải giữ nhiều hơn vì xa khách hơn.',
+     'Learning to See gọi đây là "chỉ lên lịch cho một điểm": các công đoạn trước tự làm bù đúng phần phía sau đã lấy qua siêu thị và kanban, không cần đoán.']);return true}};
+  /* 4. Nhịp lấy hàng và EPEI */
+  P11.pitch={render(){const s=xs('pitch');s.a=s.a||{};const n=Object.keys(s.a).length;
+    Z().innerHTML='<div class="box"><div class="lab">Tính nhịp lấy hàng và EPEI trên sơ đồ tương lai</div><p>Một ngày có 57.600 giây làm việc (2 ca), khách cần 920 sp. Nhịp lấy hàng (pitch) = takt × số sp mỗi thùng. EPEI cho biết bao lâu thì công đoạn làm lại đủ mọi mã, phụ thuộc vào thời gian rảnh dành cho đổi khuôn.</p>'+
+     crit(['Đúng ít nhất 2 trên 4 câu','Đúng 3 câu','Đúng cả 4 câu'])+'</div><div class="box">'+PQ.map((q,i)=>'<p><b>'+(i+1)+'. '+q.q+'</b></p><div class="chips">'+q.a.map((a,j)=>ch('data-yp'+i,j,s.a[i],a)).join('')+'</div>').join('')+
+     '<div class="btns"><button class="btn pri" id="ptG"'+(n===PQ.length?'':' disabled')+'>Chốt</button></div></div>'},
+   click(t){const s=xs('pitch');for(let i=0;i<PQ.length;i++){const b=t.closest('[data-yp'+i+']');if(b){s.a[i]=+b.getAttribute('data-yp'+i);ctx.save();this.render();return true}}
+    if(!t.closest('#ptG'))return false;const ok=PQ.filter((q,i)=>s.a[i]===q.ok).length,st=ok>=4?3:ok>=3?2:ok>=2?1:0;if(st)setSt('pitch',st);
+    fin('Đúng '+ok+'/4 câu',st,['Takt = 57.600 ÷ 920 = 62,6 giây. Pitch với thùng 20 sp = 62,6 × 20 = 1.252 giây, khoảng 20,9 phút: cứ chừng ấy thời gian người cấp hàng lấy một thẻ ở hộp heijunka.',
+     'Dập có 57.600 × 95% = 54.720 giây chạy, làm 920 sp mất 36.800 giây, còn 17.920 giây (gần 300 phút), đủ đổi khuôn 30 phút khoảng 9 lần. Với 4 mã, EPEI ≈ 4 ÷ 9 ≈ 0,45 ngày.',
+     'Làm SMED đưa đổi khuôn xuống 10 phút thì được khoảng 29 lần mỗi ngày, EPEI chỉ còn hơn 1 giờ: lô nhỏ hơn, siêu thị giữa Dập và Hàn nhỏ hơn.']);return true}};
+  /* 5. VSM văn phòng */
+  P11.office={render(){const s=xs('office');s.on=s.on||{};const r=ofEval(s.on),r0=ofEval({}),k=Object.keys(s.on).filter(x=>s.on[x]).length;
+    Z().innerHTML='<div class="box"><div class="lab">Sơ đồ chuỗi giá trị cho quy trình xử lý đơn hàng</div><p>Đơn hàng đi qua 5 bước ở văn phòng trước khi xuống xưởng. Mỗi bước chỉ mất vài chục phút làm việc thật, phần còn lại là chờ trong hộp thư. Đơn sai phải quay lại bước đầu, chờ thêm 1 ngày. Một ngày văn phòng có 480 phút. Chọn 2 cải tiến.</p>'+
+     crit(['Trả lời đúng tỉ lệ thời gian làm việc thật','Lead time không quá 4 ngày','Đạt lead time ngắn nhất với 2 cải tiến'])+'</div>'+
+     '<div class="box"><table class="tbl"><thead><tr><th>Bước</th><th>Làm</th><th>Chờ</th><th>%C/A</th></tr></thead><tbody>'+OF.st.map(x=>'<tr><td>'+x.n+'</td><td>'+x.pt+' phút</td><td>'+f1(x.w)+' ngày</td><td>'+Math.round(x.ca*100)+'%</td></tr>').join('')+'</tbody></table>'+
+     '<p><b>Thời gian làm việc thật chiếm bao nhiêu phần trăm lead time hiện tại?</b></p><div class="chips">'+[0.032,0.19,0.5,0.75].map((v,j)=>ch('data-yr',j,s.q,H.fmt(v*100,1)+'%')).join('')+'</div>'+
+     '<div class="lab" style="margin-top:12px">Cải tiến (chọn 2)</div>'+OF.imp.map(x=>'<label class="tog"><input type="checkbox" data-yo="'+x.k+'"'+(s.on[x.k]?' checked':'')+(!s.on[x.k]&&k>=2?' disabled':'')+'> '+x.n+'</label>').join('')+
+     '<div class="kpis">'+kp('Lead time',f1(r.lt),'ngày')+kp('Làm đúng cả quy trình',p1(r.roll))+kp('Thời gian làm thật',r.pt,'phút')+'</div>'+
+     '<div class="btns"><button class="btn pri" id="ofG"'+(k===2&&s.q!=null?'':' disabled')+'>Chốt</button></div></div>'},
+   change(t){const s=xs('office');if(t.dataset.yo){s.on[t.dataset.yo]=t.checked;ctx.save();this.render()}},
+   click(t){const s=xs('office');if(t.closest('[data-yo]'))return true;const q=t.closest('[data-yr]');if(q){s.q=+q.dataset.yr;ctx.save();this.render();return true}
+    if(!t.closest('#ofG'))return false;const r=ofEval(s.on),r0=ofEval({}),B=ofBest,st=s.q!==0?0:r.lt>4+1e-9?1:r.lt<=B.lt+1e-9?3:2;if(st)setSt('office',st);
+    fin('Lead time xử lý đơn: '+f1(r.lt)+' ngày',st,['Hiện tại 90 phút làm việc thật trong '+f1(r0.lt)+' ngày lead time, tức khoảng '+H.fmt(r0.ratio*100,1)+'%. Phần lớn thời gian đơn hàng chỉ nằm chờ.',
+     'Tốt nhất với 2 cải tiến: duyệt tín dụng tự động cho khách quen và cho kỹ thuật duyệt mỗi ngày, lead time còn '+f1(B.lt)+' ngày. Bỏ chờ lớn nhất trước, rồi mới tới tỉ lệ làm đúng.',
+     'VSM dùng được cho cả văn phòng và phát triển sản phẩm: vẽ bước làm, thời gian làm, thời gian chờ và %C/A, rồi tấn công chỗ chờ dài nhất.']);return true}};
+  /* 6. Lộ trình */
+  P11.road={render(){const s=xs('road');s.o=s.o||[];const full=s.o.length===4,r=full?rdEval(s.o):null;
+    Z().innerHTML='<div class="box"><div class="lab">Lộ trình thực hiện sơ đồ tương lai</div><p>Sơ đồ tương lai được chia thành 4 vòng, mỗi vòng làm trong 3 tháng. Tháng đầu của mỗi vòng, lead time tạm tăng thêm 1 ngày vì mọi người còn học cách làm mới. Một vòng phía trước chỉ phát huy được một nửa nếu chưa có tín hiệu kéo từ pacemaker; vòng nhà cung cấp cũng cần siêu thị ở Dập trước. Lead time hiện tại 19 ngày. Chạm các vòng theo thứ tự bạn muốn làm.</p>'+
+     crit(['Bắt đầu bằng vòng pacemaker','Lead time trung bình 12 tháng không quá 14,5 ngày','Đạt mức thấp nhất'])+'</div>'+
+     '<div class="box">'+RD.map(x=>{const i=s.o.indexOf(x.k);return '<button class="rcb'+(i>=0?' on':'')+'" data-yd="'+x.k+'"><span class="rn">'+(i>=0?'Quý '+(i+1)+': ':'')+x.n+'</span><span class="rv">giảm '+f1(x.cut)+' ngày</span></button>'}).join('')+
+     (r?'<canvas id="rdC" aria-label="Lead time theo tháng"></canvas><div class="kpis">'+kp('Lead time trung bình 12 tháng',f1(r.avg),'ngày')+kp('Lead time cuối năm',f1(r.end),'ngày')+'</div>':'<p class="note">Đã xếp '+s.o.length+'/4 vòng. Chạm lại để bỏ.</p>')+
+     '<div class="btns"><button class="btn pri" id="rdG"'+(full?'':' disabled')+'>Chốt</button><button class="btn" id="rdC0">Xếp lại</button></div></div>';
+    if(r)H.line(Z().querySelector('#rdC'),170,[{h:r.m,c:'--blue',label:'Lead time'}],{xmax:11,ymin:0,ymax:21,xlab:[[0,'T1'],[3,'T4'],[6,'T7'],[9,'T10']]})},
+   click(t){const s=xs('road');const b=t.closest('[data-yd]');if(b){const k=b.dataset.yd,i=s.o.indexOf(k);if(i>=0)s.o.splice(i,1);else s.o.push(k);ctx.save();this.render();return true}
+    if(t.closest('#rdC0')){s.o=[];ctx.hideDebrief();ctx.save();this.render();return true}
+    if(!t.closest('#rdG'))return false;const r=rdEval(s.o),B=rdBest,st=s.o[0]!=='P'?0:r.avg>14.5+1e-9?1:r.avg<=B.avg+1e-9?3:2;if(st)setSt('road',st);
+    fin('Lead time trung bình '+f1(r.avg)+' ngày, cuối năm '+f1(r.end)+' ngày',st,['Thứ tự tốt nhất: pacemaker, rồi Sơn và hàn hoặc Dập, cuối cùng nhà cung cấp: trung bình '+f1(B.avg)+' ngày, cuối năm '+f1(B.end)+' ngày.',
+     'Làm vòng pacemaker trước vì đó là nơi phát tín hiệu kéo cho mọi vòng phía trước. Làm siêu thị ở Dập khi Lắp ráp vẫn chạy theo lịch đẩy thì siêu thị chỉ đầy lên rồi cạn đi thất thường.',
+     'Mỗi thay đổi đều có giai đoạn xấu đi trước khi tốt lên. Làm từng vòng, ổn định rồi mới sang vòng sau, giúp đội không bị quá tải và giữ được kết quả.']);return true}};
+  Z().addEventListener('click',e=>{const p=P11[d.zm];if(p&&p.click&&p.click(e.target))e.stopPropagation()});
+  Z().addEventListener('change',e=>{const p=P11[d.zm];if(p&&p.change){p.change(e.target);e.stopPropagation()}});
+  $('vZM').addEventListener('click',e=>{const m=e.target.closest('[data-yz]');if(!m)return;e.stopPropagation();d.zm=m.dataset.yz;ctx.hideDebrief();ctx.save();zall()});
+  function zall(){zmodes();if(d.zm!=='main'){$('vMain').hidden=true;Z().hidden=false;P11[d.zm].render();return}$('vMain').hidden=false;Z().hidden=true}
   const S=()=>SC.find(s=>s.id===d.sc);
   const T=()=>{const s=d.st[d.sc]||(d.st[d.sc]={a:[null,null,null],des:blank(),runs:0});return s};
   const answered=()=>T().a.every(x=>x!=null);
@@ -3908,7 +4051,7 @@ function makeVSM(){
    else if(b.dataset.k){const k=b.dataset.k,i=t.des.kz.indexOf(k);i>=0?t.des.kz.splice(i,1):t.des.kz.push(k)}
    else return;
    ctx.save();draw()});
-  tabs();draw();
+  tabs();draw();zall();
  }};
 })();
 
