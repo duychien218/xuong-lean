@@ -556,6 +556,8 @@ details p,details li{font-size:15.5px}
 @keyframes tin{from{opacity:0;transform:translate(-50%,16px)}to{opacity:1;transform:translate(-50%,0)}}
 @keyframes spop{0%{transform:scale(.2);opacity:0}70%{transform:scale(1.35);opacity:1}100%{transform:scale(1)}}
 </style>
+<link rel="stylesheet" href="push-pull.css">
+<script src="push-pull.js"></script>
 </head>
 <body>
 <header><div class="wrap">
@@ -733,6 +735,10 @@ LV[1]=(()=>{
  know:'<p><b>Đẩy</b>: thả việc vào chuyền theo lịch hay dự báo. Lịch chính thức ở đây là 1 sp mỗi 55 giây, nhanh hơn Sơn một chút, và lịch này bị khóa để mọi người so với cùng một mốc.</p><p><b>Kéo</b> có hai núm: <b>số thẻ kanban</b> là tổng số sp được phép nằm trên chuyền (kiểu CONWIP), và <b>giới hạn hàng chờ</b> là số sp tối đa được chờ trước mỗi công đoạn. Hết chỗ thì công đoạn trước bị chặn.</p><p><b>Định luật Little</b>: Lead time ≈ WIP ÷ năng suất. Khi năng suất giữ nguyên thì WIP và lead time giảm cùng tỷ lệ, nên màn này dùng chung một ngưỡng cho cả hai.</p><p><b>Lead time</b> ở đây tính cả hàng còn dở lúc hết ca: tổng thời gian mọi sp nằm trên chuyền chia cho số sp đã thả. Bỏ hàng dở đi sẽ làm kiểu Đẩy trông tốt hơn thực tế.</p><p><b>Trống, đệm, dây</b> (Drum, Buffer, Rope) của lý thuyết ràng buộc: nút thắt là trống đánh nhịp, đệm trước nút thắt bảo vệ nó khỏi đói việc, và dây là tín hiệu từ nút thắt quyết định khi nào được thả việc mới.</p><p class="note">Mọi lần so sánh dùng cùng chuỗi ngẫu nhiên: lần thứ n Sơn làm sp thứ n mất bao lâu là như nhau ở cả Đẩy và Kéo. Ca mới đổi sang chuỗi khác. Kiểm tra độ bền chạy 30 hoặc 100 ca khác nhau để xem thiết lập tốt thật hay chỉ may mắn.</p>',
  talk:['Xưởng mình đang thả lệnh theo lịch hay theo tín hiệu từ công đoạn sau?','Hàng dở dang chất nhiều nhất trước công đoạn nào? Đó có phải nút thắt không?','Nếu Sơn hỏng 15 phút, mình có đủ hàng đệm để Sơn chạy tiếp ngay khi sửa xong không?','Ai quyết định số thẻ kanban, và dựa vào dữ liệu nào?'],
  mount(ctx){
+  if(!new URLSearchParams(location.search).has('classic')&&window.mountPushPull){
+   const cleanup=window.mountPushPull(ctx,{engine:FLOW,format:H.fmt,thresholds:{THR,X2,X,ROB}});
+   return cleanup;
+  }
   const d=ctx.data;d.v=3;d.ch=d.ch&&CH.some(c=>c.id===d.ch)?d.ch:'main';d.cfg=d.cfg||{};d.res=d.res||{};d.hist=d.hist||{};d.st=d.st||{};d.rob=d.rob||{};d.ranPush=d.ranPush||{};d.seed=d.seed||1;d.mode=d.mode||'pull';if(d.sp==null)d.sp=SPD;delete d.spd;
   let S=null,running=false,raf=0,last=0,acc=0,robTimer=0;
   const ch=()=>CH.find(c=>c.id===d.ch),cfg=()=>(d.cfg[d.ch]=d.cfg[d.ch]||Object.assign({},ch().init));
@@ -4697,7 +4703,7 @@ function mountLevel(n){
     if(was){const r=D.getBoundingClientRect();if(r.top>innerHeight-80)D.scrollIntoView({behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth',block:'start'})}}},
   hideDebrief(){D.classList.add('hidden')}};
  try{cur=L.mount(ctx)||null}catch(e){console.error(e);nb.innerHTML='<div class="box">Màn này chưa tải được. Hãy thử tải lại trang.</div>'}
- if(!(n in state.ui.rules)&&nb.querySelector('.crit')){const RD=$('lxM').querySelector('details');if(RD){RD.open=false;RD.querySelector('.rs').textContent='bấm để xem'}}
+ if(!(n in state.ui.rules)&&nb.querySelector('.crit, #pp-floor')){const RD=$('lxM').querySelector('details');if(RD){RD.open=false;RD.querySelector('.rs').textContent='bấm để xem'}}
 }
 function route(){
  const m=/^#man-(\d+)$/.exec(location.hash);let n=m?+m[1]:0;if(!LVX[n])n=0;
