@@ -657,7 +657,11 @@ const FLOW=(()=>{
   for(let i=n-1;i>=0;i--){const s=S.st[i],dn=isDown(S,i);let worked=false;
    if(s.item&&!s.fin&&!dn){s.left-=DT;worked=true;if(s.left<=0)s.fin=true}
    if(s.item&&s.fin){if(S.out[i].length<c.B){S.out[i].push(s.item);s.item=null;s.cnt++}}
-   if(S.out[i].length>=c.B||(i===n-1&&S.out[i].length)){
+   /* Sau ca, gửi lô lẻ khi trạm này không thể nhận thêm sp. */
+   const lastBatch=!inShift&&c.B>1&&S.out[i].length>0&&
+    !S.st.slice(0,i+1).some((z,j)=>z.item||S.q[j].length||(j<i&&S.out[j].length))&&
+    !S.tx.some(x=>x.to<=i);
+   if(S.out[i].length>=c.B||(i===n-1&&S.out[i].length)||lastBatch){
     if(i===n-1){for(const x of S.out[i]){x.t1=S.t;S.done.push(x)}S.out[i]=[]}
     else if(S.q[i+1].length+onWay(S,i+1)+S.out[i].length<=cap(c,i+1,S.bn)&&(!c.tr||S.t>=S.forkFree-1e-9)){
      if(c.tr){S.tx.push({to:i+1,items:S.out[i],arr:S.t+c.tr});S.forkFree=S.t+c.tr;S.trips++;if(inShift)S.forkBusy+=c.tr}
@@ -703,8 +707,8 @@ LV[1]=(()=>{
   {id:'brk',t:'Máy hỏng',base:{brk:true},pb:{},ctl:['Kb'],init:{Kb:2},lock:{N:30,K:2},
    story:'Gia công và Sơn thỉnh thoảng hỏng, mỗi lần 5 đến 15 phút. Số thẻ (30) và giới hạn hàng chờ (2 sp) đã khóa. Bạn chỉ quyết định một việc: giữ bao nhiêu sp đệm bảo vệ ngay trước Sơn. Đệm quá mỏng thì khi Gia công hỏng, Sơn hết hàng và đứng theo. Đệm quá dày thì hàng tồn và lead time tăng.',
    hint:'Xem dải giờ hỏng máy và đường hàng chờ trước Sơn bên dưới: đệm có cạn hết trong lúc Gia công đứng không?'},
-  {id:'bat',t:'Lô chuyển',base:{tr:25},pb:{B:10,tr:25},ctl:['B'],init:{B:10},
-   story:'Hàng được một xe nâng chuyển giữa các công đoạn, mỗi chuyến mất 25 giây, và kiểu Đẩy hiện tại chở theo lô 10. Bạn chỉ quyết định cỡ lô chuyển. Lô lớn thì hàng phải chờ gom đủ lô. Lô nhỏ thì xe chạy nhiều chuyến, có lúc quá tải và thành nút thắt mới. Số thẻ tự đặt bằng 2 × lô + 4.',
+  {id:'bat',t:'Lô chuyển',base:{tr:25,drainVersion:2},pb:{B:10},ctl:['B'],init:{B:10},
+   story:'Hàng được một xe nâng chuyển giữa các công đoạn, mỗi chuyến mất 25 giây, và kiểu Đẩy hiện tại chở theo lô 10. Bạn chỉ quyết định cỡ lô chuyển. Lô lớn thì hàng phải chờ gom đủ lô. Lô nhỏ thì xe chạy nhiều chuyến, có lúc quá tải và thành nút thắt mới. Số thẻ tự đặt bằng 2 × lô + 4. Sau ca, lô lẻ cuối cùng vẫn được chuyển để tính lead time của mọi sp đã thả.',
    hint:'Theo dõi số chuyến và mức bận của xe nâng bên dưới.'},
   {id:'dbr',t:'Trống, đệm, dây',base:{},pb:{},ctl:['R'],init:{rm:'fix',rel:55,rope:20},pushOnly:true,
    story:'Không dùng kanban. Bạn chỉ được điều khiển việc thả nguyên liệu vào chuyền: theo nhịp cố định, hoặc theo dây, tức là chỉ thả khi hàng đang chờ trước Sơn còn ít hơn một mức bạn đặt. Đây là DBR rút gọn: dây tính bằng số sp trước Sơn, chưa dùng lịch của Sơn hay đệm tính bằng thời gian.',
@@ -1361,7 +1365,12 @@ LV[2]=(()=>{
   function all(){if(running){running=false;cancelAnimationFrame(raf)}const B=!!ch().beer;['k2Main','k2F','k2B','k2SC','k2V'].forEach(id=>$(id).classList.toggle('hidden',B));[...ctx.body.querySelectorAll('#k2k')].forEach(e=>e.closest('.box').classList.toggle('hidden',B));$('k2h').closest('.box').classList.toggle('hidden',B);$('k2Beer').classList.toggle('hidden',!B);
    if(B){tabs();story();ctx.hideDebrief();beerUI();return}
    tabs();story();sync();fresh();if(res&&res.key===vkey()&&res.wk===d.wk){show(res.r);chart(res.r);debrief()}else{res=null;blank();ctx.hideDebrief()}valBox();hist();curveBox();board()}
-  const changed=()=>{ctx.save();sync();valBox();fresh();curveBox();if(res&&res.key!==vkey()){ctx.hideDebrief()}};
+  const changed=()=>{
+   if(res&&res.key!==vkey()){
+    clearTimeout(vt);res=null;blank();ctx.hideDebrief();
+   }
+   ctx.save();sync();valBox();fresh();curveBox();
+  };
   ctx.body.addEventListener('click',e=>{const t=e.target;
    const c=t.closest('[data-ch]');if(c&&!c.disabled){d.ch=c.dataset.ch;ctx.save();res=null;all();return}
    if(t.closest('#k2All')){d.all=true;ctx.save();tabs();return}
@@ -1375,7 +1384,7 @@ LV[2]=(()=>{
    const bm=t.closest('[data-bm]');if(bm){d.bm=bm.dataset.bm;d.bg=null;ctx.save();beerUI();return}
    if(t.closest('#bOrd')){beerStep();return}if(t.closest('#bAll')){beerStep(true);return}if(t.closest('#bNew')){d.bg=null;ctx.save();beerUI();return}
    if(t.closest('#k2play')){play();return}if(t.closest('#k2ff')){ff();return}if(t.closest('#k2re')){fresh();return}
-   if(t.closest('#k2new')){d.wk++;ctx.save();sync();res=null;blank();ctx.hideDebrief();fresh();return}});
+   if(t.closest('#k2new')){d.wk++;res=null;ctx.save();sync();blank();ctx.hideDebrief();fresh();return}});
   ctx.body.addEventListener('input',e=>{const t=e.target;if(t.id==='k2sp'){d.sp=+t.value;ctx.save();speed();return}
    const m=/^k2r(\d)$/.exec(t.id);if(m){cards()[+m[1]]=+t.value;changed();return}
    const mm=/^k2m(\d)$/.exec(t.id);if(mm){mixC()[+mm[1]]=+t.value;changed();return}
@@ -2950,16 +2959,17 @@ LV[8]=(()=>{
   const ev=[];pl.comp.forEach(c=>ev.push({t:c.t,k:'in',p:c.p}));dem.forEach((p,i)=>ev.push({t:(i+1)*PIT,k:'out',p,i}));
   ev.sort((x,y)=>x.t-y.t||(x.k==='in'?-1:1));
   const inv={...op},bo={A:[],B:[],C:[]},lateAt=dem.map(()=>0);let last=0,area=0,ontime=0,late=0,wait=0,boEnd=0;const cnt=()=>inv.A+inv.B+inv.C;
+  let endInv=cnt();
   for(const e of ev){const tt=Math.min(e.t,SH);if(tt>last){area+=cnt()*(tt-last);last=tt}
    if(e.k==='out'){if(inv[e.p]>0){inv[e.p]--;ontime++}else bo[e.p].push(e)}
    else if(bo[e.p].length){const w=bo[e.p].shift();late++;wait+=e.t-w.t;lateAt[w.i]=e.t-w.t}else inv[e.p]++;
-   if(e.t<=SH)boEnd=bo.A.length+bo.B.length+bo.C.length}
+   if(e.t<=SH){boEnd=bo.A.length+bo.B.length+bo.C.length;endInv=cnt()}}
   if(last<SH)area+=cnt()*(SH-last);
-  return {ontime,late,wait,avg:area/SH,boEnd,endInv:cnt(),lateAt}}
+  return {ontime,late,wait,avg:area/SH,boEnd,endInv,lateAt}}
  function minOpen(pl,dem){const op={A:0,B:0,C:0};for(const p of P){let d=0;dem.forEach((q,i)=>{if(q!==p)return;d++;const made=pl.comp.filter(c=>c.p===p&&c.t<=(i+1)*PIT+1e-9).length;op[p]=Math.max(op[p],d-made)})}return op}
  const minOpenAll=(pl,days)=>{const op={A:0,B:0,C:0};days.forEach(dm=>{const o=minOpen(pl,dm);P.forEach(p=>op[p]=Math.max(op[p],o[p]))});return op};
  function evalDays(seq,co,rel,op,days){if(!valid(seq))return null;const pl=plan(seq,co,rel),rs=days.map(dm=>day(pl,dm,op)),n=days.length*12,ot=rs.reduce((a,r)=>a+r.ontime,0);
-  return {pl,rs,otd:ot/n,late:rs.reduce((a,r)=>a+r.late,0),wait:rs.reduce((a,r)=>a+r.wait,0),avg:rs.reduce((a,r)=>a+r.avg,0)/rs.length,boEnd:Math.max(...rs.map(r=>r.boEnd)),endInv:rs[0].endInv,over:Math.max(0,pl.end-SH),co:pl.co,epei:epei(seq)}}
+  return {pl,rs,otd:ot/n,late:rs.reduce((a,r)=>a+r.late,0),wait:rs.reduce((a,r)=>a+r.wait,0),avg:rs.reduce((a,r)=>a+r.avg,0)/rs.length,boEnd:Math.max(...rs.map(r=>r.boEnd)),endInv:rs.reduce((a,r)=>a+r.endInv,0)/rs.length,over:Math.max(0,pl.end-SH),co:pl.co,epei:epei(seq)}}
  /* Mức tồn kho trung bình thấp nhất có thể (giao đúng hạn 100%, không tăng ca) cho mỗi thời gian đổi mã, tìm trên mọi thứ tự */
  /* Kết quả best2 đã kiểm bằng script (wk/hj_check.js): 10 phút 2,042 sp với BAABACABACAC, theo nhịp, tồn A1 C1; 25 phút 3,323 sp với AAABAAABBCCC, liên tục, tồn B1 C2. Ghi sẵn để khỏi tìm lại 18.480 thứ tự trên máy người chơi. */
  const BEST={10:{avg:98/48,op:{A:1,B:0,C:1}},25:{avg:3.3229166666666665,op:{A:0,B:1,C:2}}};
@@ -3055,7 +3065,7 @@ LV[8]=(()=>{
   function kpis(){const fresh=res&&resKey===key();const k=(l,v,u)=>'<div class="kpi"><span>'+l+'</span><b>'+v+'</b>'+(u?' <small>'+u+'</small>':'')+'</div>';
    if(!fresh){$('hjK').innerHTML=k(d.r===2?'Giao đúng hạn':'Tồn đầu kỳ tối thiểu','–')+k('Tồn kho trung bình','–','sp')+k('Số lần đổi mã','–')+k('EPEI','–','phút')+k('Làm xong lúc','–');$('hjT').innerHTML='<p class="note">Chạy ca để xem lịch máy.</p>';return}
    const r=res,end='<span'+(r.over?' class="bad"':'')+'>'+clk(r.pl.end)+'</span>';
-   $('hjK').innerHTML=(d.r===2?k('Giao đúng hạn',pc(r.otd))+k('Đơn giao trễ',r.late,'/ '+DAYS.length*12)+k('Còn nợ khách lúc 15:00',r.boEnd,'sp'):k('Tồn đầu kỳ tối thiểu',r.op.A+r.op.B+r.op.C,'sp'))+k('Tồn kho trung bình',fm(r.avg),'sp')+(d.r===2?k('Tồn cuối ca',r.endInv,'sp'):'')+k('Số lần đổi mã',r.co)+k('EPEI',Math.round(r.epei),'phút')+k('Làm xong lúc',end)+k('Tăng ca',r.over,'phút');
+   $('hjK').innerHTML=(d.r===2?k('Giao đúng hạn',pc(r.otd))+k('Đơn giao trễ',r.late,'/ '+DAYS.length*12)+k('Còn nợ khách lúc 15:00',r.boEnd,'sp'):k('Tồn đầu kỳ tối thiểu',r.op.A+r.op.B+r.op.C,'sp'))+k('Tồn kho trung bình',fm(r.avg),'sp')+(d.r===2?k('Tồn cuối ca TB',fm(r.endInv),'sp'):'')+k('Số lần đổi mã',r.co)+k('EPEI',Math.round(r.epei),'phút')+k('Làm xong lúc',end)+k('Tăng ca',r.over,'phút');
    const span=Math.max(SH,r.pl.end);$('hjT').innerHTML='<div class="hbar tlb">'+r.pl.seg.map(s=>'<span class="'+(s.k==='run'?'':s.k==='co'?'tco':'tid')+'" title="'+(s.k==='run'?'Làm '+s.p:s.k==='co'?'Đổi mã':'Chờ lệnh')+' '+clk(s.a)+' tới '+clk(s.b)+'" style="width:'+((s.b-s.a)/span*100)+'%'+(s.k==='run'?';background:var('+PC[s.p]+')'+(s.p==='C'?';color:#1b1b1b':''):'')+'">'+(s.k==='run'?s.p:'')+'</span>').join('')+'</div><i class="lim" style="left:'+(SH/span*100)+'%"></i>'}
   function mainAll(){tabs();demand();slots();kpis()}
   function stale(){if(resKey!==key())ctx.hideDebrief()}
@@ -3070,7 +3080,7 @@ LV[8]=(()=>{
    const r=res,s=r.over===0&&r.otd>=1-1e-9?(r.avg<=STAR2.inv3+1e-9?3:r.avg<=STAR2.inv2+1e-9?2:1):r.over===0&&r.otd>=STAR2.otd1?1:0;
    const mo=minOpenAll(pl,DAYS),mr=evalDays(c.seq,c.co,c.rel,mo,DAYS),B=BEST[c.co],Bo=BEST[10],alt=c.rel==='pace'?'cont':'pace',apl=plan(c.seq,c.co,alt),ar=evalDays(c.seq,c.co,alt,minOpenAll(apl,DAYS),DAYS);
    const items=[];
-   items.push('Qua 6 kiểu đơn: giao đúng hạn '+pc(r.otd)+', '+r.late+' đơn trễ'+(r.wait?' (khách chờ tổng cộng '+r.wait+' phút)':'')+', tồn kho trung bình '+fm(r.avg)+' sp, tồn cuối ca '+r.endInv+' sp.');
+   items.push('Qua 6 kiểu đơn: giao đúng hạn '+pc(r.otd)+', '+r.late+' đơn trễ'+(r.wait?' (khách chờ tổng cộng '+r.wait+' phút)':'')+', tồn kho trung bình '+fm(r.avg)+' sp, tồn cuối ca trung bình '+fm(r.endInv)+' sp.');
    items.push('Với lịch này, tồn đầu kỳ tối thiểu để không ngày nào giao trễ là '+opTxt(mo)+(mr.over?'.':', khi đó tồn kho trung bình là '+fm(mr.avg)+' sp.')+(r.otd<1-1e-9?' Bạn đang giữ ít hơn mức đó nên có đơn trễ.':P.some(p=>c.op[p]>mo[p])?' Bạn đang giữ nhiều hơn mức cần, phần thừa chỉ làm tăng tồn kho.':''));
    if(r.over)items.push('Lịch này làm tới '+clk(r.pl.end)+', tăng ca '+r.over+' phút vì đổi mã '+r.co+' lần × '+c.co+' phút.');
    if(r.epei>=SH)items.push('Trong lịch này có mã chỉ được làm một đợt trong ngày (EPEI cả ngày), nên phải giữ thêm tồn đầu kỳ để chờ tới lượt.');
@@ -3232,7 +3242,7 @@ LV[8]=(()=>{
 LV[9]=(()=>{
 /* Mô hình màn 9 (Jidoka và andon). Viết để chạy được cả trong game lẫn bằng node. */
 function makeJD(rng){
- const NM=['Dập','Hàn','Sơn','Lắp ráp'],COST=[2,3,4,5],DT=0.1,DUR=90,TRACE=3,LEAD=2,ESC=6,FSTOP=1.5,YFIX=3,YSTOP=3;
+ const NM=['Dập','Hàn','Sơn','Lắp ráp'],COST=[2,3,4,5],DT=0.1,DUR=90,TRACE=3,LEAD=2,ESC=6,FSTOP=1.5,YFIX=3,YSTOP=3,ICT=1;
  const RED=[[{n:'Lệch khuôn',rep:4},{n:'Ba via ở mép cắt',rep:3}],[{n:'Mối hàn rỗ',rep:3},{n:'Sai dòng điện hàn',rep:4}],[{n:'Sơn chảy',rep:3},{n:'Sai nhiệt độ lò sấy',rep:5}],[{n:'Thiếu ốc',rep:2},{n:'Lắp sai linh kiện',rep:4}]];
  const YEL=[{n:'Dầu bôi khuôn sắp hết',to:'Xước bề mặt'},{n:'Dây hàn sắp hết',to:'Mối hàn thiếu'},{n:'Áp suất sơn giảm dần',to:'Lớp sơn mỏng'},{n:'Hộp ốc sắp hết',to:'Thiếu ốc'}];
  /* Mỗi ca luôn có 4 sự cố đỏ và 2 cảnh báo vàng. Sự cố phát sinh theo thời gian máy chạy, không theo đồng hồ. */
@@ -3272,9 +3282,9 @@ function makeJD(rng){
  function agent(seed,delay,style='right'){const S=create(seed);while(!S.done){tick(S);if(delay==null)continue;
    for(const e of S.ev)if(e.state==='on'&&S.t-e.shownAt>=delay-1e-9){const ty=style==='stopall'?'stop':style==='callall'?'help':e.k==='r'?'stop':'help';act(S,e.st,ty)}}
   return summary(S)}
- function summary(S){const occ=S.ev.filter(e=>e.state!=='wait'),ok=occ.filter(e=>e.resp==='ok').length,fin=occ.filter(e=>e.how==='final').length,tot=S.good+S.bad+S.cont,A=S.op/DUR,Q=tot?S.good/tot:1;
-  const rt=occ.filter(e=>e.react!=null);return {good:S.good,bad:S.bad,cont:S.cont,cost:S.cost,A,Q,oee:A*Q,occ:occ.length,ok,okRate:occ.length?ok/occ.length:1,fin,fStop:S.fStop,fCall:S.fCall,react:rt.length?rt.reduce((a,e)=>a+e.react,0)/rt.length:null,ev:S.ev,segs:S.segs,op:S.op}}
- return {NM,COST,DT,DUR,TRACE,LEAD,ESC,plan,create,act,tick,agent,summary,live};
+ function summary(S){const occ=S.ev.filter(e=>e.state!=='wait'),ok=occ.filter(e=>e.resp==='ok').length,fin=occ.filter(e=>e.how==='final').length,tot=S.good+S.bad+S.cont,A=S.op/DUR,P=S.op?tot*ICT/S.op:0,Q=tot?S.good/tot:1;
+  const rt=occ.filter(e=>e.react!=null);return {good:S.good,bad:S.bad,cont:S.cont,cost:S.cost,A,P,Q,oee:S.good*ICT/DUR,occ:occ.length,ok,okRate:occ.length?ok/occ.length:1,fin,fStop:S.fStop,fCall:S.fCall,react:rt.length?rt.reduce((a,e)=>a+e.react,0)/rt.length:null,ev:S.ev,segs:S.segs,op:S.op}}
+ return {NM,COST,DT,DUR,ICT,TRACE,LEAD,ESC,plan,create,act,tick,agent,summary,live};
 }
  const J=makeJD(H.rng),EVAL_SEED=11,DUR=J.DUR;
  const RS={r1:0.4,r2:0.7,r3:0.85,ok2:5/6};
@@ -3347,7 +3357,7 @@ function makeJD(rng){
  return {J,RS,rec,EVAL_SEED,
  goal:'<p>Chuyền có 4 trạm và một khâu kiểm cuối, khi chạy làm ra 1 sản phẩm mỗi giây, ca dài 90 giây. Sản phẩm đi qua Dập, Hàn, Sơn, Lắp ráp rồi mới tới kiểm cuối.</p><ul><li><b>Đèn đỏ</b>: trạm đang làm ra hàng lỗi. Chạm <b>Dừng chuyền</b> ở trạm đó: chuyền dừng 2 tới 5 giây để xử lý bất thường và xác nhận lại điều kiện sản xuất, hàng nghi lỗi phía sau được chặn lại ngay.</li><li><b>Đèn vàng</b>: cảnh báo, chưa có hàng lỗi. Chạm <b>Gọi hỗ trợ</b>: tổ trưởng tới sau 2 giây và xử lý trong khi chuyền vẫn chạy. Để quá 6 giây, cảnh báo thành sự cố đỏ.</li><li>Nếu không ai phản ứng, hàng lỗi chạy tới kiểm cuối mới bị phát hiện, mất thêm 3 giây để truy ra trạm, rồi chuyền vẫn phải dừng để sửa. Sự cố không tự hết.</li></ul><p class="note">Sự cố chỉ phát sinh khi chuyền đang chạy. Chế độ đánh giá luôn dùng cùng một ca để so sánh giữa các học viên.</p><p>Có thêm 6 thử thách: dừng ở vị trí cố định, số trưởng nhóm, gọi thêm người theo thời gian, văn hóa kéo andon, chọn cách chống sai, mã lý do và lỗi lặp lại.</p>',
  stars:['Ở chế độ Đánh giá: điểm hồi phục ít nhất 40%','Điểm hồi phục ít nhất 70% và xử lý kịp ít nhất 5 trên 6 tình huống (dừng chuyền khi chỉ cần gọi hỗ trợ vẫn tính là kịp)','Điểm hồi phục ít nhất 85%, chọn đúng cách xử lý cho cả 6 tình huống, không lỗi nào lọt tới kiểm cuối'],
- know:'<p><b>Jidoka</b> (tự kiểm soát) là nguyên tắc xây dựng chất lượng ngay tại công đoạn: phát hiện bất thường, ngăn lỗi đi tiếp, xử lý, xác nhận điều kiện đạt rồi mới chạy lại. <b>Andon</b> là hệ thống tín hiệu để báo bất thường và gọi người hỗ trợ. Ở nhiều nhà máy, đèn vàng nghĩa là cần hỗ trợ, đèn đỏ nghĩa là phải dừng.</p><p>Phát hiện muộn làm hàng lỗi đi qua các trạm sau, nên tốn thêm công gia công trên một sản phẩm đã hỏng. Trong game, mỗi trạm tốn 2, 3, 4, 5 điểm: một sp lỗi ở Dập chặn ngay chỉ mất 2 điểm, để tới kiểm cuối thì mất 14 điểm. Nguyên tắc: không nhận lỗi, không làm lỗi, không chuyển lỗi.</p><p>Xử lý bất thường tại chỗ chưa phải là sửa tận gốc. Muốn lỗi không lặp lại cần phân tích nguyên nhân và làm <b>poka-yoke</b> (chống sai), ví dụ đồ gá chỉ lắp được một chiều hay cảm biến đếm ốc.</p><p><b>Điểm hồi phục</b> = (sp tốt của bạn − sp tốt khi chỉ kiểm cuối) ÷ (sp tốt khi cảm biến tự xử lý đúng sau 0,5 giây − sp tốt khi chỉ kiểm cuối), tính trên cùng một ca. Cách này công bằng giữa các ca khó dễ khác nhau.</p><p><b>OEE</b> ở đây = thời gian chạy ÷ 90 giây × tỷ lệ sp tốt, coi tốc độ luôn đúng thiết kế.</p><p><b>Andon là gọi giúp trước, dừng sau.</b> Ở Toyota, kéo andon thì trưởng nhóm tới trong vài giây; chỉ khi chưa xử lý xong lúc xe tới vị trí cố định cuối vùng làm việc thì đoạn chuyền mới dừng. Đệm nhỏ giữa các đoạn giữ cho phần còn lại chạy tiếp.</p><p><b>Người phản hồi quyết định andon có sống hay không.</b> Cần đủ trưởng nhóm để tới ngay (khoảng 1 người cho 6 công nhân), leo thang theo đồng hồ khi chưa xử lý được, đo thời gian phản hồi thay vì số lần kéo, và không bao giờ hỏi "ai gây ra". Số lần kéo về 0 là dấu hiệu cảnh báo.</p><p><b>Poka-yoke</b> theo Shingo có 3 cách phát hiện: tiếp xúc, đếm đủ số cố định, đúng thứ tự bước; và 2 mức tác động: dừng máy hoặc cảnh báo. <b>Mã lý do</b> cho mỗi lần kéo giúp lập Pareto, tìm lỗi lặp lại để hỏi 5 lần tại sao.</p><p class="note"><b>Nguồn tham khảo:</b> LeanBlog (Mark Graban), bài về dây andon ở Toyota; IndustryWeek, bài vì sao không ai kéo andon; m365.fm, hướng dẫn thiết kế andon và leo thang; Kaizen Institute, bài về jidoka; S. Shingo, Zero Quality Control: Source Inspection and the Poka-yoke System (1986).</p>',
+ know:'<p><b>Jidoka</b> (tự kiểm soát) là nguyên tắc xây dựng chất lượng ngay tại công đoạn: phát hiện bất thường, ngăn lỗi đi tiếp, xử lý, xác nhận điều kiện đạt rồi mới chạy lại. <b>Andon</b> là hệ thống tín hiệu để báo bất thường và gọi người hỗ trợ. Ở nhiều nhà máy, đèn vàng nghĩa là cần hỗ trợ, đèn đỏ nghĩa là phải dừng.</p><p>Phát hiện muộn làm hàng lỗi đi qua các trạm sau, nên tốn thêm công gia công trên một sản phẩm đã hỏng. Trong game, mỗi trạm tốn 2, 3, 4, 5 điểm: một sp lỗi ở Dập chặn ngay chỉ mất 2 điểm, để tới kiểm cuối thì mất 14 điểm. Nguyên tắc: không nhận lỗi, không làm lỗi, không chuyển lỗi.</p><p>Xử lý bất thường tại chỗ chưa phải là sửa tận gốc. Muốn lỗi không lặp lại cần phân tích nguyên nhân và làm <b>poka-yoke</b> (chống sai), ví dụ đồ gá chỉ lắp được một chiều hay cảm biến đếm ốc.</p><p><b>Điểm hồi phục</b> = (sp tốt của bạn − sp tốt khi chỉ kiểm cuối) ÷ (sp tốt khi cảm biến tự xử lý đúng sau 0,5 giây − sp tốt khi chỉ kiểm cuối), tính trên cùng một ca. Cách này công bằng giữa các ca khó dễ khác nhau.</p><p><b>OEE</b> = Sẵn sàng × Hiệu suất × Chất lượng. Trong ca 90 giây với chu kỳ lý tưởng 1 giây/sp, OEE bằng số sp tốt đã ra cuối chuyền chia cho 90. Khi hết ca, sp vẫn đang trên chuyền chưa được tính là sp tốt.</p><p><b>Andon là gọi giúp trước, dừng sau.</b> Ở Toyota, kéo andon thì trưởng nhóm tới trong vài giây; chỉ khi chưa xử lý xong lúc xe tới vị trí cố định cuối vùng làm việc thì đoạn chuyền mới dừng. Đệm nhỏ giữa các đoạn giữ cho phần còn lại chạy tiếp.</p><p><b>Người phản hồi quyết định andon có sống hay không.</b> Cần đủ trưởng nhóm để tới ngay (khoảng 1 người cho 6 công nhân), leo thang theo đồng hồ khi chưa xử lý được, đo thời gian phản hồi thay vì số lần kéo, và không bao giờ hỏi "ai gây ra". Số lần kéo về 0 là dấu hiệu cảnh báo.</p><p><b>Poka-yoke</b> theo Shingo có 3 cách phát hiện: tiếp xúc, đếm đủ số cố định, đúng thứ tự bước; và 2 mức tác động: dừng máy hoặc cảnh báo. <b>Mã lý do</b> cho mỗi lần kéo giúp lập Pareto, tìm lỗi lặp lại để hỏi 5 lần tại sao.</p><p class="note"><b>Nguồn tham khảo:</b> LeanBlog (Mark Graban), bài về dây andon ở Toyota; IndustryWeek, bài vì sao không ai kéo andon; m365.fm, hướng dẫn thiết kế andon và leo thang; Kaizen Institute, bài về jidoka; S. Shingo, Zero Quality Control: Source Inspection and the Poka-yoke System (1986).</p>',
  talk:['Ở xưởng mình, công nhân có dám dừng máy khi thấy bất thường không? Vì sao?','Khi có tín hiệu báo lỗi, bao lâu thì có người tới xử lý?','Lỗi nào hay lặp lại mà có thể làm poka-yoke để máy tự phát hiện hoặc không thể xảy ra?'],
  mount(ctx){
   const d=ctx.data;if(d.v!==2){for(const k of Object.keys(d))delete d[k];d.v=2}
@@ -3460,7 +3470,7 @@ function makeJD(rng){
   $('jZM').addEventListener('click',e=>{const m=e.target.closest('[data-zj]');if(!m||m.disabled)return;e.stopPropagation();d.zm=m.dataset.zj;ctx.hideDebrief();ctx.save();zall()});
   function zall(){zmodes();if(d.zm!=='main'){$('jMain').hidden=true;Z().hidden=false;P9[d.zm].render();return}$('jMain').hidden=false;Z().hidden=true}
   function modes(){ctx.body.querySelectorAll('[data-md]').forEach(b=>{b.setAttribute('aria-pressed',b.dataset.md===d.mode);b.disabled=!!(S&&!S.done)});zmodes()}
-  function hist(){$('jH').innerHTML='<div class="lab">Các ca đã chơi</div>'+(d.hist.length?'<table class="tbl"><thead><tr><th>Chế độ</th><th>Sp tốt</th><th>Điểm hồi phục</th><th>Phản ứng đúng</th><th>OEE</th></tr></thead><tbody>'+d.hist.slice().reverse().map(h=>'<tr><td>'+(h.m==='eval'?'Đánh giá':'Luyện tập')+'</td><td>'+h.g+'</td><td>'+Math.round(h.r*100)+'%</td><td>'+h.ok+'/'+h.n+'</td><td>'+Math.round(h.oee*100)+'%</td></tr>').join('')+'</tbody></table>':'<p class="note">Chưa có ca nào.</p>')}
+  function hist(){$('jH').innerHTML='<div class="lab">Các ca đã chơi</div>'+(d.hist.length?'<table class="tbl"><thead><tr><th>Chế độ</th><th>Sp tốt</th><th>Điểm hồi phục</th><th>Phản ứng đúng</th><th>OEE</th></tr></thead><tbody>'+d.hist.slice().reverse().map(h=>'<tr><td>'+(h.m==='eval'?'Đánh giá':'Luyện tập')+'</td><td>'+h.g+'</td><td>'+Math.round(h.r*100)+'%</td><td>'+h.ok+'/'+h.n+'</td><td>'+Math.round(h.g*J.ICT/J.DUR*100)+'%</td></tr>').join('')+'</tbody></table>':'<p class="note">Chưa có ca nào.</p>')}
   function start(){cancelAnimationFrame(raf);const seed=d.mode==='eval'?EVAL_SEED:Math.floor(Math.random()*1e6);S=J.create(seed);belt=[];sec=0;acc=0;prevG=prevB=prevC=0;last=performance.now();paused=false;
    ctx.hideDebrief();$('jGo').disabled=true;$('jNote').textContent='Đèn vàng: gọi hỗ trợ. Đèn đỏ: dừng chuyền ở đúng trạm.';ctx.body.querySelectorAll('.andon').forEach(b=>b.disabled=false);modes();raf=requestAnimationFrame(loop)}
   function loop(ts){if(!S)return;const gap=Math.min(1,Math.max(0,(ts-last)/1000));last=ts;
@@ -3486,7 +3496,7 @@ function makeJD(rng){
   function end(){ctx.body.querySelectorAll('.andon').forEach(b=>b.disabled=true);$('jGo').disabled=false;$('jGo').textContent='Chơi lại';$('jNote').textContent='';modes();
    const me=J.summary(S),base=J.agent(S.seed,null),ideal=J.agent(S.seed,0.5),R=rec(me.good,base.good,ideal.good);
    const safe=me.ev.filter(e=>e.state!=='wait'&&(e.resp==='ok'||e.resp==='over')).length,s=R>=RS.r3-1e-9&&me.ok===me.occ&&me.fin===0?3:R>=RS.r2-1e-9&&safe>=RS.ok2*me.occ-1e-9?2:R>=RS.r1-1e-9?1:0;
-   d.hist.push({m:d.mode,g:me.good,r:R,ok:me.ok,n:me.occ,oee:me.oee});if(d.hist.length>8)d.hist.shift();ctx.save();hist();
+   d.hist.push({m:d.mode,g:me.good,r:R,ok:me.ok,n:me.occ});if(d.hist.length>8)d.hist.shift();ctx.save();hist();
    const mx=Math.max(base.good,me.good,ideal.good,1),bar=(n,v,c)=>'<div class="row wide"><span>'+n+'</span><div class="t"><div class="f" style="width:'+(v/mx*100)+'%;background:var('+c+')"></div></div><span class="v">'+v+' sp</span></div>';
    const how=e=>e.k==='y'&&e.resp==='ok'?'Gọi hỗ trợ sau '+tm(e.react)+', xử lý khi chuyền vẫn chạy':e.resp==='over'?'Dừng chuyền sau '+tm(e.react)+' (chỉ cần gọi hỗ trợ)':e.resp==='ok'?'Dừng chuyền sau '+tm(e.react):e.resp==='late'?'Gọi hỗ trợ'+(e.react!=null?' sau '+tm(e.react):'')+', tổ trưởng tới mới dừng':e.how==='final'?'Bỏ sót, kiểm cuối phát hiện':e.how==='stop'?'Dừng chuyền sau khi cảnh báo thành lỗi':e.how==='lead'?'Tổ trưởng dừng chuyền':'Chưa xử lý xong khi hết ca';
    const ok=e=>e.resp==='ok',rows=me.ev.filter(e=>e.state!=='wait');
@@ -3497,7 +3507,8 @@ function makeJD(rng){
    const late=base.ev.filter(e=>e.made>0),avgMade=late.length?late.reduce((a,e)=>a+e.made,0)/late.length:0;
    items.push('Nếu chỉ dựa vào kiểm cuối, mỗi sự cố trong ca này làm ra trung bình '+H.fmt(avgMade,1)+' sp lỗi trước khi chuyền dừng, và chuyền vẫn phải dừng để sửa. Phát hiện và chặn lỗi tại nguồn giúp hạn chế tổn thất. Muốn tốt hơn nữa thì phải phát hiện nhanh hơn, xử lý nhanh hơn và ngăn lỗi lặp lại.');
    items.push('Chi phí hàng lỗi của bạn là '+me.cost+' điểm, so với '+base.cost+' điểm nếu chỉ kiểm cuối. Một sp lỗi bị chặn ngay tại Dập chỉ mất 2 điểm, còn chạy tới kiểm cuối là 14 điểm, vì đã tốn công Hàn, Sơn và Lắp ráp trên một sản phẩm hỏng.');
-   items.push('OEE của bạn: thời gian chạy '+Math.round(me.A*100)+'% × tỷ lệ tốt '+Math.round(me.Q*100)+'% = '+Math.round(me.oee*100)+'%. Chỉ kiểm cuối: '+Math.round(base.A*100)+'% × '+Math.round(base.Q*100)+'% = '+Math.round(base.oee*100)+'%. Nếu chỉ nhìn thời gian máy chạy thì dễ chọn sai, vì máy chạy nhiều mà ra toàn hàng lỗi.');
+   const oeeLine=r=>[r.A,r.P,r.Q].map(x=>H.fmt(x*100,1)+'%').join(' × ')+' = '+H.fmt(r.oee*100,1)+'%';
+   items.push('OEE (Sẵn sàng × Hiệu suất × Chất lượng). Ca của bạn: '+oeeLine(me)+'. Chỉ kiểm cuối: '+oeeLine(base)+'. Một ca chạy lâu vẫn có thể có OEE thấp nếu giao được ít sản phẩm tốt.');
    if(rows.some(e=>e.resp==='over'))items.push('Bạn dừng chuyền khi chỉ có đèn vàng. Cách đó vẫn an toàn và không làm ra lỗi, chỉ tốn 3 giây. Khi chưa có hàng lỗi, gọi hỗ trợ là đủ.');
    if(rows.some(e=>e.resp==='late'))items.push('Có sự cố đỏ mà bạn chỉ gọi hỗ trợ. Trong 2 giây chờ tổ trưởng tới, trạm vẫn làm ra hàng lỗi. Khi đã có lỗi chất lượng thì dừng ngay.');
    if(rows.some(e=>e.esc&&e.resp==='miss'))items.push('Có cảnh báo vàng bị bỏ qua quá 6 giây và thành sự cố đỏ. Phản ứng ở mức vàng thì không mất sản phẩm nào.');
@@ -3788,6 +3799,10 @@ function makeVSM(){
  const proc=(S,kz)=>{const ct=S.ct.slice(),co=S.co.slice(),u=S.u.slice(),lot=S.lot.slice();
   if(kz.includes('TPM'))u[3]=Math.min(0.95,u[3]+0.10);
   if(kz.includes('SMED')){co[0]=co[0]/3;lot[0]=Math.max(0.2,lot[0]/3)}
+  if(kz.includes('BAL')){
+   const weldCT=(ct[1]+ct[2])/2;
+   ct[1]=weldCT;ct[2]=weldCT;
+  }
   if(kz.includes('BUY'))ct[3]=ct[3]/2;
   const cap=ct.map((c,i)=>(DAY-S.nco[i]*co[i]*60)*u[i]/c);return {ct,co,u,lot,cap}};
  /* Thiết kế: pm (chỉ số pacemaker 0..4), link[4], raw, fg, kz[] */
@@ -4632,7 +4647,8 @@ const LEVELS=[
  {no:12,t:'DOE: máy bắn đá',d:'Chỉnh lực kéo và góc bắn để bóng vào thùng: lập thiết kế 2² có điểm tâm, ra phương trình và đồ thị tương tác kiểu Minitab, rồi tính ngược lực hoặc góc cho thùng đặt ngẫu nhiên.',tier:'Nâng cao',on:true}];
 const $=i=>document.getElementById(i);
 const LVX=typeof LV==='object'?LV:{};
-let state={stars:{},lv:{},v:3};
+const initialState=()=>({stars:{},lv:{},v:3});
+let state=initialState();
 function save(){try{localStorage.setItem(KEY,JSON.stringify(state))}catch(e){}}
 function load(){try{return JSON.parse(localStorage.getItem(KEY)||'null')}catch(e){return null}}
 const starStr=n=>'★'.repeat(n)+'<i>'+'★'.repeat(3-n)+'</i>';
@@ -4669,7 +4685,7 @@ function mountLevel(n){
  if(!state.ui.acted)state.ui.acted={};const played=(state.stars[n]||0)>0||!!state.ui.acted[n];
  const ro=n in state.ui.rules?!!state.ui.rules[n]:!played;
  $('lxM').innerHTML='<details class="rules"'+(ro?' open':'')+'><summary>Luật chơi và điều kiện sao <span class="rs">'+(ro?'':'bấm để xem')+'</span></summary><div class="rbody">'+L.goal+'<ul class="starlist">'+L.stars.map((t,i)=>'<li><b>'+'★'.repeat(i+1)+'</b>'+t+'</li>').join('')+'</ul></div></details>';
- const RD=$('lxM').querySelector('details');RD.addEventListener('toggle',()=>{state.ui.rules[n]=RD.open;RD.querySelector('.rs').textContent=RD.open?'':'bấm để xem';save()});
+ const RD=$('lxM').querySelector('details');RD.addEventListener('toggle',()=>{if(!RD.isConnected)return;state.ui.rules[n]=RD.open;RD.querySelector('.rs').textContent=RD.open?'':'bấm để xem';save()});
  $('lxK').querySelector('div').innerHTML=L.know+(L.talk?'<p><b>Câu hỏi thảo luận cho nhóm</b></p><ul>'+L.talk.map(q=>'<li>'+q+'</li>').join('')+'</ul>':'');$('lxK').open=false;
  D.classList.add('hidden');D.innerHTML='';$('lxN').innerHTML=navHtml(n);
  const data=state.lv[n]&&typeof state.lv[n]==='object'?state.lv[n]:(state.lv[n]={});
@@ -4700,7 +4716,7 @@ function start(data){
  $('menu').addEventListener('click',e=>{const b=e.target.closest('#rst,#rstY,#rstN');if(!b)return;const box=b.closest('.resetbox');
   if(b.id==='rst')box.innerHTML='<span>Xóa hết sao và kết quả của cả 12 màn?</span> <button class="btn" id="rstY">Xóa hết</button> <button class="btn" id="rstN">Giữ lại</button>';
   else if(b.id==='rstN')renderMenu();
-  else{state.stars={};state.lv={};save();renderMenu()}});
+  else{state=initialState();save();renderMenu()}});
  $('backx').addEventListener('click',()=>{location.hash=''});
  addEventListener('hashchange',route);
  window.claude?.hot?.snapshot?.(()=>state);
