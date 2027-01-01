@@ -3640,7 +3640,7 @@ function makeOEE(){
    click(t){if(!t.closest('#lgGo'))return false;const s=xs('log'),ok=LOG.filter((e,i)=>s.c[i]===e.c).length,me=logOEE(s.c),tr=logOEE({}),st=ok>=12?3:ok>=10?2:ok>=8?1:0;if(st)setSt('log',st);
     const wrong=LOG.map((e,i)=>s.c[i]!==e.c?e.t+' '+e.n.toLowerCase()+': '+L6[e.c].toLowerCase():null).filter(Boolean);
     fin('Xếp đúng '+ok+'/12 dòng',st,[(wrong.length?'Cần sửa: '+wrong.join('; ')+'.':'Bạn xếp đúng cả 12 dòng.'),'OEE theo cách bạn xếp: '+pct(me.O)+' (sẵn sàng '+pct(me.A)+', hiệu suất '+pct(me.P)+', chất lượng '+pct(me.Q)+'). Đúng quy ước: '+pct(tr.O)+' ('+pct(tr.A)+' × '+pct(tr.P)+' × '+pct(tr.Q)+').',
-     'Tổng OEE chỉ đổi khi bạn xếp nhầm, nhưng ba thành phần thì đổi rất nhiều. Xếp nhầm chờ vật tư thành dừng ngắn sẽ làm đội bảo trì đi sửa máy thay vì sửa khâu cấp liệu. Vì vậy cần quy ước rõ ngưỡng phút và bắt buộc ghi mã lý do.']);return true}};
+     'Khi tổng số phút tổn thất giữ nguyên, phân loại lại chỉ làm thay đổi Sẵn sàng, Hiệu suất và Chất lượng. OEE tổng vẫn bằng số phút sản xuất hữu ích chia cho 450 phút kế hoạch. Xếp nhầm chờ vật tư thành dừng ngắn sẽ làm đội bảo trì đi sửa máy thay vì sửa khâu cấp liệu. Vì vậy cần quy ước rõ ngưỡng phút và bắt buộc ghi mã lý do.']);return true}};
   /* 2. Dừng ngắn bị bỏ sót */
   P10.ms={render(){const s=xs('ms');s.auto=!!s.auto;const r=msView(s.auto),mx=Math.max(...r.par.map(x=>x[1]));
     Z().innerHTML='<div class="box"><div class="lab">Dừng ngắn bị bỏ sót</div><p>Tổ trưởng ghi sổ tay mọi lần dừng từ 5 phút. Phòng kỹ thuật vừa lắp bộ đếm tự động trên máy, ghi mọi lần dừng dù chỉ vài giây. Xem số liệu theo từng nguồn, rồi chọn dự án cải tiến cho tháng này và quy định ghi mã lý do.</p>'+
